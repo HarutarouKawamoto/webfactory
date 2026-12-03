@@ -12,6 +12,8 @@ Line (AI stages run locally on your Claude subscription):
   factory new <id>            brief -> spec AI -> generator -> test AI -> AI review -> spec PR
   factory review <id>         after a factory update: regenerate an open spec PR's tests, re-run the AI review
   factory build <id>          approved spec -> implementation AI <-> CI gates -> auto-merge
+                              (an open, escalated impl PR is continued with the current main)
+  factory retest <id>         after an escalation: the test AI fixes a wrong extra test in a spec PR
   factory resume <id>         continue a run that paused (usage limit, crash)
   factory chaos <id> <scen>   inject a known fault and record how the line reacts
 
@@ -91,6 +93,11 @@ async function main() {
     case 'build': {
       const { buildSite } = await import('./orchestrator/line.js');
       await buildSite(need(id));
+      return;
+    }
+    case 'retest': {
+      const { retestSite } = await import('./orchestrator/line.js');
+      await retestSite(need(id));
       return;
     }
     case 'resume': {

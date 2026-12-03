@@ -26,3 +26,9 @@ When the prompt lists earlier blocking findings, answer **each** in `previous` b
 `resolved` needs evidence in the current files (AC id + the expectation that now proves it); a finding
 you cannot confirm is `unresolved`. The factory keeps the veto for any unresolved or unanswered one, so
 do not re-raise them in `findings` — list only new problems there.
+
+## Extra tests
+
+Read `tests/extra/` too: a test no correct site can pass (e.g. `locator('dt', { has: page.locator('dt') })`,
+which looks for a `dt` inside a `dt`) is **blocking** — the red check cannot catch it and it will block
+the implementation after every repair.

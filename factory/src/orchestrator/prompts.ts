@@ -130,10 +130,34 @@ Earlier reviews raised these BLOCKING findings. Answer every one in "previous" (
 ${carried.map((f, i) => `${i + 1}. ${f.acceptanceId ? `(${f.acceptanceId}) ` : ''}${f.message}`).join('\n')}
 `;
 
-export const reviewPrompt = async (site: string, carried: Review['findings'] = []) =>
+/**
+ * After an escalation: the implementer could not pass an extra test. The test AI (still black-box,
+ * it never sees src/) decides whether the TEST is wrong and, only then, fixes it without weakening it.
+ */
+export const testFixPrompt = async (site: string, implPr: number, failedGate: string, details: string) =>
+  `
+The implementation PR #${implPr} for site "${site}" was escalated: it kept failing the "${failedGate}" gate and the
+implementation AI judged the failure not fixable from src/. Decide whether one of YOUR extra tests in
+sites/${site}/tests/extra/ is wrong — for example a locator no valid page can match, an assertion that contradicts
+the spec, or a test that can never pass on any correct implementation.
+
+- If an extra test is wrong: fix exactly that test so it checks the SAME behaviour correctly. Never weaken it
+  (no removing assertions, no loosening exact text, no skipping) unless the spec does not imply that behaviour.
+- If every extra test is right and the failure is in a generated test or the implementation, change nothing and say so.
+Use the extra-tests skill. Finish with one paragraph: what was wrong and what you changed (or why nothing).
+
+CI failure details:
+\`\`\`
+${details.slice(0, 7000)}
+\`\`\`
+
+${await siteContext(site)}
+`.trim();
+
+export const reviewPrompt = async (site: string, carried: Review['findings'] = [], focus = '') =>
   `
 Review the spec for site "${site}" before a human sees it.
-${carriedSection(carried)}
+${focus ? `\n${focus}\n` : ''}${carriedSection(carried)}
 
 The brief, spec, generated tests and extra tests are inlined below — review them directly; Read other
 files only if a finding needs evidence from them (e.g. factory/src/generator/tests.ts for how a check compiles).
