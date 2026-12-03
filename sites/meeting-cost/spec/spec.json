@@ -1,0 +1,248 @@
+{
+  "id": "meeting-cost",
+  "archetype": "micro-tool",
+  "title": "会議コスト計算機",
+  "description": "参加人数・平均時給・会議時間を入れるだけで、その会議にかかる人件費と1分あたりのコストをその場で計算。会議を短くするきっかけに。",
+  "lang": "ja",
+  "audience": "定例会議が多いチームのリーダーとメンバー",
+  "tone": "実用的、少しだけユーモア",
+  "pages": [
+    {
+      "path": "/",
+      "title": "会議コスト計算機",
+      "purpose": "参加人数・平均時給・会議時間を入力すると、会議の合計コストと1分あたりのコストを入力のたびに即時表示する",
+      "sections": [
+        {
+          "id": "input",
+          "purpose": "数値入力（spinbutton）3つ：「参加人数」「平均時給（円）」「会議時間（分）」。計算ボタンは置かない"
+        },
+        {
+          "id": "result",
+          "purpose": "status「合計コスト」に合計（例: 15,000円）、status「1分あたりのコスト」に1分あたりの金額（例: 250円）を表示。3つとも有効な数値が入っているときだけ表示し、未入力・不正入力のときは表示しない"
+        },
+        {
+          "id": "error",
+          "purpose": "不正入力のときだけ alert「入力エラー」で理由を表示（例: 参加人数は1人以上の整数で入力してください）"
+        },
+        {
+          "id": "about",
+          "purpose": "計算式（人数×時給×分÷60、1円未満は四捨五入）の短い説明と、会議を短くしたくなる一言（少しだけユーモア）"
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "5人×時給3,000円×60分 → 合計15,000円、1分あたり250円と表示される",
+      "kind": "normal",
+      "covers": ["人数・平均時給・時間（分）を入力すると合計コストを円で表示する", "1分あたりのコストも表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "5" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "3000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "15,000円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "250円" }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "7人×時給2,500円×45分 → 合計13,125円、1分あたり291.66…円は292円と表示される",
+      "kind": "normal",
+      "covers": ["金額は3桁区切りで、1円未満は四捨五入する", "1分あたりのコストも表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "7" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "2500" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "45" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "13,125円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "292円" }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "title": "1人×時給1,050円×1分 → 17.5円はちょうど半分なので切り上げて18円と表示される",
+      "kind": "boundary",
+      "covers": ["金額は3桁区切りで、1円未満は四捨五入する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "1" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "1050" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "1" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "18円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "18円" }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "title": "50人×時給8,000円×180分 → 合計1,200,000円、1分あたり6,667円と表示される",
+      "kind": "boundary",
+      "covers": ["金額は3桁区切りで、1円未満は四捨五入する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "50" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "8000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "180" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "1,200,000円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "6,667円" }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "title": "5人×3,000円×60分のあと会議時間を30分に変えると、ボタンなしで合計7,500円に変わる",
+      "kind": "normal",
+      "covers": ["入力を変えるとボタンを押さずに結果が更新される"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "5" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "3000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "30" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "7,500円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "250円" },
+        { "target": { "role": "button", "name": "計算する" }, "count": 0 }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "title": "参加人数に0を入れると「参加人数は1人以上」のエラーが出て、金額は表示されない",
+      "kind": "error",
+      "covers": ["人数が0以下や時給が負の数のときは計算せず、理由を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "0" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "3000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" }
+      ],
+      "expect": [
+        { "target": { "role": "alert", "name": "入力エラー" }, "text": "参加人数は1人以上の整数で入力してください" },
+        { "target": { "role": "status", "name": "合計コスト" }, "hidden": true },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "title": "平均時給に-1000を入れると「平均時給は0円以上」のエラーが出て、金額は表示されない",
+      "kind": "error",
+      "covers": ["人数が0以下や時給が負の数のときは計算せず、理由を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "5" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "-1000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" }
+      ],
+      "expect": [
+        { "target": { "role": "alert", "name": "入力エラー" }, "text": "平均時給は0円以上で入力してください" },
+        { "target": { "role": "status", "name": "合計コスト" }, "hidden": true },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "title": "平均時給0円は負の数ではないので計算され、合計0円と表示される（エラーは出ない）",
+      "kind": "boundary",
+      "covers": ["人数が0以下や時給が負の数のときは計算せず、理由を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "5" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "0" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "0円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "0円" },
+        { "target": { "role": "alert", "name": "入力エラー" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "title": "会議時間0分 → 合計0円、1分あたりは250円のまま表示される",
+      "kind": "boundary",
+      "covers": ["人数・平均時給・時間（分）を入力すると合計コストを円で表示する", "1分あたりのコストも表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "5" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "3000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "0" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "0円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "250円" },
+        { "target": { "role": "alert", "name": "入力エラー" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "title": "参加人数0でエラーが出たあと4に直すと、エラーが消えて合計12,000円と表示される",
+      "kind": "error",
+      "covers": [
+        "入力を変えるとボタンを押さずに結果が更新される",
+        "人数が0以下や時給が負の数のときは計算せず、理由を表示する"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "0" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "3000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "4" }
+      ],
+      "expect": [
+        { "target": { "role": "alert", "name": "入力エラー" }, "hidden": true },
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "12,000円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "200円" }
+      ]
+    }
+  ],
+  "logic": {
+    "module": "meetingCost",
+    "functions": [
+      {
+        "name": "calculateMeetingCost",
+        "signature": "(attendees: number, hourlyRate: number, minutes: number) => { total: number; perMinute: number }",
+        "description": "total = 人数×時給×分÷60、perMinute = 人数×時給÷60。どちらも1円未満を四捨五入（Math.round、0.5は切り上げ）した整数円。参加人数が1以上の整数でない場合、時給が負の場合、分が負の場合は、表示用の理由文をメッセージにした Error を投げる。",
+        "examples": [
+          { "args": [5, 3000, 60], "returns": { "total": 15000, "perMinute": 250 } },
+          { "args": [7, 2500, 45], "returns": { "total": 13125, "perMinute": 292 } },
+          { "args": [1, 1050, 1], "returns": { "total": 18, "perMinute": 18 } },
+          { "args": [50, 8000, 180], "returns": { "total": 1200000, "perMinute": 6667 } },
+          { "args": [5, 0, 60], "returns": { "total": 0, "perMinute": 0 } },
+          { "args": [5, 3000, 0], "returns": { "total": 0, "perMinute": 250 } },
+          { "args": [0, 3000, 60], "throws": "参加人数は1人以上の整数で入力してください" },
+          { "args": [-3, 3000, 60], "throws": "参加人数は1人以上の整数で入力してください" },
+          { "args": [2.5, 3000, 60], "throws": "参加人数は1人以上の整数で入力してください" },
+          { "args": [5, -1000, 60], "throws": "平均時給は0円以上で入力してください" },
+          { "args": [5, 3000, -10], "throws": "会議時間は0分以上で入力してください" }
+        ]
+      },
+      {
+        "name": "formatYen",
+        "signature": "(amount: number) => string",
+        "description": "整数円を3桁区切り（ja-JP）にして末尾に「円」を付ける。",
+        "examples": [
+          { "args": [0], "returns": "0円" },
+          { "args": [250], "returns": "250円" },
+          { "args": [15000], "returns": "15,000円" },
+          { "args": [1200000], "returns": "1,200,000円" }
+        ]
+      }
+    ]
+  },
+  "nonGoals": [
+    "通貨の切り替え（円のみ）",
+    "参加者ごとに異なる時給の入力",
+    "会議中にリアルタイムで増えていくタイマー表示",
+    "計算結果の保存・共有・履歴",
+    "数字以外の文字の入力への対応（入力欄は数値専用）"
+  ]
+}
