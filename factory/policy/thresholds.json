@@ -1,0 +1,12 @@
+{
+  "$comment": "Quality bars per archetype (decided in the design log, Q9). Median of 3 Lighthouse runs, mobile. null = not judged. Factory-owned: the implementation stage cannot change this file.",
+  "lighthouse": {
+    "runs": 3,
+    "landing": { "performance": 90, "accessibility": 95, "best-practices": 95, "seo": 95 },
+    "micro-tool": { "performance": 90, "accessibility": 95, "best-practices": 95, "seo": 90 },
+    "catalog": { "performance": 90, "accessibility": 95, "best-practices": 95, "seo": 95 },
+    "prototype": { "performance": 80, "accessibility": 95, "best-practices": 90, "seo": null }
+  },
+  "axe": { "failOn": ["serious", "critical"] },
+  "repair": { "maxRepairs": 3 }
+}

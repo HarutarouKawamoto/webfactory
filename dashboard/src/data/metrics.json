@@ -1,0 +1,19 @@
+{
+  "generatedAt": null,
+  "repo": "HarutarouKawamoto/webfactory",
+  "totals": {
+    "sites": 0,
+    "ciFirstPassRate": null,
+    "autoRepairRate": null,
+    "escalationRate": null,
+    "aiVetoes": 0,
+    "avgCostUsd": null,
+    "avgWallMinutes": null,
+    "avgAiMinutes": null,
+    "avgLocalTypeChecks": null,
+    "chaosAsExpected": "0/0"
+  },
+  "gateFailures": {},
+  "sites": [],
+  "chaos": []
+}

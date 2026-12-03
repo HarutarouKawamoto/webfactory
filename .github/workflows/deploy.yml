@@ -1,0 +1,81 @@
+# Release: deterministic, no AI. Every merge to main deploys the sites it changed to
+# Cloudflare Pages (which serves public/_headers), then rebuilds the factory portal from
+# GitHub's own PR history.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  WRANGLER: npx --yes wrangler@4.170.0
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check Cloudflare credentials
+        id: cf
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set — skipping deploy."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.cf.outputs.ok == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        if: steps.cf.outputs.ok == 'true'
+
+      - name: Deploy changed, implemented sites
+        if: steps.cf.outputs.ok == 'true'
+        run: |
+          prefix=$(node -p "require('./factory/policy/deploy.json').pagesProjectPrefix")
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            sites=$(ls sites | grep -v CLAUDE.md || true)
+          else
+            sites=$(git diff --name-only HEAD~1 HEAD | sed -n 's#^sites/\([a-z0-9-]*\)/.*#\1#p' | sort -u)
+          fi
+          for id in $sites; do
+            [ -d "sites/$id/src" ] || continue
+            # A merged spec PR only adds stubs; deploy once the implementation has landed.
+            if grep -rq "TODO(implement)" "sites/$id/src"; then echo "skip $id (not implemented yet)"; continue; fi
+            npx astro build --root "sites/$id"
+            $WRANGLER pages project create "$prefix$id" --production-branch main >/dev/null 2>&1 || true
+            $WRANGLER pages deploy "sites/$id/dist" --project-name "$prefix$id" --branch main --commit-dirty=true
+            echo "- [$id](https://$prefix$id.pages.dev/)" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Rebuild the factory portal
+        if: steps.cf.outputs.ok == 'true'
+        run: |
+          project=$(node -p "require('./factory/policy/deploy.json').dashboardProject")
+          npm run factory -- metrics
+          npx astro build --root dashboard
+          $WRANGLER pages project create "$project" --production-branch main >/dev/null 2>&1 || true
+          $WRANGLER pages deploy dashboard/dist --project-name "$project" --branch main --commit-dirty=true
+          echo "- [portal](https://$project.pages.dev/)" >> "$GITHUB_STEP_SUMMARY"

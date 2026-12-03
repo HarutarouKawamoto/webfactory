@@ -1,0 +1,14 @@
+# Clickable prototype (PoC) with dummy data only. Not indexed by search engines.
+id: sorami-notes
+archetype: prototype
+title: Sorami Notes（AI議事録 試作）
+goal: 架空のAI議事録SaaSの、会議一覧・議事録詳細・決定事項とToDoの3画面を、ダミーデータで操作できる試作として見せ、利用者の反応を確かめる
+audience: 社内の企画会議で試作を見る意思決定者
+tone: 業務アプリらしく簡潔
+must:
+  - 会議一覧から会議を選ぶと、その議事録の詳細画面へ移動する
+  - 議事録の詳細に、要約・発言の記録・決定事項を表示する
+  - ToDo画面で担当者ごとに絞り込める
+  - ToDoを完了にすると、未完了の件数が減る
+  - すべての画面に「ダミーデータによる試作」であることを表示する
+content: 会議5件、ToDo12件。人名と社名はすべて架空

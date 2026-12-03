@@ -1,0 +1,104 @@
+# The quality gates. Deterministic, no LLM, no secrets: CI only judges.
+# Every factory attempt is a push, so every pass/fail lands here and in a bot comment —
+# the audit trail the metrics are computed from.
+name: gates
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: gates-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Detect what this PR is
+        id: target
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          site=""; kind="factory"
+          if [[ "$HEAD_REF" =~ ^factory/([a-z0-9-]+)/spec$ ]]; then
+            site="${BASH_REMATCH[1]}"; kind="spec"
+          elif [[ "$HEAD_REF" =~ ^factory/([a-z0-9-]+)/(impl|chaos-.+)$ ]]; then
+            site="${BASH_REMATCH[1]}"; kind="implement"
+          else
+            # Not a factory branch: if it touches a site, judge it as an implementation PR.
+            touched=$(git diff --name-only "origin/$BASE_REF"...HEAD | sed -n 's#^sites/\([a-z0-9-]*\)/.*#\1#p' | sort -u)
+            if [ "$(echo "$touched" | grep -c .)" = "1" ]; then site="$touched"; kind="implement"; fi
+          fi
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+          echo "PR kind: $kind ${site:+(site: $site)}"
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # ── factory PRs: the factory's own tests + the golden regression run ──
+      - name: Factory self-test
+        if: steps.target.outputs.kind == 'factory'
+        run: |
+          npx tsc -p factory/tsconfig.json
+          npx eslint factory .claude/hooks
+          npm test
+          npm run factory -- golden
+
+      # ── spec / implementation PRs: the site's gates ──
+      - name: Run gates
+        id: gates
+        if: steps.target.outputs.kind != 'factory'
+        continue-on-error: true
+        run: >
+          npm run factory -- gate "${{ steps.target.outputs.site }}"
+          --kind "${{ steps.target.outputs.kind }}"
+          --base "origin/${{ github.base_ref }}"
+          --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload gate report
+        if: steps.target.outputs.kind != 'factory'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report
+          path: .factory/reports/${{ steps.target.outputs.site }}-gates.json
+          if-no-files-found: error
+
+      - name: Comment the verdict on the PR
+        if: steps.target.outputs.kind != 'factory'
+        continue-on-error: true # fork PRs get a read-only token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.number }}" --body-file ".factory/reports/${{ steps.target.outputs.site }}-gates.md"
+
+      - name: Fail if a gate failed
+        if: steps.target.outputs.kind != 'factory' && steps.gates.outcome != 'success'
+        run: exit 1
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

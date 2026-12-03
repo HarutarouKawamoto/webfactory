@@ -1,0 +1,48 @@
+---
+name: spec-by-example
+description: How to write a webfactory spec.json whose acceptance criteria are concrete examples the generator can turn into tests. Use when writing or fixing sites/<id>/spec/spec.json.
+---
+
+# Spec by example
+
+The schema is `factory/src/schema/spec.ts`. The generator (`factory/src/generator/tests.ts`) turns
+each acceptance example into one Playwright test, line for line. Write examples you would be happy
+to see as tests.
+
+## Example anatomy
+
+```json
+{
+  "id": "AC-03",
+  "title": "参加人数に0を入れると、エラーが表示され金額は出ない",
+  "kind": "error",
+  "covers": ["不正な入力ではエラーを出す"],
+  "page": "/",
+  "steps": [
+    { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "0" },
+    { "action": "click", "target": { "role": "button", "name": "計算する" } }
+  ],
+  "expect": [
+    { "target": { "role": "alert", "name": "入力エラー" }, "text": "1人以上" },
+    { "target": { "role": "status", "name": "会議コスト" }, "hidden": true }
+  ]
+}
+```
+
+## Checklist
+
+1. Each `must` from the brief appears verbatim in ≥1 `covers`.
+2. Every input field has ≥1 `error` or `boundary` example (0, empty, negative, max, non-numeric).
+3. Expectations are specific: prefer `text` with the exact formatted value over `visible`.
+   An empty page must not be able to satisfy any example (the CI "red check" enforces this).
+4. Names: role + exact accessible name. Pick distinct names (`会議コスト` / `1分あたりのコスト`).
+   Inputs: `textbox` (text), `spinbutton` (`type=number`), `combobox` (select), `checkbox`, `radio`.
+   Live results: `status`; errors: `alert`.
+5. Numbers in Japanese UI: write the exact string the user sees (`15,000円`). The implementer will
+   match it with `toLocaleString('ja-JP')`.
+6. Micro-tools: put the pure calculation in `logic` with ≥2 worked examples per function, including a
+   `throws` example for invalid input. These become unit tests.
+7. Catalogs: declare `data` (fields, `key` for the slug, `minEntries`) and write the entries file;
+   dynamic pages use `/products/[slug]/` and examples use a concrete slug.
+8. Landing pages with variants: one page per variant (`/a/`, `/b/`) and a `variants` entry each.
+9. Prefer 5–10 examples. More is not better; sharper is better.

@@ -1,0 +1,70 @@
+# Monitoring: re-run every site's approved examples and axe against PRODUCTION each week,
+# and report dependency advisories. Advisories never block the line — they become issues
+# (triaged locally with `npm run factory -- triage <issue>`), per the design decision that
+# only what a PR introduces may stop a PR.
+name: monitor
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # Mondays 09:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Production smoke (approved examples + axe)
+        id: smoke
+        continue-on-error: true
+        run: |
+          prefix=$(node -p "require('./factory/policy/deploy.json').pagesProjectPrefix")
+          : > monitor-report.md
+          failed=0
+          for dir in sites/*/; do
+            id=$(basename "$dir")
+            [ -f "$dir/spec/spec.json" ] || continue
+            grep -rq "TODO(implement)" "$dir/src" 2>/dev/null && continue
+            url="https://$prefix$id.pages.dev"
+            if BASE_URL="$url" SITE="$id" npx playwright test --config factory/testing/playwright.config.ts --project acceptance --project a11y > "out-$id.txt" 2>&1; then
+              echo "- ✅ $id ($url)" >> monitor-report.md
+            else
+              failed=1
+              { echo "- ❌ $id ($url)"; echo '  ```'; tail -n 40 "out-$id.txt" | sed 's/^/  /'; echo '  ```'; } >> monitor-report.md
+            fi
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+      - name: Dependency advisories (report only)
+        id: audit
+        run: |
+          npm audit --omit=dev --audit-level=high > audit.txt 2>&1 && echo "found=0" >> "$GITHUB_OUTPUT" || echo "found=1" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue if anything needs attention
+        if: steps.smoke.outputs.failed == '1' || steps.audit.outputs.found == '1'
+        run: |
+          gh label create monitor --color 5319e7 --force >/dev/null
+          {
+            echo "Weekly monitor run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo "## Production smoke"; cat monitor-report.md
+            echo
+            echo "## Dependency advisories (high+, production deps)"; echo '```'; tail -n 60 audit.txt; echo '```'
+            echo
+            echo "_Triage locally: \`npm run factory -- triage <this issue number>\` (read-only AI classifies it)._"
+          } > issue.md
+          gh issue create --title "monitor: attention needed ($(date -u +%F))" --label monitor --body-file issue.md

@@ -1,0 +1,5 @@
+{
+  "$comment": "Cloudflare Pages project names are global: <prefix><site-id>.pages.dev. Pick a prefix unlikely to be taken.",
+  "pagesProjectPrefix": "hk-webfactory-",
+  "dashboardProject": "hk-webfactory-dashboard"
+}

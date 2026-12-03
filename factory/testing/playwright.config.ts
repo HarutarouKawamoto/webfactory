@@ -1,0 +1,38 @@
+// Playwright config used by the gate runner for one site at a time (SITE env var).
+// Projects map to gates: "acceptance" (approved examples + extra tests + console guard)
+// and "a11y" (axe on every static page). The site is served from dist/ with its _headers.
+import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
+
+const site = process.env.SITE;
+if (!site) throw new Error('SITE env var is required');
+const port = Number(process.env.PORT ?? 4173);
+const root = path.resolve(import.meta.dirname, '..', '..');
+const siteDir = path.join(root, 'sites', site);
+
+export default defineConfig({
+  outputDir: path.join(root, 'test-results', site),
+  fullyParallel: true,
+  forbidOnly: true,
+  retries: 0,
+  workers: process.env.CI ? 2 : undefined,
+  reporter: [['list'], ['json', { outputFile: path.join(root, '.factory', 'reports', `${site}-playwright.json`) }]],
+  // BASE_URL lets the weekly monitor run the same tests against production.
+  use: { baseURL: process.env.BASE_URL ?? `http://127.0.0.1:${port}`, ...devices['Desktop Chrome'], trace: 'off' },
+  webServer: process.env.BASE_URL
+    ? undefined
+    : {
+        command: `node "${path.join(root, 'factory', 'testing', 'serve.mjs')}" "${path.join(siteDir, 'dist')}" ${port}`,
+        url: `http://127.0.0.1:${port}/`,
+        reuseExistingServer: false,
+        timeout: 30_000,
+      },
+  projects: [
+    {
+      name: 'acceptance',
+      testDir: path.join(siteDir, 'tests'),
+      testMatch: ['acceptance/**/*.spec.ts', 'extra/**/*.spec.ts'],
+    },
+    { name: 'a11y', testDir: path.join(root, 'factory', 'testing'), testMatch: ['a11y.spec.ts'] },
+  ],
+});

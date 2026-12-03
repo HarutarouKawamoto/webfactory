@@ -1,0 +1,425 @@
+---
+import metrics from '../data/metrics.json';
+
+type Site = {
+  id: string;
+  archetype: string | null;
+  title: string;
+  url: string;
+  specPr: string | null;
+  implPr: string;
+  merged: boolean;
+  ciAttempts: number;
+  firstPass: boolean | null;
+  repairs: number;
+  escalated: boolean;
+  costUsd: number;
+  wallMinutes: number;
+};
+type Chaos = {
+  site: string;
+  scenario: string;
+  expectedGate: string;
+  caughtBy: string | null;
+  expectedOutcome: string;
+  outcome: string;
+  repairs: number;
+  asExpected: boolean;
+  pr: string;
+};
+
+const t = metrics.totals as Record<string, number | string | null>;
+const sites = metrics.sites as Site[];
+const chaos = metrics.chaos as Chaos[];
+const failures = Object.entries(metrics.gateFailures as Record<string, number>).sort((a, b) => b[1] - a[1]);
+const maxFail = Math.max(1, ...failures.map(([, n]) => n));
+const pct = (v: unknown) => (typeof v === 'number' ? `${v}%` : '—');
+const num = (v: unknown, digits = 1, unit = '') => (typeof v === 'number' ? `${v.toFixed(digits)}${unit}` : '—');
+const ARCHETYPE: Record<string, string> = {
+  landing: 'LP',
+  'micro-tool': 'ツール',
+  catalog: 'カタログ',
+  prototype: 'PoC',
+};
+const repo = `https://github.com/${metrics.repo}`;
+const updated = metrics.generatedAt ? new Date(metrics.generatedAt).toISOString().slice(0, 10) : '未集計';
+
+const tiles = [
+  { label: 'CI一発合格率', value: pct(t.ciFirstPassRate), note: '実装PRの最初のCI実行で全ゲート合格' },
+  { label: '自動修復率', value: pct(t.autoRepairRate), note: '初回不合格のうち、3回以内に自力で合格' },
+  { label: 'エスカレーション率', value: pct(t.escalationRate), note: '一度でも needs-human が付いた割合' },
+  {
+    label: '1サイトあたりのコスト',
+    value: typeof t.avgCostUsd === 'number' ? `$${(t.avgCostUsd as number).toFixed(2)}` : '—',
+    note: 'API換算（Proサブスクで実行）',
+  },
+  { label: '1サイトあたりの時間', value: num(t.avgWallMinutes, 1, '分'), note: '人間の承認待ちを除く' },
+  { label: '故障注入', value: String(t.chaosAsExpected), note: '期待どおりに検知・修復・停止した数' },
+];
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>webfactory portal</title>
+    <meta
+      name="description"
+      content="仕様駆動のWebファクトリーが作ったサイトの一覧と、品質ゲート・自己修復・エスカレーションの実績。"
+    />
+    <style>
+      :root {
+        --bg: #f7f7f5;
+        --surface: #ffffff;
+        --ink: #1c1d1f;
+        --ink-2: #5a5e66;
+        --line: #e3e3df;
+        --bar: #2a6fdb;
+        --good: #1d7a46;
+        --bad: #b3261e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121315;
+          --surface: #1b1d20;
+          --ink: #ececec;
+          --ink-2: #a3a7ae;
+          --line: #2d3035;
+          --bar: #6ea2f5;
+          --good: #5cc488;
+          --bad: #f08b84;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.6 system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Hiragino Sans',
+          'Noto Sans JP',
+          sans-serif;
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 40px 16px 64px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 48px 0 12px;
+      }
+      p.lead {
+        color: var(--ink-2);
+        margin: 0;
+        max-width: 68ch;
+      }
+      a {
+        color: inherit;
+      }
+      .meta {
+        color: var(--ink-2);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin-top: 20px;
+        font-size: 13px;
+      }
+      .flow span {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 10px;
+      }
+      .flow .human {
+        border-color: var(--ink);
+        font-weight: 600;
+      }
+      .flow i {
+        color: var(--ink-2);
+        font-style: normal;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-top: 28px;
+      }
+      .tile {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+      .tile b {
+        display: block;
+        font-size: 28px;
+        font-variant-numeric: tabular-nums;
+      }
+      .tile small {
+        color: var(--ink-2);
+        display: block;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .tile .label {
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .table-wrap {
+        overflow-x: auto;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      th {
+        font-size: 12px;
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .badge {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 8px;
+        font-size: 12px;
+      }
+      .ok {
+        color: var(--good);
+      }
+      .ng {
+        color: var(--bad);
+      }
+      .bars {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: 110px 1fr 32px;
+        gap: 10px;
+        align-items: center;
+        margin: 6px 0;
+        font-size: 13px;
+      }
+      .bar-track {
+        height: 14px;
+      }
+      .bar {
+        height: 14px;
+        background: var(--bar);
+        border-radius: 0 4px 4px 0;
+        min-width: 2px;
+      }
+      .bar-row:hover .bar {
+        filter: brightness(1.15);
+      }
+      .empty {
+        color: var(--ink-2);
+        background: var(--surface);
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        padding: 20px;
+      }
+      footer {
+        margin-top: 56px;
+        color: var(--ink-2);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>webfactory portal</h1>
+      <p class="lead">
+        人間は「意図（仕様の具体例）」だけを承認し、実装は品質ゲートが承認する、仕様駆動のWebファクトリーです。
+        ここにある数字は工場の自己申告ではなく、GitHubのPR履歴（CIボットのコメントとラベルのイベント）から集計しています。
+      </p>
+      <p class="meta">
+        最終集計: {updated} · <a href={repo}>GitHub リポジトリ</a>
+      </p>
+
+      <div class="flow" aria-label="工場のライン">
+        <span>ブリーフ</span>
+        <i>→</i>
+        <span>仕様AI</span>
+        <i>→</i>
+        <span>テスト生成</span>
+        <i>→</i>
+        <span>AIレビュー（拒否権のみ）</span>
+        <i>→</i>
+        <span class="human">人間が仕様PRを承認</span>
+        <i>→</i>
+        <span>実装AI ⇄ CIゲート（最大3回修復）</span>
+        <i>→</i>
+        <span>自動マージ・公開</span>
+      </div>
+
+      <section class="tiles" aria-label="主要な指標">
+        {tiles.map((tile) => (
+          <div class="tile">
+            <span class="label">{tile.label}</span>
+            <b>{tile.value}</b>
+            <small>{tile.note}</small>
+          </div>
+        ))}
+      </section>
+
+      <h2>作ったサイト（{sites.length}）</h2>
+      {sites.length === 0 ? (
+        <p class="empty">まだサイトはありません。最初のサイトが自動マージされると、ここに並びます。</p>
+      ) : (
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>サイト</th>
+                <th>類型</th>
+                <th>CI初回</th>
+                <th class="num">修復回数</th>
+                <th>結末</th>
+                <th class="num">コスト（API換算）</th>
+                <th class="num">時間</th>
+                <th>PR</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sites.map((s) => (
+                <tr>
+                  <td>
+                    <a href={s.url}>{s.title}</a>
+                  </td>
+                  <td>
+                    <span class="badge">{ARCHETYPE[s.archetype ?? ''] ?? s.archetype ?? '—'}</span>
+                  </td>
+                  <td class={s.firstPass ? 'ok' : 'ng'}>
+                    {s.firstPass === null ? '—' : s.firstPass ? '✓ 合格' : '✗ 不合格'}
+                  </td>
+                  <td class="num">{s.repairs}</td>
+                  <td class={s.escalated ? 'ng' : 'ok'}>
+                    {s.escalated ? '⚠ 人間へ' : s.merged ? '✓ 自動マージ' : '進行中'}
+                  </td>
+                  <td class="num">${s.costUsd.toFixed(2)}</td>
+                  <td class="num">{s.wallMinutes.toFixed(1)}分</td>
+                  <td>
+                    {s.specPr && <a href={s.specPr}>仕様</a>} · <a href={s.implPr}>実装</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2>どのゲートが不合格を出したか</h2>
+      {failures.length === 0 ? (
+        <p class="empty">まだ不合格の記録はありません。</p>
+      ) : (
+        <div
+          class="bars"
+          role="img"
+          aria-label={`ゲート別の不合格件数: ${failures.map(([g, n]) => `${g} ${n}件`).join('、')}`}
+        >
+          {failures.map(([gate, n]) => (
+            <div class="bar-row" title={`${gate}: ${n}件`}>
+              <code>{gate}</code>
+              <div class="bar-track">
+                <div class="bar" style={`width:${(n / maxFail) * 100}%`} />
+              </div>
+              <span class="num">{n}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <h2>故障注入（factory chaos）</h2>
+      <p class="lead">
+        既知の故障をわざと入れ、「直せるものは直し、直してはいけない・直せないものでは止まる」かを確かめた記録です。通常の実績とは別に集計しています。
+      </p>
+      {chaos.length === 0 ? (
+        <p class="empty" style="margin-top:12px">
+          まだ実験はありません。
+        </p>
+      ) : (
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead>
+              <tr>
+                <th>シナリオ</th>
+                <th>サイト</th>
+                <th>検知すべきゲート</th>
+                <th>実際に検知</th>
+                <th>期待する結末</th>
+                <th>結果</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {chaos.map((c) => (
+                <tr>
+                  <td>
+                    <code>{c.scenario}</code>
+                  </td>
+                  <td>{c.site}</td>
+                  <td>
+                    <code>{c.expectedGate}</code>
+                  </td>
+                  <td>
+                    <code>{c.caughtBy ?? '—'}</code>
+                  </td>
+                  <td>{c.expectedOutcome}</td>
+                  <td class={c.asExpected ? 'ok' : 'ng'}>{c.asExpected ? '✓ 期待どおり' : '✗ 想定外'}</td>
+                  <td>
+                    <a href={c.pr}>PR</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <footer>
+        Built by hand (not by the factory) from <code>dashboard/src/data/metrics.json</code>. Costs are API-equivalent
+        estimates reported by the Claude Agent SDK; runs used a Claude Pro subscription.
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "id": "golden-counter",
+  "archetype": "micro-tool",
+  "title": "文字数カウンター",
+  "description": "入力した文章の文字数、空白を除いた文字数、行数をブラウザ内でその場で数えるシンプルなツールです。",
+  "lang": "ja",
+  "audience": "原稿の文字数制限を気にする書き手",
+  "tone": "シンプル、静か",
+  "pages": [
+    {
+      "path": "/",
+      "title": "文字数カウンター",
+      "purpose": "文章を入力すると文字数を数えて表示する",
+      "sections": [
+        { "id": "input", "purpose": "文章を入力するテキストエリア" },
+        { "id": "result", "purpose": "3つの数を表示する" }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "入力した文章の文字数が表示される",
+      "kind": "normal",
+      "covers": ["文字数を数える"],
+      "page": "/",
+      "steps": [{ "action": "fill", "target": { "role": "textbox", "name": "文章" }, "value": "こんにちは 世界" }],
+      "expect": [{ "target": { "role": "status", "name": "文字数" }, "text": "8" }]
+    },
+    {
+      "id": "AC-02",
+      "title": "空白を除いた文字数が表示される",
+      "kind": "normal",
+      "covers": ["空白を除いた文字数を数える"],
+      "page": "/",
+      "steps": [{ "action": "fill", "target": { "role": "textbox", "name": "文章" }, "value": "こんにちは 世界" }],
+      "expect": [{ "target": { "role": "status", "name": "空白を除いた文字数" }, "text": "7" }]
+    },
+    {
+      "id": "AC-03",
+      "title": "何も入力していないときは0を表示する",
+      "kind": "boundary",
+      "covers": ["空の入力では0を表示する"],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "文字数カウンター" }, "visible": true },
+        { "target": { "role": "status", "name": "文字数" }, "text": "0" }
+      ]
+    }
+  ],
+  "logic": {
+    "module": "count",
+    "functions": [
+      {
+        "name": "countText",
+        "signature": "(text: string) => { chars: number; noSpaces: number; lines: number }",
+        "description": "文字数（サロゲートペアも1文字）、空白を除いた文字数、行数を返す",
+        "examples": [
+          { "args": [""], "returns": { "chars": 0, "noSpaces": 0, "lines": 0 } },
+          { "args": ["こんにちは 世界"], "returns": { "chars": 8, "noSpaces": 7, "lines": 1 } },
+          { "args": ["a\nb"], "returns": { "chars": 3, "noSpaces": 2, "lines": 2 } },
+          { "args": ["🍣"], "returns": { "chars": 1, "noSpaces": 1, "lines": 1 } }
+        ]
+      }
+    ]
+  },
+  "nonGoals": ["保存機能", "単語数"]
+}

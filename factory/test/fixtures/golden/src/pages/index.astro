@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Counter from '../components/Counter';
+---
+
+<Base
+  title="文字数カウンター"
+  description="入力した文章の文字数、空白を除いた文字数、行数をブラウザ内でその場で数えるシンプルなツールです。"
+>
+  <div class="mx-auto max-w-2xl px-4 py-12">
+    <h1 class="text-3xl font-bold text-slate-900">文字数カウンター</h1>
+    <p class="mt-2 text-slate-700">入力した内容はブラウザの外に送信されません。</p>
+    <section id="input" class="mt-8">
+      <Counter client:load />
+    </section>
+  </div>
+</Base>

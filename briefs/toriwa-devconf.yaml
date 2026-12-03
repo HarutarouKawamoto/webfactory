@@ -1,0 +1,16 @@
+# Campaign LP with an A/B test. Fictional event; any resemblance to a real conference is accidental.
+id: toriwa-devconf
+archetype: landing
+title: Toriwa Dev Conf 2027
+goal: 架空の技術カンファレンスへの参加登録を増やす。A案は登壇者の顔ぶれ、B案は持ち帰れる学びを前面に出し、どちらが申込ボタンを押させるかを比べる
+audience: 実務経験3〜10年のWebエンジニアと、その上司
+tone: 知的で明るい。煽らない
+variants: 2
+must:
+  - 開催日・会場・参加費が最初の画面でわかる
+  - 申込ボタンがページ内に2か所以上ある
+  - 登壇者を6人以上、名前と所属と講演タイトルつきで紹介する
+  - タイムテーブルを時間順に表示する
+  - よくある質問を開閉できる形で5件以上載せる
+  - A案とB案で見出しと最初の画面の訴求が異なる
+content: 開催日 2027年3月13日（土）、会場 架空の「みなと区民ホール」、参加費 一般8,000円・学生無料。登壇者と所属はすべて架空

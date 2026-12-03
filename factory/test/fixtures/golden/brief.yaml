@@ -1,0 +1,12 @@
+# Golden fixture: a deliberately tiny micro-tool used to regression-test the factory itself
+# (generator, gates, chaos injections). Not a showcase site.
+id: golden-counter
+archetype: micro-tool
+title: 文字数カウンター
+goal: 入力した文章の文字数・空白を除いた文字数・行数をその場で数える
+audience: 原稿の文字数制限を気にする書き手
+tone: シンプル、静か
+must:
+  - 文字数を数える
+  - 空白を除いた文字数を数える
+  - 空の入力では0を表示する

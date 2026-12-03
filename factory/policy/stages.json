@@ -1,0 +1,53 @@
+{
+  "$comment": "Single source of truth for who may touch what. Read by .claude/hooks (local guardrails) AND by the CI region gate. {site} is replaced with FACTORY_SITE.",
+  "stages": {
+    "spec": {
+      "description": "Spec AI: turns a brief into spec.json (+ content data). Writes only the spec folder.",
+      "write": ["sites/{site}/spec/**"],
+      "bash": []
+    },
+    "test": {
+      "description": "Test AI: adds extra black-box tests from the spec alone. Never sees an implementation (none exists yet).",
+      "write": ["sites/{site}/tests/extra/**"],
+      "bash": []
+    },
+    "spec-review": {
+      "description": "Spec review AI: read-only. Holds a veto (request changes), never an approval.",
+      "write": [],
+      "bash": []
+    },
+    "implement": {
+      "description": "Implementation AI: fills the scaffold so the locked tests pass. src/ only; may run the type check and nothing else.",
+      "write": ["sites/{site}/src/**"],
+      "bash": ["npx astro check --root sites/{site}"]
+    },
+    "monitor": {
+      "description": "Monitor triage AI: read-only. The factory process files the issue, not the AI.",
+      "write": [],
+      "bash": []
+    },
+    "dev": {
+      "description": "A human using Claude Code interactively (FACTORY_STAGE unset). Builds the factory; never hand-edits a site.",
+      "write": ["**"],
+      "deny": ["sites/*/**", ".git/**"],
+      "bash": ["*"]
+    }
+  },
+  "pullRequests": {
+    "spec": {
+      "description": "Spec PR (human merges): intent + tests + the factory-generated scaffold.",
+      "allow": ["briefs/{site}.yaml", "sites/{site}/**"]
+    },
+    "implement": {
+      "description": "Implementation PR (auto-merge): src only. Any other diff disqualifies the PR.",
+      "allow": ["sites/{site}/src/**"]
+    }
+  },
+  "generatedFiles": [
+    "sites/{site}/astro.config.mjs",
+    "sites/{site}/tsconfig.json",
+    "sites/{site}/public/_headers",
+    "sites/{site}/tests/acceptance/**",
+    "sites/{site}/tests/unit/**"
+  ]
+}
