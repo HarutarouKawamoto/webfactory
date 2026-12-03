@@ -7,6 +7,8 @@ import { runGates } from '../gates/index.js';
 import type { GateReport } from '../gates/types.js';
 import { loadBrief, loadSpec, ValidationError } from '../io.js';
 import { p } from '../paths.js';
+import type { Brief } from '../schema/brief.js';
+import type { Spec } from '../schema/spec.js';
 import { PausedError, runAgent, type AgentRun, type AiStage } from './agent.js';
 import * as gh from './github.js';
 import * as prompts from './prompts.js';
@@ -100,6 +102,67 @@ function newRecord(
 
 /* ───────────────────────────── spec line ───────────────────────────── */
 
+/** One spec-AI turn plus up to two schema/traceability fix rounds in the same session. */
+async function specStage(state: LineState, site: string, brief: Brief, prompt: string): Promise<Spec> {
+  let r = await stage(state, 'spec', prompt);
+  for (let fix = 0; ; fix++) {
+    try {
+      return await loadSpec(site, brief);
+    } catch (err) {
+      if (!(err instanceof ValidationError) || fix >= 2) throw err;
+      log(`spec failed validation (${err.problems.length} problem(s)) — sending back`);
+      r = await stage(state, 'spec', prompts.specFixPrompt(err.problems), { resume: r.sessionId ?? undefined });
+    }
+  }
+}
+
+/** Local spec gates; one fix round for the test AI if its extra tests fail `static`. Throws on failure. */
+async function localSpecGates(state: LineState, site: string) {
+  let gates = await runGates(
+    { site, kind: 'spec', base: null },
+    { onGate: (g) => log(`gate ${g.name}: ${g.status} — ${g.summary}`) },
+  );
+  if (!gates.passed && gates.firstFailure === 'static') {
+    const failed = gates.gates.find((g) => g.name === 'static');
+    log('extra tests failed lint/types — one fix round for the test stage');
+    await stage(state, 'test', `Your extra tests failed the static gate. Fix them:\n${failed?.details}`);
+    gates = await runGates({ site, kind: 'spec', base: null });
+  }
+  if (!gates.passed)
+    throw new Error(
+      `spec gates failed at ${gates.firstFailure}: ${gates.gates.find((g) => g.status === 'fail')?.details}`,
+    );
+}
+
+/**
+ * Commit, then the AI review (a veto, never an approval). On a veto the spec AI gets the blocking
+ * findings, up to `specReview.maxRevisions` times; each revision is regenerated, re-gated,
+ * committed and reviewed again. The reviewer always reads a clean, committed tree.
+ */
+async function reviewWithRevisions(
+  state: LineState,
+  site: string,
+  brief: Brief,
+  firstCommit: string,
+): Promise<{ review: prompts.Review; spec: Spec }> {
+  const max: number = JSON.parse(await readFile(p.thresholds, 'utf8')).specReview?.maxRevisions ?? 0;
+  await commitAll(firstCommit, { 'Factory-Stage': 'spec' });
+  for (let round = 0; ; round++) {
+    const review = (
+      await stage(state, 'spec-review', prompts.reviewPrompt(site), {
+        outputSchema: prompts.reviewSchema as unknown as Record<string, unknown>,
+      })
+    ).structured as prompts.Review;
+    if (review.verdict !== 'request_changes' || round >= max) return { review, spec: await loadSpec(site, brief) };
+
+    log(`AI review vetoed — revision ${round + 1}/${max}: the spec AI gets the blocking findings`);
+    state.record.specRevisions = round + 1;
+    await generate(await specStage(state, site, brief, prompts.specRevisePrompt(site, review)));
+    await localSpecGates(state, site);
+    await commitAll(`spec(${site}): revise after AI review (round ${round + 1})`, { 'Factory-Stage': 'spec' });
+  }
+}
+
 /** brief → spec AI → generator → test AI → local spec gates → AI review (veto) → spec PR for a human. */
 export async function newSite(site: string, { autoApprove = false } = {}) {
   const brief = await loadBrief(site); // gate 0
@@ -112,50 +175,21 @@ export async function newSite(site: string, { autoApprove = false } = {}) {
   try {
     // 1. Spec AI, with up to two schema-fix rounds in the same session.
     const briefYaml = await readFile(p.brief(site), 'utf8');
-    let r = await stage(state, 'spec', prompts.specPrompt(brief, briefYaml));
-    for (let fix = 0; ; fix++) {
-      try {
-        await loadSpec(site, brief);
-        break;
-      } catch (err) {
-        if (!(err instanceof ValidationError) || fix >= 2) throw err;
-        log(`spec failed validation (${err.problems.length} problem(s)) — sending back`);
-        r = await stage(state, 'spec', prompts.specFixPrompt(err.problems), { resume: r.sessionId ?? undefined });
-      }
-    }
-    const spec = await loadSpec(site, brief);
+    const draft = await specStage(state, site, brief, prompts.specPrompt(brief, briefYaml));
 
     // 2. The mold: config, headers, generated tests, src stubs. No AI.
-    await generate(spec);
+    await generate(draft);
 
     // 3. Test AI writes extra black-box tests (no implementation exists yet).
     await stage(state, 'test', prompts.testPrompt(site));
 
     // 4. Local spec gates (schema, tamper, types/lint, red check) before anyone reviews.
-    let gates = await runGates(
-      { site, kind: 'spec', base: null },
-      { onGate: (g) => log(`gate ${g.name}: ${g.status} — ${g.summary}`) },
-    );
-    if (!gates.passed && gates.firstFailure === 'static') {
-      const failed = gates.gates.find((g) => g.name === 'static');
-      log('extra tests failed lint/types — one fix round for the test stage');
-      await stage(state, 'test', `Your extra tests failed the static gate. Fix them:\n${failed?.details}`);
-      gates = await runGates({ site, kind: 'spec', base: null });
-    }
-    if (!gates.passed)
-      throw new Error(
-        `spec gates failed at ${gates.firstFailure}: ${gates.gates.find((g) => g.status === 'fail')?.details}`,
-      );
+    await localSpecGates(state, site);
 
-    // 5. AI review: a veto, never an approval.
-    const review = (
-      await stage(state, 'spec-review', prompts.reviewPrompt(site), {
-        outputSchema: prompts.reviewSchema as unknown as Record<string, unknown>,
-      })
-    ).structured as prompts.Review;
+    // 5. AI review: a veto, never an approval. A veto goes back to the spec AI (bounded rounds).
+    const { review, spec } = await reviewWithRevisions(state, site, brief, `spec(${site}): ${brief.title}`);
 
     // 6. Spec PR.
-    await commitAll(`spec(${site}): ${brief.title}`, { 'Factory-Stage': 'spec' });
     await gh.ensureLabels(LABELS);
     await gh.pushBranch(branch);
     const sha = await gh.headSha();
@@ -246,21 +280,14 @@ export async function reviewSite(site: string) {
   const state: LineState = { record: { ...newRecord(site, brief.archetype, 'spec', branch), pr }, phase: 'spec' };
   await saveState(state);
   try {
-    const spec = await loadSpec(site, brief);
-    await generate(spec);
-    const gates = await runGates(
-      { site, kind: 'spec', base: null },
-      { onGate: (g) => log(`gate ${g.name}: ${g.status} — ${g.summary}`) },
+    await generate(await loadSpec(site, brief));
+    await localSpecGates(state, site);
+    const { review, spec } = await reviewWithRevisions(
+      state,
+      site,
+      brief,
+      `spec(${site}): regenerate tests with the current factory`,
     );
-    if (!gates.passed) throw new Error(`spec gates failed at ${gates.firstFailure} after regenerating`);
-
-    const review = (
-      await stage(state, 'spec-review', prompts.reviewPrompt(site), {
-        outputSchema: prompts.reviewSchema as unknown as Record<string, unknown>,
-      })
-    ).structured as prompts.Review;
-
-    await commitAll(`spec(${site}): regenerate tests with the current factory`, { 'Factory-Stage': 'spec' });
     await gh.pushBranch(branch);
     const sha = await gh.headSha();
     const vetoed = review.verdict === 'request_changes';

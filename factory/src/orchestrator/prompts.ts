@@ -28,6 +28,26 @@ spec.json did not pass the schema/traceability gate. Fix exactly these problems 
 ${problems.map((p) => `- ${p}`).join('\n')}
 `.trim();
 
+/** One revision round after an AI-review veto: only the blocking findings are binding. */
+export const specRevisePrompt = (site: string, review: Review) => {
+  const blocking = review.findings.filter((f) => f.severity === 'blocking');
+  const notes = review.findings.filter((f) => f.severity !== 'blocking');
+  return `
+The first-pass reviewer vetoed sites/${site}/spec/spec.json. Revise the spec so every BLOCKING
+finding below is resolved. Edit spec.json (and spec/data/ if it exists) only.
+
+Rules:
+- Resolve each blocking finding with concrete examples (acceptance and/or logic), not prose.
+- Keep every existing example unless a finding shows it is wrong; never weaken an expectation.
+- Every brief must-have stays covered; the brief itself is not yours to change.
+- Notes are optional: adopt one only if it is cheap and clearly inside the brief.
+
+Blocking findings:
+${blocking.map((f) => `- ${f.acceptanceId ? `(${f.acceptanceId}) ` : ''}${f.message}`).join('\n')}
+${notes.length ? `\nNotes (optional):\n${notes.map((f) => `- ${f.acceptanceId ? `(${f.acceptanceId}) ` : ''}${f.message}`).join('\n')}` : ''}
+`.trim();
+};
+
 export const testPrompt = (site: string) =>
   `
 Add extra black-box tests for site "${site}".

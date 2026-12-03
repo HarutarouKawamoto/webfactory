@@ -40,6 +40,8 @@ export interface RunRecord {
   stages: Omit<AgentRun, 'text' | 'structured'>[];
   attempts: Attempt[];
   localTypeChecks: number;
+  /** Spec runs only: revision rounds the spec AI made after an AI-review veto. */
+  specRevisions?: number;
   chaos?: { expectedGate: GateName; expectedOutcome: string; precheckGate: GateName | null };
   totals?: ReturnType<typeof sumRuns> & { wallMs: number };
 }
@@ -103,7 +105,9 @@ export function runComment(record: RunRecord): string {
     record.attempts.length
       ? `CI attempts: ${record.attempts.map((a) => (a.passed ? '✅' : `❌ ${a.firstFailure}`)).join(' → ')}`
       : '',
-    `Local type checks by the implementation stage: ${record.localTypeChecks}`,
+    record.kind === 'spec'
+      ? `Spec revisions after an AI-review veto: ${record.specRevisions ?? 0}`
+      : `Local type checks by the implementation stage: ${record.localTypeChecks}`,
     '',
     `<!-- ${RUN_MARKER} ${JSON.stringify(record)} -->`,
   ];
