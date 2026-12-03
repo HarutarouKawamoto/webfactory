@@ -1,0 +1,273 @@
+{
+  "id": "sorahane-coffee",
+  "archetype": "catalog",
+  "title": "Sorahane Coffee Roasters",
+  "description": "架空の珈琲焙煎所 Sorahane Coffee Roasters の豆30種類を、産地の国・焙煎度・味の特徴から探せるカタログ。購入機能はありません。",
+  "lang": "ja",
+  "audience": "自宅で豆を挽いて淹れる珈琲好き",
+  "tone": "落ち着いた、手仕事の温かさ",
+  "pages": [
+    {
+      "path": "/",
+      "title": "豆の一覧",
+      "purpose": "30種類の豆をカードで一覧し、焙煎度と産地の国で絞り込む",
+      "sections": [
+        {
+          "id": "intro",
+          "purpose": "h1「豆の一覧」と焙煎所の短い紹介文（手仕事の温かさが伝わるトーン）"
+        },
+        {
+          "id": "filters",
+          "purpose": "combobox「焙煎度」（選択肢: すべて／浅煎り／中煎り／深煎り）と combobox「産地の国」（選択肢: すべて＋データに含まれる国名）。どちらも初期値は「すべて」。両方を選ぶとAND条件で絞り込む。絞り込みの結果件数を status「該当件数」に「30件」のように数字＋件だけで表示する（ラベルは要素の外）"
+        },
+        {
+          "id": "list",
+          "purpose": "条件に合う豆を article のカードで表示する。各カードは見出し（h2、テキストは商品名のみ）、産地の国、焙煎度、味の特徴、100gあたり価格、詳細ページへのリンク「<商品名>の詳細を見る」（例: 「白妙の詳細を見る」）を持つ。条件外のカードは DOM から除くか display:none にする。JS なしでも30件すべてが表示される"
+        },
+        {
+          "id": "empty",
+          "purpose": "結果が0件のときだけ、テキスト「条件に合う豆は見つかりませんでした」（この文だけを持つ要素）と button「条件をリセット」を表示する。ボタンを押すと両方の条件が「すべて」に戻り30件が表示される"
+        }
+      ]
+    },
+    {
+      "path": "/beans/[slug]/",
+      "title": "豆の詳細",
+      "purpose": "1種類の豆の詳細。slug ごとに静的ページを生成する",
+      "sections": [
+        {
+          "id": "header",
+          "purpose": "h1 に商品名のみ（例: 「白妙」）と紹介文（description）"
+        },
+        {
+          "id": "facts",
+          "purpose": "定義リスト（dt/dd）で 産地・農園・品種・精製方法・焙煎度・味の特徴・価格（100gあたり）を表示する。dt のテキストはこの表記どおり。dd の表記: 産地は「国・地域」（例: ケニア・ニエリ）、品種と味の特徴は「・」区切り（例: SL28・SL34）、価格は「1,350円」（toLocaleString('ja-JP') ＋円）。各 dd はその値だけを持つ"
+        },
+        {
+          "id": "back",
+          "purpose": "一覧へ戻るリンク「豆の一覧へ戻る」（/ へ遷移）"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "collection": "beans",
+    "key": "slug",
+    "fields": [
+      { "name": "slug", "type": "string", "required": true },
+      { "name": "name", "type": "string", "required": true },
+      { "name": "country", "type": "string", "required": true },
+      { "name": "region", "type": "string", "required": true },
+      { "name": "farm", "type": "string", "required": true },
+      { "name": "varieties", "type": "string[]", "required": true },
+      { "name": "process", "type": "string", "required": true },
+      { "name": "roast", "type": "string", "required": true },
+      { "name": "notes", "type": "string[]", "required": true },
+      { "name": "pricePer100g", "type": "number", "required": true },
+      { "name": "description", "type": "string", "required": true }
+    ],
+    "minEntries": 30
+  },
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "一覧を開くと30商品のカードが並び、該当件数に「30件」と表示される",
+      "kind": "normal",
+      "covers": ["30商品を一覧で表示する"],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "豆の一覧" }, "visible": true },
+        { "target": { "role": "status", "name": "該当件数" }, "text": "30件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 30 },
+        { "target": { "role": "heading", "name": "白妙" }, "visible": true },
+        { "target": { "role": "heading", "name": "そよぎ" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "焙煎度で「浅煎り」を選ぶと10件になり、浅煎りの白妙は残り深煎りの夜更けは消える",
+      "kind": "normal",
+      "covers": ["焙煎度（浅煎り・中煎り・深煎り）で絞り込める"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "浅煎り" }],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "10件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 10 },
+        { "target": { "role": "heading", "name": "白妙" }, "visible": true },
+        { "target": { "role": "heading", "name": "夜更け" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "title": "焙煎度を「深煎り」から「中煎り」に変えると11件になり、中煎りの陽だまりは残り深煎りの夜更け・浅煎りの白妙は消える",
+      "kind": "normal",
+      "covers": ["焙煎度（浅煎り・中煎り・深煎り）で絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "深煎り" },
+        { "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "中煎り" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "11件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 11 },
+        { "target": { "role": "heading", "name": "陽だまり" }, "visible": true },
+        { "target": { "role": "heading", "name": "夜更け" }, "hidden": true },
+        { "target": { "role": "heading", "name": "白妙" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-12",
+      "title": "焙煎度で「深煎り」を選ぶと9件になり、深煎りの夜更けは残り浅煎りの白妙は消える",
+      "kind": "normal",
+      "covers": ["焙煎度（浅煎り・中煎り・深煎り）で絞り込める"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "深煎り" }],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "9件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 9 },
+        { "target": { "role": "heading", "name": "夜更け" }, "visible": true },
+        { "target": { "role": "heading", "name": "白妙" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "title": "産地の国で「ブラジル」を選ぶと4件になり、ブラジル以外の白妙は消える",
+      "kind": "normal",
+      "covers": ["産地の国で絞り込める"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "産地の国" }, "value": "ブラジル" }],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "4件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 4 },
+        { "target": { "role": "heading", "name": "朝凪" }, "visible": true },
+        { "target": { "role": "heading", "name": "胡桃" }, "visible": true },
+        { "target": { "role": "heading", "name": "白妙" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "title": "「エチオピア」×「浅煎り」で絞ると3件（花風・月明かり・木漏れ日）になる",
+      "kind": "boundary",
+      "covers": ["産地の国で絞り込める", "焙煎度（浅煎り・中煎り・深煎り）で絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "産地の国" }, "value": "エチオピア" },
+        { "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "浅煎り" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "3件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 3 },
+        { "target": { "role": "heading", "name": "花風" }, "visible": true },
+        { "target": { "role": "heading", "name": "月明かり" }, "visible": true },
+        { "target": { "role": "heading", "name": "木漏れ日" }, "visible": true },
+        { "target": { "role": "heading", "name": "暁" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "title": "「ケニア」×「深煎り」は0件で、「条件に合う豆は見つかりませんでした」とリセットボタンが出る",
+      "kind": "error",
+      "covers": ["絞り込みの結果が0件のときは、その旨と条件を戻す方法を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "産地の国" }, "value": "ケニア" },
+        { "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "深煎り" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "0件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 0 },
+        { "target": { "text": "条件に合う豆は見つかりませんでした" }, "visible": true },
+        { "target": { "role": "button", "name": "条件をリセット" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "title": "0件の状態で「条件をリセット」を押すと30件に戻り、0件メッセージが消える",
+      "kind": "error",
+      "covers": ["絞り込みの結果が0件のときは、その旨と条件を戻す方法を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "産地の国" }, "value": "ケニア" },
+        { "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "深煎り" },
+        { "action": "click", "target": { "role": "button", "name": "条件をリセット" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "30件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 30 },
+        { "target": { "text": "条件に合う豆は見つかりませんでした" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "title": "白妙の詳細ページに 産地ケニア・ニエリ／品種SL28・SL34／ウォッシュト／浅煎り／カシス・グレープフルーツ・黒糖／1,350円 が載る",
+      "kind": "normal",
+      "covers": ["各商品に専用の詳細ページがあり、産地・品種・精製方法・焙煎度・味の特徴・価格（100gあたり）を載せる"],
+      "page": "/beans/kenya-shirotae-nyeri/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "白妙" }, "visible": true },
+        { "target": { "text": "価格（100gあたり）" }, "visible": true },
+        { "target": { "text": "ケニア・ニエリ" }, "visible": true },
+        { "target": { "text": "SL28・SL34" }, "visible": true },
+        { "target": { "text": "ウォッシュト" }, "visible": true },
+        { "target": { "text": "浅煎り" }, "visible": true },
+        { "target": { "text": "カシス・グレープフルーツ・黒糖" }, "visible": true },
+        { "target": { "text": "1,350円" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "title": "胡桃の詳細ページに ブラジル・バイーア／パルプドナチュラル／深煎り／1,000円 が載る",
+      "kind": "normal",
+      "covers": ["各商品に専用の詳細ページがあり、産地・品種・精製方法・焙煎度・味の特徴・価格（100gあたり）を載せる"],
+      "page": "/beans/brazil-kurumi-bahia/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "胡桃" }, "visible": true },
+        { "target": { "text": "ブラジル・バイーア" }, "visible": true },
+        { "target": { "text": "カトゥアイ・黄ブルボン" }, "visible": true },
+        { "target": { "text": "パルプドナチュラル" }, "visible": true },
+        { "target": { "text": "深煎り" }, "visible": true },
+        { "target": { "text": "くるみ・カカオ・黒蜜" }, "visible": true },
+        { "target": { "text": "1,000円" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "title": "一覧で「白妙の詳細を見る」を押すと /beans/kenya-shirotae-nyeri/ に移り、見出し「白妙」が出る",
+      "kind": "normal",
+      "covers": [
+        "各商品に専用の詳細ページがあり、産地・品種・精製方法・焙煎度・味の特徴・価格（100gあたり）を載せる",
+        "30商品を一覧で表示する"
+      ],
+      "page": "/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "白妙の詳細を見る" } }],
+      "expect": [
+        { "url": "/beans/kenya-shirotae-nyeri/" },
+        { "target": { "role": "heading", "name": "白妙" }, "visible": true },
+        { "target": { "text": "SL28・SL34" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "title": "胡桃の詳細ページで「豆の一覧へ戻る」を押すと一覧に戻り「30件」と表示される",
+      "kind": "normal",
+      "covers": ["各商品に専用の詳細ページがあり、産地・品種・精製方法・焙煎度・味の特徴・価格（100gあたり）を載せる"],
+      "page": "/beans/brazil-kurumi-bahia/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "豆の一覧へ戻る" } }],
+      "expect": [
+        { "target": { "role": "heading", "name": "豆の一覧" }, "visible": true },
+        { "target": { "role": "status", "name": "該当件数" }, "text": "30件" }
+      ]
+    }
+  ],
+  "nonGoals": [
+    "購入・カート・決済機能",
+    "キーワードによる全文検索",
+    "味の特徴での絞り込み（味の特徴は一覧カードと詳細ページに表示するのみ）",
+    "並び替え（価格順など）",
+    "絞り込み条件のURLへの保存・共有",
+    "商品写真（画像なしでも成立するデザインにする）"
+  ]
+}
