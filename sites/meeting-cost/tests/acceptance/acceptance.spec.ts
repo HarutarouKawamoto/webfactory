@@ -9,8 +9,8 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('5');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('3000');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('15,000円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('250円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('15,000円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('250円');
   });
 
   test('AC-02 [normal] 7人×時給2,500円×45分 → 合計13,125円、1分あたり291.66…円は292円と表示される', async ({
@@ -20,8 +20,8 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('7');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('2500');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('45');
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('13,125円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('292円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('13,125円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('292円');
   });
 
   test('AC-03 [boundary] 1人×時給1,050円×1分 → 17.5円はちょうど半分なので切り上げて18円と表示される', async ({
@@ -31,8 +31,8 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('1');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('1050');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('1');
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('18円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('18円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('18円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('18円');
   });
 
   test('AC-04 [boundary] 50人×時給8,000円×180分 → 合計1,200,000円、1分あたり6,667円と表示される', async ({ page }) => {
@@ -40,8 +40,8 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('50');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('8000');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('180');
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('1,200,000円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('6,667円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('1,200,000円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('6,667円');
   });
 
   test('AC-05 [normal] 5人×3,000円×60分のあと会議時間を30分に変えると、ボタンなしで合計7,500円に変わる', async ({
@@ -52,8 +52,8 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('3000');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('30');
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('7,500円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('250円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('7,500円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('250円');
     await expect(page.getByRole('button', { name: '計算する', exact: true })).toHaveCount(0);
   });
 
@@ -64,7 +64,7 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('0');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('3000');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
-    await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toContainText(
+    await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toHaveText(
       '参加人数は1人以上の整数で入力してください',
     );
     await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toBeHidden();
@@ -78,7 +78,7 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('5');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('-1000');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
-    await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toContainText(
+    await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toHaveText(
       '平均時給は0円以上で入力してください',
     );
     await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toBeHidden();
@@ -92,8 +92,8 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('5');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('0');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('0円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('0円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('0円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('0円');
     await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toBeHidden();
   });
 
@@ -102,8 +102,8 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('5');
     await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('3000');
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('0');
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('0円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('250円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('0円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('250円');
     await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toBeHidden();
   });
 
@@ -116,7 +116,7 @@ test.describe('meeting-cost acceptance', () => {
     await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
     await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('4');
     await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toBeHidden();
-    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toContainText('12,000円');
-    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toContainText('200円');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('12,000円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('200円');
   });
 });
