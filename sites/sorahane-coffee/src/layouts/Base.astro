@@ -17,9 +17,24 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
-    <main id="main">
+  <body class="min-h-screen bg-stone-100 text-stone-900 antialiased">
+    <header class="border-b border-stone-300 bg-stone-50">
+      <div class="mx-auto max-w-5xl px-4 py-4">
+        <a
+          href="/"
+          class="text-lg font-bold tracking-wider text-amber-950 no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+        >
+          Sorahane Coffee Roasters
+        </a>
+      </div>
+    </header>
+    <main id="main" class="mx-auto max-w-5xl px-4 py-10">
       <slot />
     </main>
+    <footer class="border-t border-stone-300 bg-stone-50">
+      <p class="mx-auto max-w-5xl px-4 py-6 text-sm text-stone-700">
+        Sorahane Coffee Roasters は架空の焙煎所です。このサイトに購入機能はありません。
+      </p>
+    </footer>
   </body>
 </html>

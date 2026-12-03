@@ -5,11 +5,50 @@ import entries from '../../../../spec/data/beans.json';
 export function getStaticPaths() {
   return entries.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
 }
+
+const { entry } = Astro.props;
+const price = `${entry.pricePer100g.toLocaleString('ja-JP')}円`;
+const facts: ReadonlyArray<readonly [string, string]> = [
+  ['産地', `${entry.country}・${entry.region}`],
+  ['農園', entry.farm],
+  ['品種', entry.varieties.join('・')],
+  ['精製方法', entry.process],
+  ['焙煎度', entry.roast],
+  ['味の特徴', entry.notes.join('・')],
+  ['価格（100gあたり）', price],
+];
 ---
 
-<Base title="未実装" description="架空の珈琲焙煎所 Sorahane Coffee Roasters の豆30種類を、産地の国・焙煎度・味の特徴から探せるカタログ。購入機能はありません。">
-  <!-- TODO(implement): 1種類の豆の詳細。slug ごとに静的ページを生成する -->
-  <!-- section#header: h1 に商品名のみ（例: 「白妙」）と紹介文（description） -->
-  <!-- section#facts: 定義リスト（dt/dd）で 産地・農園・品種・精製方法・焙煎度・味の特徴・価格（100gあたり）を表示する。dt のテキストはこの表記どおり。dd の表記: 産地は「国・地域」（例: ケニア・ニエリ）、品種と味の特徴は「・」区切り（例: SL28・SL34）、価格は「1,350円」（toLocaleString('ja-JP') ＋円）。各 dd はその値だけを持つ -->
-  <!-- section#back: 一覧へ戻るリンク「豆の一覧へ戻る」（/ へ遷移） -->
+<Base
+  title={`${entry.name}（${entry.country}・${entry.region}）| Sorahane Coffee Roasters`}
+  description={`${entry.name}：${entry.description} ${entry.country}${entry.region}産、${entry.roast}の豆の詳細です。`}
+>
+  <article>
+    <section id="header" aria-labelledby="bean-name">
+      <h1 id="bean-name" class="text-3xl font-bold tracking-wide text-stone-900">
+        {entry.name}
+      </h1>
+      <p class="mt-3 max-w-2xl leading-relaxed text-stone-700">{entry.description}</p>
+    </section>
+
+    <section id="facts" aria-label="豆のデータ" class="mt-8 max-w-2xl rounded-2xl border border-stone-300 bg-white p-6">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3">
+        {facts.map(([label, value]) => (
+          <>
+            <dt class="font-medium text-stone-600">{label}</dt>
+            <dd class="text-stone-900">{value}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+
+    <nav id="back" aria-label="ページ移動" class="mt-8">
+      <a
+        href="/"
+        class="font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-950 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+      >
+        豆の一覧へ戻る
+      </a>
+    </nav>
+  </article>
 </Base>
