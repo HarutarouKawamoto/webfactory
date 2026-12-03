@@ -50,6 +50,14 @@ export async function createPr(opts: {
 export const comment = (pr: number, body: string) => gh(`pr comment ${pr}`, body);
 export const addLabels = (pr: number, labels: string[]) =>
   gh(`pr edit ${pr} ${labels.map((l) => `--add-label ${q(l)}`).join(' ')}`);
+export const removeLabel = (pr: number, label: string) =>
+  run(`gh pr edit ${pr} --remove-label ${q(label)}`, { quiet: true }); // absent label is fine
+export const editBody = (pr: number, body: string) => gh(`pr edit ${pr}`, body);
+/** The open PR whose head is `branch`, or null. */
+export async function openPrFor(branch: string): Promise<number | null> {
+  const out = await gh(`pr list --head ${q(branch)} --state open --json number -q ".[0].number"`);
+  return out ? Number(out) : null;
+}
 export const markReady = (pr: number) => gh(`pr ready ${pr}`);
 export const enableAutoMerge = (pr: number) => gh(`pr merge ${pr} --auto --squash --delete-branch`);
 export const mergeNow = (pr: number) => gh(`pr merge ${pr} --squash --delete-branch`);
