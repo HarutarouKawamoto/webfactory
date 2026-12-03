@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  statuses: write
 
 concurrency:
   group: gates-${{ github.head_ref }}
@@ -43,11 +44,28 @@ jobs:
           else
             # Not a factory branch: if it touches a site, judge it as an implementation PR.
             touched=$(git diff --name-only "origin/$BASE_REF"...HEAD | sed -n 's#^sites/\([a-z0-9-]*\)/.*#\1#p' | sort -u)
-            if [ "$(echo "$touched" | grep -c .)" = "1" ]; then site="$touched"; kind="implement"; fi
+            count=$(echo "$touched" | grep -c . || true)
+            if [ "$count" -gt 1 ]; then
+              # One PR, one site: otherwise no region gate would judge it.
+              echo "::error::This PR changes $count sites ($(echo $touched)). Split it: one site per PR."
+              exit 1
+            fi
+            if [ "$count" = "1" ]; then site="$touched"; kind="implement"; fi
           fi
           echo "site=$site" >> "$GITHUB_OUTPUT"
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
           echo "PR kind: $kind ${site:+(site: $site)}"
+
+      # factory/ai-spec-review is a required check on main. Only spec PRs get a real AI verdict
+      # (posted by the local line); every other PR kind is marked "not applicable" so it can merge.
+      - name: Mark AI spec review not applicable
+        if: steps.target.outputs.kind != 'spec'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh api repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
+          -f state=success -f context=factory/ai-spec-review
+          -f description="Not a spec PR: no AI spec review needed"
 
       - run: npm ci
 
