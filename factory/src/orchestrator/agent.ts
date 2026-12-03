@@ -66,6 +66,25 @@ export function pauseFor(text: string): PausedError | null {
   return null;
 }
 
+/**
+ * The environment a factory agent starts from: the caller's, minus the wiring of any Claude
+ * session that launched the factory (desktop app, IDE, another agent). Inherited, those
+ * variables point the agent at the host's auth proxy and promise a token refresh only the
+ * host can do, so the agent fails with "OAuth session expired". Stripped, every agent uses
+ * this machine's own `claude /login`, no matter what started the line.
+ */
+const HOST_SESSION_VAR =
+  /^(CLAUDECODE|CLAUDE_CODE_.*|CLAUDE_AGENT_SDK_.*|CLAUDE_PID|CLAUDE_EFFORT|CLAUDE_PREVIEW_.*|USE_LOCAL_OAUTH|USE_STAGING_OAUTH)$/;
+
+export function agentBaseEnv(env: NodeJS.ProcessEnv): Record<string, string | undefined> {
+  const launchedFromClaude = 'CLAUDECODE' in env || 'CLAUDE_CODE_ENTRYPOINT' in env;
+  return Object.fromEntries(
+    Object.entries(env).filter(
+      ([k]) => !HOST_SESSION_VAR.test(k) && !(launchedFromClaude && k === 'ANTHROPIC_BASE_URL'),
+    ),
+  );
+}
+
 async function loadAgentDefinition(name: string): Promise<{ prompt: string; model?: string }> {
   const raw = await readFile(path.join(repoRoot, '.claude', 'agents', `${name}.md`), 'utf8');
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(raw);
@@ -98,7 +117,7 @@ export async function runAgent(args: {
     maxTurns: conf.maxTurns,
     model: process.env.FACTORY_MODEL || def.model,
     env: {
-      ...process.env,
+      ...agentBaseEnv(process.env),
       FACTORY_STAGE: args.stage,
       FACTORY_SITE: args.site,
       FACTORY_AUDIT_FILE: args.auditFile,

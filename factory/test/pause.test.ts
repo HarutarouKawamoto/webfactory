@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { pauseFor } from '../src/orchestrator/agent.js';
+import { agentBaseEnv, pauseFor } from '../src/orchestrator/agent.js';
+
+describe('agentBaseEnv: agents never inherit the auth wiring of the Claude session that launched the factory', () => {
+  it('drops host-session variables and the host proxy, keeps everything else', () => {
+    const env = agentBaseEnv({
+      PATH: '/usr/bin',
+      FACTORY_MODEL: 'x',
+      CLAUDECODE: '1',
+      CLAUDE_CODE_ENTRYPOINT: 'claude-desktop',
+      CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH: '1',
+      CLAUDE_AGENT_SDK_VERSION: '0',
+      ANTHROPIC_BASE_URL: 'http://127.0.0.1:1234',
+      USE_LOCAL_OAUTH: '1',
+    });
+    expect(Object.keys(env).sort()).toEqual(['FACTORY_MODEL', 'PATH']);
+  });
+
+  it('keeps a deliberately set ANTHROPIC_BASE_URL when run from a plain terminal', () => {
+    expect(agentBaseEnv({ ANTHROPIC_BASE_URL: 'https://proxy.example' })).toEqual({
+      ANTHROPIC_BASE_URL: 'https://proxy.example',
+    });
+  });
+});
 
 describe('pauseFor: limits and logins pause the line, everything else is a real error', () => {
   it('treats an expired Claude login as a pause with a login remedy', () => {
