@@ -373,8 +373,9 @@ async function escalate(state: LineState, report: GateReport | null, reason: str
 
 async function pause(state: LineState, err: PausedError) {
   await saveState(state);
-  log(`⏸  paused — the subscription usage window is exhausted (${err.message.split('\n')[0]}).`);
-  log(`   Nothing is lost. When the window resets: npm run factory -- resume ${state.record.site}`);
+  log(`⏸  paused — ${err.remedy}.`);
+  log(`   (${err.message.split('\n')[0]})`);
+  log(`   Nothing is lost. Then: npm run factory -- resume ${state.record.site}`);
   process.exitCode = 3;
 }
 

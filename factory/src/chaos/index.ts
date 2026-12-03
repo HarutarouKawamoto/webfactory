@@ -143,7 +143,7 @@ export async function runChaos(site: string, scenarioName: string) {
   } catch (err) {
     if (err instanceof PausedError) {
       await saveState(state);
-      log('paused by the usage limit; re-run the scenario later');
+      log(`paused — ${err.remedy}; then re-run the scenario`);
       process.exitCode = 3;
       return;
     }
