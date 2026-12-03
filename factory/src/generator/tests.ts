@@ -15,7 +15,8 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
  * A spec can opt out per target with `exact: false` (e.g. headings with dynamic suffixes).
  */
 export function locator(t: Target): string {
-  if ('text' in t) return `page.getByText(${lit(t.text)})`;
+  if ('text' in t)
+    return t.exact === false ? `page.getByText(${lit(t.text)})` : `page.getByText(${lit(t.text)}, { exact: true })`;
   const opts = t.exact === false ? `{ name: ${lit(t.name)} }` : `{ name: ${lit(t.name)}, exact: true }`;
   return `page.getByRole(${lit(t.role)}, ${opts})`;
 }
@@ -41,7 +42,11 @@ function expectation(e: Expectation): string {
   const loc = locator(e.target);
   if ('visible' in e) return `await expect(${loc}).toBeVisible();`;
   if ('hidden' in e) return `await expect(${loc}).toBeHidden();`;
-  if ('text' in e) return `await expect(${loc}).toContainText(${lit(e.text)});`;
+  if ('text' in e) {
+    return e.contains
+      ? `await expect(${loc}).toContainText(${lit(e.text)});`
+      : `await expect(${loc}).toHaveText(${lit(e.text)});`;
+  }
   return `await expect(${loc}).toHaveCount(${e.count});`;
 }
 
@@ -127,7 +132,9 @@ export function renderTestCaseTable(spec: Spec): string {
           : 'hidden' in e
             ? `${describeTarget(e.target)} が見えない`
             : 'text' in e
-              ? `${describeTarget(e.target)} に「${e.text}」`
+              ? e.contains
+                ? `${describeTarget(e.target)} に「${e.text}」を含む（部分一致）`
+                : `${describeTarget(e.target)} が「${e.text}」`
               : `${describeTarget(e.target)} が ${e.count} 件`;
   const rows = spec.acceptance.map(
     (a) =>

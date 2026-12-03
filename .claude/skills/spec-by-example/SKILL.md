@@ -23,7 +23,7 @@ to see as tests.
     { "action": "click", "target": { "role": "button", "name": "計算する" } }
   ],
   "expect": [
-    { "target": { "role": "alert", "name": "入力エラー" }, "text": "1人以上" },
+    { "target": { "role": "alert", "name": "入力エラー" }, "text": "参加人数は1人以上で入力してください" },
     { "target": { "role": "status", "name": "会議コスト" }, "hidden": true }
   ]
 }
@@ -35,6 +35,10 @@ to see as tests.
 2. Every input field has ≥1 `error` or `boundary` example (0, empty, negative, max, non-numeric).
 3. Expectations are specific: prefer `text` with the exact formatted value over `visible`.
    An empty page must not be able to satisfy any example (the CI "red check" enforces this).
+   `text` is a **whole-text** match (whitespace-normalised): write the element's full text, e.g. `"0円"`,
+   so a wrong `"250円"` fails. Add `"contains": true` only for long prose where a phrase is the point.
+   Text targets (`{ "text": … }`) are exact too; `"exact": false` opts out. Keep the element tight
+   (the `status` holds just `15,000円`, its label lives outside) so whole-text matching stays natural.
 4. Names: role + exact accessible name. Pick distinct names (`会議コスト` / `1分あたりのコスト`).
    Inputs: `textbox` (text), `spinbutton` (`type=number`), `combobox` (select), `checkbox`, `radio`.
    Live results: `status`; errors: `alert`.
