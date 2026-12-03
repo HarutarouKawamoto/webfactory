@@ -158,6 +158,8 @@ async function reviewWithRevisions(
     log(`AI review vetoed — revision ${round + 1}/${max}: the spec AI gets the blocking findings`);
     state.record.specRevisions = round + 1;
     await generate(await specStage(state, site, brief, prompts.specRevisePrompt(site, review)));
+    // The extra tests were written against the old spec: the test AI re-reads the revised one.
+    await stage(state, 'test', await prompts.testRevisePrompt(site, review));
     await localSpecGates(state, site);
     await commitAll(`spec(${site}): revise after AI review (round ${round + 1})`, { 'Factory-Stage': 'spec' });
   }
@@ -223,7 +225,7 @@ export async function newSite(site: string, { autoApprove = false } = {}) {
     await saveState(state);
     log(
       vetoed
-        ? `PR #${pr}: the AI reviewer vetoed the spec. Read its findings, fix the brief, and re-run.`
+        ? stillVetoed(pr, site, state.record.specRevisions ?? 0)
         : outcome === 'spec-merged'
           ? `PR #${pr} merged. Next: npm run factory -- build ${site}`
           : `PR #${pr} is ready for YOUR approval. Review the example table, merge it, then: npm run factory -- build ${site}`,
@@ -235,6 +237,12 @@ export async function newSite(site: string, { autoApprove = false } = {}) {
     await git('checkout main').catch(() => undefined);
   }
 }
+
+/** What a human does when the reviewer still objects after the bounded revision rounds. */
+const stillVetoed = (pr: number, site: string, rounds: number) =>
+  `PR #${pr}: the AI reviewer still objects after ${rounds} revision round(s) — merge is blocked. ` +
+  `Read the findings in the PR body. If a finding asks for a check the spec cannot express, fix the factory; ` +
+  `if the brief is ambiguous, fix the brief. Then re-run: npm run factory -- review ${site}`;
 
 function specPrBody(title: string, briefYaml: string, table: string, review: prompts.Review) {
   return [
@@ -262,9 +270,9 @@ function specPrBody(title: string, briefYaml: string, table: string, review: pro
 
 /**
  * Re-review an open spec PR after the FACTORY changed (e.g. the generator now emits stricter
- * tests). The spec itself is untouched: merge main into the spec branch, regenerate the
- * factory-owned tests, re-run the local spec gates and the AI review, then update the PR's
- * body, veto status and label. A veto about the brief or spec still means "fix and re-run new".
+ * tests or the spec can express a new kind of check). Merge main into the spec branch, regenerate
+ * the factory-owned tests, re-run the local spec gates and the AI review — a veto again gets the
+ * bounded revision rounds — then update the PR's body, veto status and label.
  */
 export async function reviewSite(site: string) {
   await ensureCleanTree();
@@ -310,7 +318,7 @@ export async function reviewSite(site: string) {
     await saveState(state);
     log(
       vetoed
-        ? `PR #${pr}: still vetoed — see the updated PR body.`
+        ? stillVetoed(pr, site, state.record.specRevisions ?? 0)
         : `PR #${pr}: no objection now. Review the example table, merge it, then: npm run factory -- build ${site}`,
     );
   } catch (err) {

@@ -50,3 +50,13 @@ to see as tests.
    dynamic pages use `/products/[slug]/` and examples use a concrete slug.
 8. Landing pages with variants: one page per variant (`/a/`, `/b/`) and a `variants` entry each.
 9. Prefer 5–10 examples. More is not better; sharper is better.
+10. **Never delegate a must to "extra tests" or prose.** Extra tests are written by another stage and
+    may not exist; only examples are guaranteed tests. If a must says where or when something appears,
+    express it with an expectation:
+    - "最初の画面で / above the fold" → `{ "target": …, "inViewport": true }` — the element is wholly
+      inside the first 1280×720 screen without scrolling. Target the tight element (the `h1`, the
+      `region「開催概要」`, the CTA link), not a tall section that could legitimately overflow.
+    - "開いて閉じる" (toggles) → assert both states: after the 1st click the answer is `visible`, after the
+      2nd it is `hidden`. Checking only the end state lets a dead button pass.
+      If a must truly cannot be expressed with the schema, say so in your final summary instead of
+      writing a note that a test will check it later.
