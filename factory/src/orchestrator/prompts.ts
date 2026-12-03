@@ -1,10 +1,48 @@
+import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { z } from 'zod';
 import type { Brief } from '../schema/brief.js';
+import { SpecSchema } from '../schema/spec.js';
 import type { GateReport } from '../gates/types.js';
+import { repoRoot } from '../paths.js';
 
 /**
  * Stage prompts. Role, rules and style live in .claude/agents/*.md (the system prompt);
- * these carry only the per-run facts. Kept short on purpose: the skills hold the know-how.
+ * these carry the per-run facts. Every agent turn re-sends the whole context, so the files a
+ * stage always needs are inlined here instead of costing it a turn of reading each.
  */
+
+/** The spec contract as JSON Schema, generated from the zod schema so it can never drift. */
+const specJsonSchema = () => JSON.stringify(z.toJSONSchema(SpecSchema, { unrepresentable: 'any' }));
+
+const MAX_INLINE = 40_000;
+/** Inline repo files as fenced blocks; missing files are skipped, huge ones are cut with a note. */
+async function inline(files: string[]): Promise<string> {
+  const blocks: string[] = [];
+  for (const rel of files) {
+    const abs = path.join(repoRoot, rel);
+    if (!existsSync(abs)) continue;
+    let text = await readFile(abs, 'utf8');
+    if (text.length > MAX_INLINE) text = `${text.slice(0, MAX_INLINE)}\n… (truncated — Read the file for the rest)`;
+    const lang = path.extname(rel).slice(1) || 'text';
+    blocks.push(`### ${rel}\n\`\`\`${lang}\n${text.trim()}\n\`\`\``);
+  }
+  return blocks.join('\n\n');
+}
+
+/** brief, spec (+ catalog data), generated acceptance tests and extra tests of one site. */
+async function siteContext(site: string, { tests = true } = {}): Promise<string> {
+  const files = [`briefs/${site}.yaml`, `sites/${site}/spec/spec.json`];
+  const dataDir = path.join(repoRoot, 'sites', site, 'spec', 'data');
+  if (existsSync(dataDir)) files.push(...(await readdir(dataDir)).map((f) => `sites/${site}/spec/data/${f}`));
+  if (tests) {
+    files.push(`sites/${site}/tests/acceptance/acceptance.spec.ts`);
+    const extra = path.join(repoRoot, 'sites', site, 'tests', 'extra');
+    if (existsSync(extra)) files.push(...(await readdir(extra)).map((f) => `sites/${site}/tests/extra/${f}`));
+  }
+  return inline(files);
+}
 
 export const specPrompt = (brief: Brief, briefYaml: string) =>
   `
@@ -15,7 +53,12 @@ The human's brief (briefs/${brief.id}.yaml):
 ${briefYaml.trim()}
 \`\`\`
 
-Write sites/${brief.id}/spec/spec.json. It must validate against factory/src/schema/spec.ts (read it first).
+Write sites/${brief.id}/spec/spec.json. It must validate against this JSON Schema (generated from
+factory/src/schema/spec.ts; it is authoritative — there is no need to read factory source code):
+\`\`\`json
+${specJsonSchema()}
+\`\`\`
+Beyond the schema: ids are unique, ≥1 error or boundary example, micro-tool needs "logic", only catalog has "data".
 ${brief.archetype === 'catalog' ? `Also write the catalog entries to sites/${brief.id}/spec/data/<collection>.json (fictional but plausible content).` : ''}
 Use the spec-by-example skill and the archetype-${brief.archetype} skill.
 Every brief "must" item must appear verbatim in at least one acceptance example's "covers".
@@ -48,25 +91,30 @@ ${notes.length ? `\nNotes (optional):\n${notes.map((f) => `- ${f.acceptanceId ? 
 `.trim();
 };
 
-export const testPrompt = (site: string) =>
+export const testPrompt = async (site: string) =>
   `
 Add extra black-box tests for site "${site}".
 
-Read sites/${site}/spec/spec.json and the generated tests in sites/${site}/tests/acceptance/ (do not edit them).
+The spec and the generated tests (do not edit them) are below — no need to read them again.
 Write 2–6 additional Playwright tests in sites/${site}/tests/extra/edge-cases.spec.ts that probe what the
 approved examples leave open (boundaries, invalid input, keyboard use, navigation) — but ONLY behaviour the spec
 already implies. Use the extra-tests skill. Import { test, expect } from '../../../../factory/testing/fixtures'.
 There is no implementation yet; you are testing the spec, not code.
+
+${await siteContext(site)}
 `.trim();
 
-export const reviewPrompt = (site: string) =>
+export const reviewPrompt = async (site: string) =>
   `
 Review the spec for site "${site}" before a human sees it.
 
-Read briefs/${site}.yaml, sites/${site}/spec/spec.json, sites/${site}/tests/acceptance/ and sites/${site}/tests/extra/.
+The brief, spec, generated tests and extra tests are inlined below — review them directly; Read other
+files only if a finding needs evidence from them (e.g. factory/src/generator/tests.ts for how a check compiles).
 Use the spec-review skill. You hold a veto, not an approval: return "request_changes" only for problems that would
 let a wrong site pass every test (missing must-have, contradictory examples, no error/boundary case for an input,
 ambiguous locators). Style preferences are "note" findings, not a reason to block.
+
+${await siteContext(site)}
 `.trim();
 
 export const reviewSchema = {
