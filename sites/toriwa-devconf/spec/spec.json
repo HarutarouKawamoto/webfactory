@@ -1,0 +1,336 @@
+{
+  "id": "toriwa-devconf",
+  "archetype": "landing",
+  "title": "Toriwa Dev Conf 2027",
+  "description": "架空の技術カンファレンス「Toriwa Dev Conf 2027」の参加登録LP。2027年3月13日（土）みなと区民ホールで開催。登壇者推しのA案と学び推しのB案を比較する。",
+  "lang": "ja",
+  "audience": "実務経験3〜10年のWebエンジニアと、その上司",
+  "tone": "知的で明るい。煽らない",
+  "pages": [
+    {
+      "path": "/",
+      "title": "トップ（既定のA案）",
+      "purpose": "既定の入口。A案と同じ内容を表示する（canonicalは/a/）。",
+      "sections": [
+        { "id": "hero", "purpose": "A案と同じヒーロー。h1・リード文・開催概要・申込リンク「参加を申し込む」" }
+      ]
+    },
+    {
+      "path": "/a/",
+      "title": "A案：登壇者推し",
+      "purpose": "登壇者の顔ぶれを前面に出し、申込リンクを押させる。",
+      "sections": [
+        {
+          "id": "hero",
+          "purpose": "h1「あの設計の裏側を、本人から聴く一日」、A案リード文、region「開催概要」（開催日・会場・参加費）、link「参加を申し込む」。最初の画面に収める"
+        },
+        {
+          "id": "speakers",
+          "purpose": "登壇者6人。1人1つのarticle（名前は登壇者名）に所属と講演タイトル。A案ではタイムテーブルより前に置く"
+        },
+        { "id": "timetable", "purpose": "table「タイムテーブル」。時刻・内容の2列、開始時刻の早い順" },
+        { "id": "faq", "purpose": "よくある質問5件。質問はbutton（aria-expanded）で開閉し、初期状態は閉じている" },
+        { "id": "final-cta", "purpose": "締めの申込リンク「席を確保する」" },
+        { "id": "footer", "purpose": "主催（架空）と注記「このイベントは架空です」" }
+      ]
+    },
+    {
+      "path": "/b/",
+      "title": "B案：学び推し",
+      "purpose": "持ち帰れる学びを前面に出し、申込リンクを押させる。",
+      "sections": [
+        {
+          "id": "hero",
+          "purpose": "h1「月曜から使える設計の引き出しを、持ち帰る一日」、B案リード文、region「開催概要」、link「参加を申し込む」。最初の画面に収める"
+        },
+        { "id": "takeaways", "purpose": "持ち帰れる学び6テーマ（各講演に対応）。B案のみ" },
+        { "id": "speakers", "purpose": "A案と同じ登壇者6人のarticle" },
+        { "id": "timetable", "purpose": "A案と同じtable「タイムテーブル」" },
+        { "id": "faq", "purpose": "A案と同じよくある質問5件" },
+        { "id": "final-cta", "purpose": "締めの申込リンク「席を確保する」" },
+        { "id": "footer", "purpose": "主催（架空）と注記「このイベントは架空です」" }
+      ]
+    },
+    {
+      "path": "/register/",
+      "title": "参加登録",
+      "purpose": "申込リンクの遷移先。受付開始の案内と参加費を示す（実際の申込処理はしない）。",
+      "sections": [
+        {
+          "id": "notice",
+          "purpose": "h1「参加登録」と案内文「参加登録の受付は近日開始します。」、A案/B案へ戻るリンク「トップへ戻る」"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    { "id": "a", "path": "/a/", "angle": "登壇者推し：誰が話すか（第一線の6人の顔ぶれ）で申し込ませる" },
+    { "id": "b", "path": "/b/", "angle": "学び推し：何を持ち帰れるか（月曜から使える6テーマ）で申し込ませる" }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "A案の見出しが「あの設計の裏側を、本人から聴く一日」で、登壇者を推すリード文が出る",
+      "kind": "normal",
+      "covers": ["A案とB案で見出しと最初の画面の訴求が異なる"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "title": "Toriwa Dev Conf 2027 — 第一線の6人に会う一日" },
+        {
+          "target": { "role": "heading", "name": "あの設計の裏側を、本人から聴く一日" },
+          "text": "あの設計の裏側を、本人から聴く一日"
+        },
+        {
+          "target": { "text": "第一線でプロダクトを支える6人のエンジニアが、設計判断の裏側を自分の言葉で語ります。" },
+          "visible": true
+        },
+        { "target": { "role": "heading", "name": "月曜から使える設計の引き出しを、持ち帰る一日" }, "count": 0 }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "B案の見出しが「月曜から使える設計の引き出しを、持ち帰る一日」で、A案の見出しは出ない",
+      "kind": "normal",
+      "covers": ["A案とB案で見出しと最初の画面の訴求が異なる"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "title": "Toriwa Dev Conf 2027 — 明日から使える学びを持ち帰る" },
+        {
+          "target": { "role": "heading", "name": "月曜から使える設計の引き出しを、持ち帰る一日" },
+          "text": "月曜から使える設計の引き出しを、持ち帰る一日"
+        },
+        {
+          "target": {
+            "text": "型の移行、デプロイ、アクセシビリティ、計測。チームで試せる6つのテーマを、1日で持ち帰れます。"
+          },
+          "visible": true
+        },
+        { "target": { "role": "heading", "name": "あの設計の裏側を、本人から聴く一日" }, "count": 0 }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "title": "A案の開催概要に「2027年3月13日（土）」「みなと区民ホール」「一般8,000円・学生無料」が出る",
+      "kind": "normal",
+      "covers": ["開催日・会場・参加費が最初の画面でわかる"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "region", "name": "開催概要" }, "text": "2027年3月13日（土）", "contains": true },
+        { "target": { "role": "region", "name": "開催概要" }, "text": "みなと区民ホール", "contains": true },
+        { "target": { "role": "region", "name": "開催概要" }, "text": "一般8,000円・学生無料", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "title": "B案の開催概要にも「2027年3月13日（土）」「みなと区民ホール」「一般8,000円・学生無料」が出る",
+      "kind": "normal",
+      "covers": ["開催日・会場・参加費が最初の画面でわかる"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "region", "name": "開催概要" }, "text": "2027年3月13日（土）", "contains": true },
+        { "target": { "role": "region", "name": "開催概要" }, "text": "みなと区民ホール", "contains": true },
+        { "target": { "role": "region", "name": "開催概要" }, "text": "一般8,000円・学生無料", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "title": "A案の上部「参加を申し込む」を押すと参加登録ページ（/register/）に移る",
+      "kind": "normal",
+      "covers": ["申込ボタンがページ内に2か所以上ある"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "参加を申し込む" } }],
+      "expect": [
+        { "url": "/register/" },
+        { "target": { "role": "heading", "name": "参加登録" }, "text": "参加登録" },
+        { "target": { "text": "参加登録の受付は近日開始します。" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "title": "A案の下部「席を確保する」を押しても参加登録ページ（/register/）に移る",
+      "kind": "normal",
+      "covers": ["申込ボタンがページ内に2か所以上ある"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "席を確保する" } }],
+      "expect": [{ "url": "/register/" }, { "target": { "role": "heading", "name": "参加登録" }, "text": "参加登録" }]
+    },
+    {
+      "id": "AC-07",
+      "title": "B案にも「参加を申し込む」と「席を確保する」の2つの申込リンクがあり、下部から/register/に移る",
+      "kind": "normal",
+      "covers": ["申込ボタンがページ内に2か所以上ある"],
+      "page": "/b/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "席を確保する" } }],
+      "expect": [{ "url": "/register/" }, { "target": { "role": "heading", "name": "参加登録" }, "text": "参加登録" }]
+    },
+    {
+      "id": "AC-08",
+      "title": "B案の上部にも「参加を申し込む」リンクが1つだけある",
+      "kind": "boundary",
+      "covers": ["申込ボタンがページ内に2か所以上ある"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "link", "name": "参加を申し込む" }, "count": 1 },
+        { "target": { "role": "link", "name": "席を確保する" }, "count": 1 }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "title": "A案に登壇者6人が、名前・所属・講演タイトルつきで並ぶ",
+      "kind": "normal",
+      "covers": ["登壇者を6人以上、名前と所属と講演タイトルつきで紹介する"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "article", "name": "森下 遥" }, "text": "株式会社ソラマメ技研", "contains": true },
+        {
+          "target": { "role": "article", "name": "森下 遥" },
+          "text": "型で守る、型に縛られない：TypeScript大規模移行の3年間",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "佐伯 透" }, "text": "ノギク製作所", "contains": true },
+        {
+          "target": { "role": "article", "name": "佐伯 透" },
+          "text": "1日100回デプロイする組織の、止める勇気",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "宮内 千尋" }, "text": "カザミ合同会社", "contains": true },
+        {
+          "target": { "role": "article", "name": "宮内 千尋" },
+          "text": "アクセシビリティを「後で」にしない設計レビュー",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "鳥越 樹" }, "text": "フクロウ電算", "contains": true },
+        {
+          "target": { "role": "article", "name": "鳥越 樹" },
+          "text": "Webパフォーマンス、計測から始める改善の順番",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "有馬 紗季" }, "text": "ユウナギ書房 デジタル部", "contains": true },
+        {
+          "target": { "role": "article", "name": "有馬 紗季" },
+          "text": "テストが速いチームは何を捨てたのか",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "小野寺 蓮" }, "text": "株式会社ミナモラボ", "contains": true },
+        {
+          "target": { "role": "article", "name": "小野寺 蓮" },
+          "text": "マネージャーが読める設計ドキュメントの書き方",
+          "contains": true
+        }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "title": "B案にも同じ登壇者6人（森下・佐伯・宮内・鳥越・有馬・小野寺）が出る",
+      "kind": "normal",
+      "covers": ["登壇者を6人以上、名前と所属と講演タイトルつきで紹介する"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "article", "name": "森下 遥" }, "visible": true },
+        { "target": { "role": "article", "name": "佐伯 透" }, "visible": true },
+        { "target": { "role": "article", "name": "宮内 千尋" }, "visible": true },
+        { "target": { "role": "article", "name": "鳥越 樹" }, "visible": true },
+        { "target": { "role": "article", "name": "有馬 紗季" }, "visible": true },
+        { "target": { "role": "article", "name": "小野寺 蓮" }, "text": "株式会社ミナモラボ", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "title": "タイムテーブルが10:00〜10:15 オープニングで始まり17:00〜17:15 クロージングで終わる",
+      "kind": "normal",
+      "covers": ["タイムテーブルを時間順に表示する"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "table", "name": "タイムテーブル" }, "visible": true },
+        { "target": { "role": "cell", "name": "10:00〜10:15" }, "visible": true },
+        { "target": { "role": "cell", "name": "オープニング" }, "visible": true },
+        { "target": { "role": "cell", "name": "12:00〜13:00" }, "visible": true },
+        { "target": { "role": "cell", "name": "昼休憩" }, "visible": true },
+        { "target": { "role": "cell", "name": "17:00〜17:15" }, "visible": true },
+        { "target": { "role": "cell", "name": "クロージング" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-12",
+      "title": "よくある質問が5件あり、開く前は答えが見えない",
+      "kind": "boundary",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "button", "name": "学生の参加に条件はありますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "領収書は発行できますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "講演の録画は公開されますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "当日の昼食は出ますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "会社の経費で申し込めますか？" }, "visible": true },
+        {
+          "target": { "text": "当日の受付で学生証をご提示ください。学生証がない場合は一般料金となります。" },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "AC-13",
+      "title": "「学生の参加に条件はありますか？」を押すと、学生証の提示が必要という答えが開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "学生の参加に条件はありますか？" } }],
+      "expect": [
+        {
+          "target": { "text": "当日の受付で学生証をご提示ください。学生証がない場合は一般料金となります。" },
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "AC-14",
+      "title": "B案で「会社の経費で申し込めますか？」を2回押すと、答えが開いてから閉じる",
+      "kind": "boundary",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/b/",
+      "steps": [
+        { "action": "click", "target": { "role": "button", "name": "会社の経費で申し込めますか？" } },
+        { "action": "click", "target": { "role": "button", "name": "会社の経費で申し込めますか？" } }
+      ],
+      "expect": [
+        {
+          "target": { "text": "はい。請求書払いに対応しています。申込時に会社名と請求先をご入力ください。" },
+          "hidden": true
+        },
+        { "target": { "role": "button", "name": "会社の経費で申し込めますか？" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-15",
+      "title": "トップ（/）を開くとA案の見出し「あの設計の裏側を、本人から聴く一日」が出る",
+      "kind": "normal",
+      "covers": ["A案とB案で見出しと最初の画面の訴求が異なる"],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "heading", "name": "あの設計の裏側を、本人から聴く一日" },
+          "text": "あの設計の裏側を、本人から聴く一日"
+        },
+        { "target": { "role": "link", "name": "参加を申し込む" }, "visible": true }
+      ]
+    }
+  ],
+  "nonGoals": [
+    "実際の申込・決済処理（/register/ は案内のみ）",
+    "A/Bの振り分け（ランダム割当・Cookie）と申込クリックの計測・集計",
+    "「最初の画面」に収まることのピクセル単位の自動検証（hero内に置くことで担保する）",
+    "タイムテーブルの並び順そのものの自動検証（受け入れ例では先頭・中間・末尾の枠を確認する）",
+    "英語版・多言語対応",
+    "実在の企業・人物・カンファレンスの名称やロゴの使用"
+  ]
+}
