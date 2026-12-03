@@ -44,7 +44,7 @@
       "page": "/",
       "steps": [],
       "expect": [
-        { "target": { "role": "heading", "name": "文字数カウンター" }, "visible": true },
+        { "target": { "role": "heading", "name": "文字数カウンター" }, "inViewport": true },
         { "target": { "role": "status", "name": "文字数" }, "text": "0" }
       ]
     }

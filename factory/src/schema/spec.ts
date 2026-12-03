@@ -61,6 +61,8 @@ export type Step = z.infer<typeof Step>;
 export const Expectation = z.union([
   z.object({ target: Target, visible: z.literal(true) }).strict(),
   z.object({ target: Target, hidden: z.literal(true) }).strict(),
+  // Wholly inside the first screen (1280×720, no scrolling) — for "最初の画面で…" must-haves.
+  z.object({ target: Target, inViewport: z.literal(true) }).strict(),
   // The element's whole text must equal `text` (whitespace-normalised). A substring check would
   // let "250円" satisfy an expected "0円"; opt in with contains: true only for longer prose.
   z.object({ target: Target, text: z.string().min(1), contains: z.boolean().optional() }).strict(),

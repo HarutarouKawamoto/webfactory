@@ -42,6 +42,7 @@ function expectation(e: Expectation): string {
   const loc = locator(e.target);
   if ('visible' in e) return `await expect(${loc}).toBeVisible();`;
   if ('hidden' in e) return `await expect(${loc}).toBeHidden();`;
+  if ('inViewport' in e) return `await expect(${loc}).toBeInViewport({ ratio: 1 });`;
   if ('text' in e) {
     return e.contains
       ? `await expect(${loc}).toContainText(${lit(e.text)});`
@@ -131,11 +132,13 @@ export function renderTestCaseTable(spec: Spec): string {
           ? `${describeTarget(e.target)} が見える`
           : 'hidden' in e
             ? `${describeTarget(e.target)} が見えない`
-            : 'text' in e
-              ? e.contains
-                ? `${describeTarget(e.target)} に「${e.text}」を含む（部分一致）`
-                : `${describeTarget(e.target)} が「${e.text}」`
-              : `${describeTarget(e.target)} が ${e.count} 件`;
+            : 'inViewport' in e
+              ? `${describeTarget(e.target)} がスクロールせずに全体が見える（1280×720）`
+              : 'text' in e
+                ? e.contains
+                  ? `${describeTarget(e.target)} に「${e.text}」を含む（部分一致）`
+                  : `${describeTarget(e.target)} が「${e.text}」`
+                : `${describeTarget(e.target)} が ${e.count} 件`;
   const rows = spec.acceptance.map(
     (a) =>
       `| ${a.id} | ${a.kind} | ${cell(a.title)} | ${a.page} | ${cell(a.steps.map(describeStep).join(' → ') || '—')} | ${cell(a.expect.map(describeExpect).join(' / '))} | ${cell(a.covers.join(', '))} |`,
