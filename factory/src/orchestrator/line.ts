@@ -226,6 +226,74 @@ function specPrBody(title: string, briefYaml: string, table: string, review: pro
   ].join('\n');
 }
 
+/**
+ * Re-review an open spec PR after the FACTORY changed (e.g. the generator now emits stricter
+ * tests). The spec itself is untouched: merge main into the spec branch, regenerate the
+ * factory-owned tests, re-run the local spec gates and the AI review, then update the PR's
+ * body, veto status and label. A veto about the brief or spec still means "fix and re-run new".
+ */
+export async function reviewSite(site: string) {
+  await ensureCleanTree();
+  const branch = `factory/${site}/spec`;
+  const pr = await gh.openPrFor(branch);
+  if (!pr) throw new Error(`no open spec PR for ${site} (branch ${branch})`);
+  await git('fetch origin');
+  await git(`checkout -B ${branch} origin/${branch}`);
+  await git('merge --no-edit origin/main');
+
+  const brief = await loadBrief(site);
+  const briefYaml = await readFile(p.brief(site), 'utf8');
+  const state: LineState = { record: { ...newRecord(site, brief.archetype, 'spec', branch), pr }, phase: 'spec' };
+  await saveState(state);
+  try {
+    const spec = await loadSpec(site, brief);
+    await generate(spec);
+    const gates = await runGates(
+      { site, kind: 'spec', base: null },
+      { onGate: (g) => log(`gate ${g.name}: ${g.status} — ${g.summary}`) },
+    );
+    if (!gates.passed) throw new Error(`spec gates failed at ${gates.firstFailure} after regenerating`);
+
+    const review = (
+      await stage(state, 'spec-review', prompts.reviewPrompt(site), {
+        outputSchema: prompts.reviewSchema as unknown as Record<string, unknown>,
+      })
+    ).structured as prompts.Review;
+
+    await commitAll(`spec(${site}): regenerate tests with the current factory`, { 'Factory-Stage': 'spec' });
+    await gh.pushBranch(branch);
+    const sha = await gh.headSha();
+    const vetoed = review.verdict === 'request_changes';
+    await gh.editBody(pr, specPrBody(brief.title, briefYaml, renderTestCaseTable(spec), review));
+    await gh.setStatus(
+      sha,
+      vetoed ? 'failure' : 'success',
+      'factory/ai-spec-review',
+      vetoed ? 'AI reviewer requested changes' : 'AI reviewer: no objection (a human must still merge)',
+    );
+    if (vetoed) await gh.addLabels(pr, ['ai-changes-requested']);
+    else await gh.removeLabel(pr, 'ai-changes-requested');
+
+    await finish(state.record, vetoed ? 'spec-blocked-by-ai' : 'spec-pr-opened');
+    await gh.comment(
+      pr,
+      `🔁 **Re-reviewed after a factory update** (tests regenerated).\n\n${runComment(state.record)}`,
+    );
+    state.phase = 'implement';
+    await saveState(state);
+    log(
+      vetoed
+        ? `PR #${pr}: still vetoed — see the updated PR body.`
+        : `PR #${pr}: no objection now. Review the example table, merge it, then: npm run factory -- build ${site}`,
+    );
+  } catch (err) {
+    if (err instanceof PausedError) return pause(state, err);
+    throw err;
+  } finally {
+    await git('checkout main').catch(() => undefined);
+  }
+}
+
 /* ─────────────────────────── implementation line ─────────────────────────── */
 
 export async function buildSite(site: string) {
