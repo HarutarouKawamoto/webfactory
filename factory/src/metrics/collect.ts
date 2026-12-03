@@ -78,6 +78,8 @@ export async function collectMetrics() {
     return {
       gates: markers<GateComment>(comments, GATE_MARKER, true),
       record: markers<RunRecord>(comments, RUN_MARKER, false).at(-1) ?? null,
+      // A spec PR can carry several runs (first run + re-reviews after factory updates): sum them.
+      allRecords: markers<RunRecord>(comments, RUN_MARKER, false),
       everLabeled: (name: string) => timeline.some((e) => e.event === 'labeled' && e.label?.name === name),
     };
   };
@@ -90,11 +92,13 @@ export async function collectMetrics() {
     const d = await detail(pr);
     const spec = specPrs.find((s) => siteOf(s.headRefName) === site && s.mergedAt);
     const specDetail = spec ? await detail(spec) : null;
+    const specSum = (k: 'costUsd' | 'durationMs' | 'wallMs') =>
+      (specDetail?.allRecords ?? []).reduce((n, r) => n + (r.totals?.[k] ?? 0), 0);
     for (const g of d.gates)
       if (!g.passed && g.firstFailure) gateFailures[g.firstFailure] = (gateFailures[g.firstFailure] ?? 0) + 1;
     const firstPass = d.gates.length ? d.gates[0].passed : null;
     const passedEventually = d.gates.some((g) => g.passed);
-    const costUsd = (d.record?.totals?.costUsd ?? 0) + (specDetail?.record?.totals?.costUsd ?? 0);
+    const costUsd = (d.record?.totals?.costUsd ?? 0) + specSum('costUsd');
     sites.push({
       id: site,
       archetype: d.record?.archetype ?? null,
@@ -110,13 +114,9 @@ export async function collectMetrics() {
       escalated: d.everLabeled('needs-human'),
       aiVeto: specDetail?.everLabeled('ai-changes-requested') ?? false,
       costUsd: Math.round(costUsd * 100) / 100,
-      aiMinutes:
-        Math.round(
-          (((d.record?.totals?.durationMs ?? 0) + (specDetail?.record?.totals?.durationMs ?? 0)) / 60000) * 10,
-        ) / 10,
+      aiMinutes: Math.round((((d.record?.totals?.durationMs ?? 0) + specSum('durationMs')) / 60000) * 10) / 10,
       // Generation time excludes the human approval wait: spec run + build run, end to end.
-      wallMinutes:
-        Math.round((((d.record?.totals?.wallMs ?? 0) + (specDetail?.record?.totals?.wallMs ?? 0)) / 60000) * 10) / 10,
+      wallMinutes: Math.round((((d.record?.totals?.wallMs ?? 0) + specSum('wallMs')) / 60000) * 10) / 10,
       approvalHours: spec?.mergedAt
         ? Math.round(((Date.parse(spec.mergedAt) - Date.parse(spec.createdAt)) / 3_600_000) * 10) / 10
         : null,

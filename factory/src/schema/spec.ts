@@ -42,7 +42,8 @@ export const ROLES = [
 
 export const Target = z.union([
   z.object({ role: z.enum(ROLES), name: z.string().min(1), exact: z.boolean().optional() }).strict(),
-  z.object({ text: z.string().min(1) }).strict(),
+  // Like role names, visible text is matched exactly unless the spec opts out with exact: false.
+  z.object({ text: z.string().min(1), exact: z.boolean().optional() }).strict(),
 ]);
 export type Target = z.infer<typeof Target>;
 
@@ -60,7 +61,9 @@ export type Step = z.infer<typeof Step>;
 export const Expectation = z.union([
   z.object({ target: Target, visible: z.literal(true) }).strict(),
   z.object({ target: Target, hidden: z.literal(true) }).strict(),
-  z.object({ target: Target, text: z.string().min(1) }).strict(),
+  // The element's whole text must equal `text` (whitespace-normalised). A substring check would
+  // let "250円" satisfy an expected "0円"; opt in with contains: true only for longer prose.
+  z.object({ target: Target, text: z.string().min(1), contains: z.boolean().optional() }).strict(),
   z.object({ target: Target, count: z.number().int().min(0) }).strict(),
   z.object({ url: PathRef }).strict(),
   z.object({ title: z.string().min(1) }).strict(),

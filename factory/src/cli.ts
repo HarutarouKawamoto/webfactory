@@ -10,6 +10,7 @@ const HELP = `webfactory — spec-driven site factory
 
 Line (AI stages run locally on your Claude subscription):
   factory new <id>            brief -> spec AI -> generator -> test AI -> AI review -> spec PR
+  factory review <id>         after a factory update: regenerate an open spec PR's tests, re-run the AI review
   factory build <id>          approved spec -> implementation AI <-> CI gates -> auto-merge
   factory resume <id>         continue a run that paused (usage limit, crash)
   factory chaos <id> <scen>   inject a known fault and record how the line reacts
@@ -80,6 +81,11 @@ async function main() {
     case 'new': {
       const { newSite } = await import('./orchestrator/line.js');
       await newSite(need(id), { autoApprove: values['auto-approve'] });
+      return;
+    }
+    case 'review': {
+      const { reviewSite } = await import('./orchestrator/line.js');
+      await reviewSite(need(id));
       return;
     }
     case 'build': {
