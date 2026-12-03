@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { locator, renderAcceptanceSpec } from '../src/generator/tests.js';
+import { locator, renderAcceptanceSpec, renderTestCaseTable } from '../src/generator/tests.js';
 import { SpecSchema, type Spec } from '../src/schema/spec.js';
 
 // The golden fixture's spec, with the first example's expectations swapped for the case under test.
@@ -28,5 +28,23 @@ describe('generator: text checks are whole-text unless the spec says otherwise',
   it('matches text targets exactly by default', () => {
     expect(locator({ text: '0円' })).toBe(`page.getByText("0円", { exact: true })`);
     expect(locator({ text: '0円', exact: false })).toBe(`page.getByText("0円")`);
+  });
+});
+
+describe('generator: "最初の画面で" is a real check, not a note', () => {
+  it('compiles inViewport to toBeInViewport with the whole element on screen', () => {
+    const out = renderAcceptanceSpec(withExpect([{ target: { role: 'region', name: '開催概要' }, inViewport: true }]));
+    expect(out).toContain(
+      `await expect(page.getByRole("region", { name: "開催概要", exact: true })).toBeInViewport({ ratio: 1 });`,
+    );
+  });
+
+  it('lists it in the table the human approves', () => {
+    const table = renderTestCaseTable(withExpect([{ target: { role: 'heading', name: '見出し' }, inViewport: true }]));
+    expect(table).toContain('heading「見出し」 がスクロールせずに全体が見える（1280×720）');
+  });
+
+  it('rejects inViewport: false (only the positive check exists)', () => {
+    expect(() => withExpect([{ target: { role: 'heading', name: '見出し' }, inViewport: false }])).toThrow();
   });
 });
