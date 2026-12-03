@@ -1,0 +1,50 @@
+---
+import { EVENT, type VariantCopy } from '../data/event';
+
+interface Props {
+  copy: VariantCopy;
+}
+const { copy } = Astro.props;
+---
+
+<section id="hero" aria-labelledby="hero-title" class="border-b border-slate-200 bg-white">
+  <div class="mx-auto max-w-5xl px-6 pt-8 pb-10">
+    <p class="text-sm font-bold tracking-wider text-indigo-700">{copy.eyebrow}</p>
+    <h1 id="hero-title" class="mt-2 text-4xl leading-tight font-bold text-balance text-slate-900 md:text-5xl">
+      {copy.headline}
+    </h1>
+    <p class="mt-4 max-w-3xl text-lg text-slate-700">{copy.lead}</p>
+
+    <section aria-labelledby="facts-title" class="mt-6 rounded-xl border border-indigo-200 bg-indigo-50 px-5 py-4">
+      <h2 id="facts-title" class="text-sm font-bold text-indigo-900">
+        開催概要
+      </h2>
+      <dl class="mt-2 grid gap-3 sm:grid-cols-3">
+        <div>
+          <dt class="text-xs font-semibold text-slate-600">開催日</dt>
+          <dd class="font-bold text-slate-900">{EVENT.date}</dd>
+          <dd class="text-sm text-slate-700">{EVENT.hours}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold text-slate-600">会場</dt>
+          <dd class="font-bold text-slate-900">{EVENT.venue}</dd>
+          <dd class="text-sm text-slate-700">{EVENT.venueNote}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold text-slate-600">参加費</dt>
+          <dd class="font-bold text-slate-900">{EVENT.price}</dd>
+          <dd class="text-sm text-slate-700">学生は当日学生証をご提示ください</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p class="mt-6">
+      <a
+        href={EVENT.registerPath}
+        class="inline-block rounded-lg bg-indigo-700 px-7 py-3 text-lg font-bold text-white shadow-sm hover:bg-indigo-800"
+      >
+        参加を申し込む
+      </a>
+    </p>
+  </div>
+</section>

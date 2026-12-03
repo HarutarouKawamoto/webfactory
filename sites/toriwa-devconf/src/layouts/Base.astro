@@ -4,8 +4,11 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** Path of the canonical page, e.g. "/a/". Defaults to the current path. */
+  canonical?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, canonical } = Astro.props;
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -15,11 +18,10 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
-    <main id="main">
-      <slot />
-    </main>
+  <body class="bg-slate-50 text-slate-900 antialiased">
+    <slot />
   </body>
 </html>

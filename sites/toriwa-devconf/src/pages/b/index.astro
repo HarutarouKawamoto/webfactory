@@ -1,14 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Landing from '../../components/Landing.astro';
+import { VARIANTS } from '../../data/event';
+
+const copy = VARIANTS.b;
 ---
 
-<Base title="未実装" description="架空の技術カンファレンス「Toriwa Dev Conf 2027」の参加登録LP。2027年3月13日（土）みなと区民ホールで開催。登壇者推しのA案と学び推しのB案を比較する。">
-  <!-- TODO(implement): 持ち帰れる学びを前面に出し、申込リンクを押させる。 -->
-  <!-- section#hero: h1「月曜から使える設計の引き出しを、持ち帰る一日」、B案リード文、region「開催概要」、link「参加を申し込む」。最初の画面に収める -->
-  <!-- section#takeaways: 持ち帰れる学び6テーマ（各講演に対応）。B案のみ -->
-  <!-- section#speakers: A案と同じ登壇者6人のarticle -->
-  <!-- section#timetable: A案と同じtable「タイムテーブル」 -->
-  <!-- section#faq: A案と同じよくある質問5件 -->
-  <!-- section#final-cta: 締めの申込リンク「席を確保する」 -->
-  <!-- section#footer: 主催（架空）と注記「このイベントは架空です」 -->
+<Base title={copy.title} description={copy.description}>
+  <Landing variant="b" />
 </Base>

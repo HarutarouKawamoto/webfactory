@@ -1,1 +1,20 @@
 @import 'tailwindcss';
+
+@layer base {
+  html {
+    font-family:
+      system-ui,
+      -apple-system,
+      'Hiragino Sans',
+      'Yu Gothic UI',
+      'Meiryo',
+      sans-serif;
+    line-height: 1.7;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--color-indigo-700);
+    outline-offset: 3px;
+  }
+}
