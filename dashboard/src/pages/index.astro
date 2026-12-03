@@ -240,16 +240,18 @@ const tiles = [
         font-size: 13px;
       }
       .bar-track {
+        display: block;
+        width: 100%;
         height: 14px;
       }
       .bar {
-        height: 14px;
-        background: var(--bar);
-        border-radius: 0 4px 4px 0;
-        min-width: 2px;
+        fill: var(--bar);
       }
       .bar-row:hover .bar {
         filter: brightness(1.15);
+      }
+      .spaced {
+        margin-top: 12px;
       }
       .empty {
         color: var(--ink-2);
@@ -360,9 +362,9 @@ const tiles = [
           {failures.map(([gate, n]) => (
             <div class="bar-row" title={`${gate}: ${n}件`}>
               <code>{gate}</code>
-              <div class="bar-track">
-                <div class="bar" style={`width:${(n / maxFail) * 100}%`} />
-              </div>
+              <svg class="bar-track" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
+                <rect class="bar" width={Math.max(1, (n / maxFail) * 100)} height="14" />
+              </svg>
               <span class="num">{n}</span>
             </div>
           ))}
@@ -374,11 +376,9 @@ const tiles = [
         既知の故障をわざと入れ、「直せるものは直し、直してはいけない・直せないものでは止まる」かを確かめた記録です。通常の実績とは別に集計しています。
       </p>
       {chaos.length === 0 ? (
-        <p class="empty" style="margin-top:12px">
-          まだ実験はありません。
-        </p>
+        <p class="empty spaced">まだ実験はありません。</p>
       ) : (
-        <div class="table-wrap" style="margin-top:12px">
+        <div class="table-wrap spaced">
           <table>
             <thead>
               <tr>
