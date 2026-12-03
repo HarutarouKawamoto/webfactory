@@ -1,11 +1,34 @@
 ---
 import Base from './../layouts/Base.astro';
+import MeetingCostCalculator from '../components/MeetingCostCalculator';
 ---
 
-<Base title="未実装" description="参加人数・平均時給・会議時間を入れるだけで、その会議にかかる人件費と1分あたりのコストをその場で計算。会議を短くするきっかけに。">
-  <!-- TODO(implement): 参加人数・平均時給・会議時間を入力すると、会議の合計コストと1分あたりのコストを入力のたびに即時表示する -->
-  <!-- section#input: 数値入力（spinbutton）3つ：「参加人数」「平均時給（円）」「会議時間（分）」。計算ボタンは置かない -->
-  <!-- section#result: status「合計コスト」に合計（例: 15,000円）、status「1分あたりのコスト」に1分あたりの金額（例: 250円）を表示。3つとも有効な数値が入っているときだけ表示し、未入力・不正入力のときは表示しない -->
-  <!-- section#error: 不正入力のときだけ alert「入力エラー」で理由を表示（例: 参加人数は1人以上の整数で入力してください） -->
-  <!-- section#about: 計算式（人数×時給×分÷60、1円未満は四捨五入）の短い説明と、会議を短くしたくなる一言（少しだけユーモア） -->
+<Base
+  title="会議コスト計算機"
+  description="参加人数・平均時給・会議時間を入れるだけで、その会議にかかる人件費と1分あたりのコストをその場で計算。会議を短くするきっかけに。"
+>
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold text-slate-900">会議コスト計算機</h1>
+      <p class="mt-2 text-slate-700">
+        参加人数・平均時給・会議時間を入れるだけで、その会議にかかる人件費がその場でわかります。
+      </p>
+    </header>
+
+    <MeetingCostCalculator client:load />
+
+    <section id="about" aria-labelledby="about-heading" class="mt-10 rounded-2xl bg-amber-50 p-6">
+      <h2 id="about-heading" class="text-lg font-bold text-slate-900">
+        計算のしかた
+      </h2>
+      <p class="mt-2 text-slate-800">
+        合計コスト ＝ 参加人数 × 平均時給 × 会議時間（分）÷ 60。1分あたりのコスト ＝ 参加人数 × 平均時給 ÷
+        60。どちらも1円未満は四捨五入しています。
+      </p>
+      <p class="mt-4 text-slate-800">
+        ちなみに「ちょっといいですか」の“ちょっと”にも、ちゃんと値札が付いています。
+        あと5分短くできたら、浮いたお金でおやつが買えるかもしれません。
+      </p>
+    </section>
+  </div>
 </Base>
