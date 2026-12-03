@@ -53,6 +53,11 @@ export function parseSpec(raw: unknown, brief?: Brief): Spec {
 }
 
 export async function loadSpec(id: string, brief?: Brief): Promise<Spec> {
+  if (!existsSync(p.spec(id))) {
+    throw new ValidationError(`sites/${id}/spec/spec.json`, [
+      `not written yet — run \`npm run factory -- new ${id}\` to have the spec AI draft it`,
+    ]);
+  }
   const spec = parseSpec(JSON.parse(await readFile(p.spec(id), 'utf8')), brief);
   if (spec.data) {
     const file = p.specData(id, spec.data.collection);
