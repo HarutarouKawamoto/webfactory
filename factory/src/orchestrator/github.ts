@@ -53,6 +53,7 @@ export const addLabels = (pr: number, labels: string[]) =>
 export const removeLabel = (pr: number, label: string) =>
   run(`gh pr edit ${pr} --remove-label ${q(label)}`, { quiet: true }); // absent label is fine
 export const editBody = (pr: number, body: string) => gh(`pr edit ${pr}`, body);
+export const viewBody = (pr: number) => gh(`pr view ${pr} --json body -q .body`);
 /** The open PR whose head is `branch`, or null. */
 export async function openPrFor(branch: string): Promise<number | null> {
   const out = await gh(`pr list --head ${q(branch)} --state open --json number -q ".[0].number"`);
