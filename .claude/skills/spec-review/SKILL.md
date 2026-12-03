@@ -19,3 +19,10 @@ Ask of every example: _could a wrong or empty site still pass this?_
 
 Output (structured): `verdict` = `request_changes` if any blocking finding, else `no_objection`;
 `summary` in 2–3 Japanese sentences for the human; `findings` with AC ids.
+
+## Earlier blocking findings (carried over)
+
+When the prompt lists earlier blocking findings, answer **each** in `previous` by its number.
+`resolved` needs evidence in the current files (AC id + the expectation that now proves it); a finding
+you cannot confirm is `unresolved`. The factory keeps the veto for any unresolved or unanswered one, so
+do not re-raise them in `findings` — list only new problems there.
