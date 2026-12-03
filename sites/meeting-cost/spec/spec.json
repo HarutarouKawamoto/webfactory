@@ -22,7 +22,7 @@
         },
         {
           "id": "error",
-          "purpose": "不正入力のときだけ alert「入力エラー」で理由を表示（例: 参加人数は1人以上の整数で入力してください）"
+          "purpose": "不正入力のときだけ alert「入力エラー」で理由を表示（例: 参加人数は1人以上の整数で入力してください）。複数の入力が同時に不正なときは、参加人数→平均時給→会議時間の順で最初の1件の理由文だけを表示する"
         },
         {
           "id": "about",
@@ -202,6 +202,56 @@
         { "target": { "role": "status", "name": "合計コスト" }, "text": "12,000円" },
         { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "200円" }
       ]
+    },
+    {
+      "id": "AC-11",
+      "title": "1人×時給1,210円×1分 → 20.16…円は半分未満なので切り捨てて20円と表示される（21円ではない）",
+      "kind": "boundary",
+      "covers": ["金額は3桁区切りで、1円未満は四捨五入する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "1" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "1210" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "1" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "合計コスト" }, "text": "20円" },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "text": "20円" }
+      ]
+    },
+    {
+      "id": "AC-12",
+      "title": "参加人数に-3を入れると「参加人数は1人以上」のエラーが出て、金額は表示されない",
+      "kind": "error",
+      "covers": ["人数が0以下や時給が負の数のときは計算せず、理由を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "-3" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "3000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" }
+      ],
+      "expect": [
+        { "target": { "role": "alert", "name": "入力エラー" }, "text": "参加人数は1人以上の整数で入力してください" },
+        { "target": { "role": "status", "name": "合計コスト" }, "hidden": true },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-13",
+      "title": "参加人数0かつ時給-1000のときは、先に参加人数のエラーだけが表示される",
+      "kind": "error",
+      "covers": ["人数が0以下や時給が負の数のときは計算せず、理由を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "参加人数" }, "value": "0" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "平均時給（円）" }, "value": "-1000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "会議時間（分）" }, "value": "60" }
+      ],
+      "expect": [
+        { "target": { "role": "alert", "name": "入力エラー" }, "text": "参加人数は1人以上の整数で入力してください" },
+        { "target": { "role": "status", "name": "合計コスト" }, "hidden": true },
+        { "target": { "role": "status", "name": "1分あたりのコスト" }, "hidden": true }
+      ]
     }
   ],
   "logic": {
@@ -210,11 +260,12 @@
       {
         "name": "calculateMeetingCost",
         "signature": "(attendees: number, hourlyRate: number, minutes: number) => { total: number; perMinute: number }",
-        "description": "total = 人数×時給×分÷60、perMinute = 人数×時給÷60。どちらも1円未満を四捨五入（Math.round、0.5は切り上げ）した整数円。参加人数が1以上の整数でない場合、時給が負の場合、分が負の場合は、表示用の理由文をメッセージにした Error を投げる。",
+        "description": "total = 人数×時給×分÷60、perMinute = 人数×時給÷60。どちらも1円未満を四捨五入（Math.round、0.5は切り上げ）した整数円。参加人数が1以上の整数でない場合、時給が負の場合、分が負の場合は、表示用の理由文をメッセージにした Error を投げる。複数が不正なときは参加人数→時給→分の順で最初の1件だけを投げる。",
         "examples": [
           { "args": [5, 3000, 60], "returns": { "total": 15000, "perMinute": 250 } },
           { "args": [7, 2500, 45], "returns": { "total": 13125, "perMinute": 292 } },
           { "args": [1, 1050, 1], "returns": { "total": 18, "perMinute": 18 } },
+          { "args": [1, 1210, 1], "returns": { "total": 20, "perMinute": 20 } },
           { "args": [50, 8000, 180], "returns": { "total": 1200000, "perMinute": 6667 } },
           { "args": [5, 0, 60], "returns": { "total": 0, "perMinute": 0 } },
           { "args": [5, 3000, 0], "returns": { "total": 0, "perMinute": 250 } },
@@ -222,7 +273,9 @@
           { "args": [-3, 3000, 60], "throws": "参加人数は1人以上の整数で入力してください" },
           { "args": [2.5, 3000, 60], "throws": "参加人数は1人以上の整数で入力してください" },
           { "args": [5, -1000, 60], "throws": "平均時給は0円以上で入力してください" },
-          { "args": [5, 3000, -10], "throws": "会議時間は0分以上で入力してください" }
+          { "args": [5, 3000, -10], "throws": "会議時間は0分以上で入力してください" },
+          { "args": [0, -1000, 60], "throws": "参加人数は1人以上の整数で入力してください" },
+          { "args": [5, -1000, -10], "throws": "平均時給は0円以上で入力してください" }
         ]
       },
       {

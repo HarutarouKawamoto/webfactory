@@ -23,48 +23,64 @@ describe('calculateMeetingCost', () => {
       perMinute: 18,
     });
   });
-  it('example 4: (50, 8000, 180) -> {"total":1200000,"perMinute":6667}', () => {
+  it('example 4: (1, 1210, 1) -> {"total":20,"perMinute":20}', () => {
+    expect(calculateMeetingCost(...([1, 1210, 1] as unknown as Parameters<typeof calculateMeetingCost>))).toEqual({
+      total: 20,
+      perMinute: 20,
+    });
+  });
+  it('example 5: (50, 8000, 180) -> {"total":1200000,"perMinute":6667}', () => {
     expect(calculateMeetingCost(...([50, 8000, 180] as unknown as Parameters<typeof calculateMeetingCost>))).toEqual({
       total: 1200000,
       perMinute: 6667,
     });
   });
-  it('example 5: (5, 0, 60) -> {"total":0,"perMinute":0}', () => {
+  it('example 6: (5, 0, 60) -> {"total":0,"perMinute":0}', () => {
     expect(calculateMeetingCost(...([5, 0, 60] as unknown as Parameters<typeof calculateMeetingCost>))).toEqual({
       total: 0,
       perMinute: 0,
     });
   });
-  it('example 6: (5, 3000, 0) -> {"total":0,"perMinute":250}', () => {
+  it('example 7: (5, 3000, 0) -> {"total":0,"perMinute":250}', () => {
     expect(calculateMeetingCost(...([5, 3000, 0] as unknown as Parameters<typeof calculateMeetingCost>))).toEqual({
       total: 0,
       perMinute: 250,
     });
   });
-  it('example 7: (0, 3000, 60) throws 参加人数は1人以上の整数で入力してください', () => {
+  it('example 8: (0, 3000, 60) throws 参加人数は1人以上の整数で入力してください', () => {
     expect(() =>
       calculateMeetingCost(...([0, 3000, 60] as unknown as Parameters<typeof calculateMeetingCost>)),
     ).toThrow('参加人数は1人以上の整数で入力してください');
   });
-  it('example 8: (-3, 3000, 60) throws 参加人数は1人以上の整数で入力してください', () => {
+  it('example 9: (-3, 3000, 60) throws 参加人数は1人以上の整数で入力してください', () => {
     expect(() =>
       calculateMeetingCost(...([-3, 3000, 60] as unknown as Parameters<typeof calculateMeetingCost>)),
     ).toThrow('参加人数は1人以上の整数で入力してください');
   });
-  it('example 9: (2.5, 3000, 60) throws 参加人数は1人以上の整数で入力してください', () => {
+  it('example 10: (2.5, 3000, 60) throws 参加人数は1人以上の整数で入力してください', () => {
     expect(() =>
       calculateMeetingCost(...([2.5, 3000, 60] as unknown as Parameters<typeof calculateMeetingCost>)),
     ).toThrow('参加人数は1人以上の整数で入力してください');
   });
-  it('example 10: (5, -1000, 60) throws 平均時給は0円以上で入力してください', () => {
+  it('example 11: (5, -1000, 60) throws 平均時給は0円以上で入力してください', () => {
     expect(() =>
       calculateMeetingCost(...([5, -1000, 60] as unknown as Parameters<typeof calculateMeetingCost>)),
     ).toThrow('平均時給は0円以上で入力してください');
   });
-  it('example 11: (5, 3000, -10) throws 会議時間は0分以上で入力してください', () => {
+  it('example 12: (5, 3000, -10) throws 会議時間は0分以上で入力してください', () => {
     expect(() =>
       calculateMeetingCost(...([5, 3000, -10] as unknown as Parameters<typeof calculateMeetingCost>)),
     ).toThrow('会議時間は0分以上で入力してください');
+  });
+  it('example 13: (0, -1000, 60) throws 参加人数は1人以上の整数で入力してください', () => {
+    expect(() =>
+      calculateMeetingCost(...([0, -1000, 60] as unknown as Parameters<typeof calculateMeetingCost>)),
+    ).toThrow('参加人数は1人以上の整数で入力してください');
+  });
+  it('example 14: (5, -1000, -10) throws 平均時給は0円以上で入力してください', () => {
+    expect(() =>
+      calculateMeetingCost(...([5, -1000, -10] as unknown as Parameters<typeof calculateMeetingCost>)),
+    ).toThrow('平均時給は0円以上で入力してください');
   });
 });
 

@@ -119,4 +119,41 @@ test.describe('meeting-cost acceptance', () => {
     await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('12,000円');
     await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('200円');
   });
+
+  test('AC-11 [boundary] 1人×時給1,210円×1分 → 20.16…円は半分未満なので切り捨てて20円と表示される（21円ではない）', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('1');
+    await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('1210');
+    await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('1');
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toHaveText('20円');
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toHaveText('20円');
+  });
+
+  test('AC-12 [error] 参加人数に-3を入れると「参加人数は1人以上」のエラーが出て、金額は表示されない', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('-3');
+    await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('3000');
+    await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
+    await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toHaveText(
+      '参加人数は1人以上の整数で入力してください',
+    );
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toBeHidden();
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toBeHidden();
+  });
+
+  test('AC-13 [error] 参加人数0かつ時給-1000のときは、先に参加人数のエラーだけが表示される', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('spinbutton', { name: '参加人数', exact: true }).fill('0');
+    await page.getByRole('spinbutton', { name: '平均時給（円）', exact: true }).fill('-1000');
+    await page.getByRole('spinbutton', { name: '会議時間（分）', exact: true }).fill('60');
+    await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toHaveText(
+      '参加人数は1人以上の整数で入力してください',
+    );
+    await expect(page.getByRole('status', { name: '合計コスト', exact: true })).toBeHidden();
+    await expect(page.getByRole('status', { name: '1分あたりのコスト', exact: true })).toBeHidden();
+  });
 });
