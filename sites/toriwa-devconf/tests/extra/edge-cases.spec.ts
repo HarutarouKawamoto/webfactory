@@ -83,6 +83,22 @@ test('extra: A案・B案ともにフッターに「このイベントは架空�
   await expect(page.getByText('このイベントは架空です', { exact: true })).toBeVisible();
 });
 
+test('extra: A案では登壇者（最初の森下 遥・最後の小野寺 蓮とも）がタイムテーブルより前に置かれている', async ({
+  page,
+}) => {
+  await page.goto('/a/');
+  const table = page.getByRole('table', { name: 'タイムテーブル', exact: true });
+  // .or() は文書順に並ぶので、先頭が article なら登壇者がタイムテーブルより前にある
+  const first = page.getByRole('article', { name: '森下 遥', exact: true }).or(table);
+  await expect(first).toHaveCount(2);
+  await expect(first.first()).toHaveAccessibleName('森下 遥');
+  await expect(first.last()).toHaveAccessibleName('タイムテーブル');
+  const last = page.getByRole('article', { name: '小野寺 蓮', exact: true }).or(table);
+  await expect(last).toHaveCount(2);
+  await expect(last.first()).toHaveAccessibleName('小野寺 蓮');
+  await expect(last.last()).toHaveAccessibleName('タイムテーブル');
+});
+
 test('extra: B案のタイムテーブルも時刻と内容が同じ行で対応している', async ({ page }) => {
   await page.goto('/b/');
   const table = page.getByRole('table', { name: 'タイムテーブル', exact: true });

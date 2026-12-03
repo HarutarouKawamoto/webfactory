@@ -193,6 +193,12 @@
       "page": "/a/",
       "steps": [],
       "expect": [
+        { "target": { "role": "article", "name": "森下 遥" }, "text": "森下 遥", "contains": true },
+        { "target": { "role": "article", "name": "佐伯 透" }, "text": "佐伯 透", "contains": true },
+        { "target": { "role": "article", "name": "宮内 千尋" }, "text": "宮内 千尋", "contains": true },
+        { "target": { "role": "article", "name": "鳥越 樹" }, "text": "鳥越 樹", "contains": true },
+        { "target": { "role": "article", "name": "有馬 紗季" }, "text": "有馬 紗季", "contains": true },
+        { "target": { "role": "article", "name": "小野寺 蓮" }, "text": "小野寺 蓮", "contains": true },
         { "target": { "role": "article", "name": "森下 遥" }, "text": "株式会社ソラマメ技研", "contains": true },
         {
           "target": { "role": "article", "name": "森下 遥" },
@@ -239,6 +245,12 @@
       "page": "/b/",
       "steps": [],
       "expect": [
+        { "target": { "role": "article", "name": "森下 遥" }, "text": "森下 遥", "contains": true },
+        { "target": { "role": "article", "name": "佐伯 透" }, "text": "佐伯 透", "contains": true },
+        { "target": { "role": "article", "name": "宮内 千尋" }, "text": "宮内 千尋", "contains": true },
+        { "target": { "role": "article", "name": "鳥越 樹" }, "text": "鳥越 樹", "contains": true },
+        { "target": { "role": "article", "name": "有馬 紗季" }, "text": "有馬 紗季", "contains": true },
+        { "target": { "role": "article", "name": "小野寺 蓮" }, "text": "小野寺 蓮", "contains": true },
         { "target": { "role": "article", "name": "森下 遥" }, "visible": true },
         { "target": { "role": "article", "name": "森下 遥" }, "text": "株式会社ソラマメ技研", "contains": true },
         {

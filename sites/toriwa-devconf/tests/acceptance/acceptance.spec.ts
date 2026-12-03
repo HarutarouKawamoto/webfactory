@@ -88,6 +88,12 @@ test.describe('toriwa-devconf acceptance', () => {
 
   test('AC-09 [normal] A案に登壇者6人が、名前・所属・講演タイトルつきで並ぶ', async ({ page }) => {
     await page.goto('/a/');
+    await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText('森下 遥');
+    await expect(page.getByRole('article', { name: '佐伯 透', exact: true })).toContainText('佐伯 透');
+    await expect(page.getByRole('article', { name: '宮内 千尋', exact: true })).toContainText('宮内 千尋');
+    await expect(page.getByRole('article', { name: '鳥越 樹', exact: true })).toContainText('鳥越 樹');
+    await expect(page.getByRole('article', { name: '有馬 紗季', exact: true })).toContainText('有馬 紗季');
+    await expect(page.getByRole('article', { name: '小野寺 蓮', exact: true })).toContainText('小野寺 蓮');
     await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText('株式会社ソラマメ技研');
     await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText(
       '型で守る、型に縛られない：TypeScript大規模移行の3年間',
@@ -120,6 +126,12 @@ test.describe('toriwa-devconf acceptance', () => {
     page,
   }) => {
     await page.goto('/b/');
+    await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText('森下 遥');
+    await expect(page.getByRole('article', { name: '佐伯 透', exact: true })).toContainText('佐伯 透');
+    await expect(page.getByRole('article', { name: '宮内 千尋', exact: true })).toContainText('宮内 千尋');
+    await expect(page.getByRole('article', { name: '鳥越 樹', exact: true })).toContainText('鳥越 樹');
+    await expect(page.getByRole('article', { name: '有馬 紗季', exact: true })).toContainText('有馬 紗季');
+    await expect(page.getByRole('article', { name: '小野寺 蓮', exact: true })).toContainText('小野寺 蓮');
     await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText('株式会社ソラマメ技研');
     await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText(
