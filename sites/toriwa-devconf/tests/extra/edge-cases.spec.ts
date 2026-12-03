@@ -25,6 +25,38 @@ test('extra: キーボードだけでFAQを開閉でき、aria-expanded が追�
   await expect(answer).toBeHidden();
 });
 
+test('extra: B案でFAQをクリックで開くと aria-expanded="true"、もう一度押すと "false" に戻り答えが隠れる', async ({
+  page,
+}) => {
+  await page.goto('/b/');
+  const question = page.getByRole('button', { name: '会社の経費で申し込めますか？', exact: true });
+  const answer = page.getByText('はい。請求書払いに対応しています。申込時に会社名と請求先をご入力ください。', {
+    exact: true,
+  });
+  await question.click();
+  await expect(question).toHaveAttribute('aria-expanded', 'true');
+  await expect(answer).toBeVisible();
+  await question.click();
+  await expect(question).toHaveAttribute('aria-expanded', 'false');
+  await expect(answer).toBeHidden();
+});
+
+test('extra: トップ（/）も開いた直後（スクロールなし）にA案の見出し・リード文・開催概要・「参加を申し込む」が画面内に収まる', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'あの設計の裏側を、本人から聴く一日', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(
+    page.getByText('第一線でプロダクトを支える6人のエンジニアが、設計判断の裏側を自分の言葉で語ります。', {
+      exact: true,
+    }),
+  ).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('region', { name: '開催概要', exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test('extra: B案の上部「参加を申し込む」から/register/へ移り、「トップへ戻る」で申込リンクのあるページに戻れる', async ({
   page,
 }) => {

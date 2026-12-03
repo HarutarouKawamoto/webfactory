@@ -71,9 +71,7 @@ test.describe('toriwa-devconf acceptance', () => {
     await expect(page.getByRole('heading', { name: '参加登録', exact: true })).toHaveText('参加登録');
   });
 
-  test('AC-07 [normal] B案にも「参加を申し込む」と「席を確保する」の2つの申込リンクがあり、下部から/register/に移る', async ({
-    page,
-  }) => {
+  test('AC-07 [normal] B案の下部「席を確保する」を押すと参加登録ページ（/register/）に移る', async ({ page }) => {
     await page.goto('/b/');
     await page.getByRole('link', { name: '席を確保する', exact: true }).click();
     await expect(page).toHaveURL(new RegExp('\\/register\\/$'));
@@ -118,7 +116,7 @@ test.describe('toriwa-devconf acceptance', () => {
     );
   });
 
-  test('AC-10 [normal] B案にも同じ登壇者6人（森下・佐伯・宮内・鳥越・有馬・小野寺）が出て、森下さんには所属と講演タイトルもつく', async ({
+  test('AC-10 [normal] B案にも同じ登壇者6人（森下・佐伯・宮内・鳥越・有馬・小野寺）が、名前・所属・講演タイトルつきで並ぶ', async ({
     page,
   }) => {
     await page.goto('/b/');
@@ -135,6 +133,24 @@ test.describe('toriwa-devconf acceptance', () => {
     await expect(page.getByRole('article', { name: '鳥越 樹', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: '有馬 紗季', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: '小野寺 蓮', exact: true })).toContainText('株式会社ミナモラボ');
+    await expect(page.getByRole('article', { name: '佐伯 透', exact: true })).toContainText('ノギク製作所');
+    await expect(page.getByRole('article', { name: '佐伯 透', exact: true })).toContainText(
+      '1日100回デプロイする組織の、止める勇気',
+    );
+    await expect(page.getByRole('article', { name: '宮内 千尋', exact: true })).toContainText('カザミ合同会社');
+    await expect(page.getByRole('article', { name: '宮内 千尋', exact: true })).toContainText(
+      'アクセシビリティを「後で」にしない設計レビュー',
+    );
+    await expect(page.getByRole('article', { name: '鳥越 樹', exact: true })).toContainText('フクロウ電算');
+    await expect(page.getByRole('article', { name: '鳥越 樹', exact: true })).toContainText(
+      'Webパフォーマンス、計測から始める改善の順番',
+    );
+    await expect(page.getByRole('article', { name: '有馬 紗季', exact: true })).toContainText(
+      'ユウナギ書房 デジタル部',
+    );
+    await expect(page.getByRole('article', { name: '有馬 紗季', exact: true })).toContainText(
+      'テストが速いチームは何を捨てたのか',
+    );
   });
 
   test('AC-11 [normal] A案のタイムテーブルが10:00 オープニング→森下→佐伯→昼休憩→宮内→鳥越→有馬→小野寺→17:00 クロージングの順に並ぶ', async ({
@@ -167,6 +183,18 @@ test.describe('toriwa-devconf acceptance', () => {
     await expect(
       page.getByText('当日の受付で学生証をご提示ください。学生証がない場合は一般料金となります。', { exact: true }),
     ).toBeHidden();
+    await expect(
+      page.getByText('はい。開催後に、お申し込み時のメールアドレス宛てに領収書をお送りします。', { exact: true }),
+    ).toBeHidden();
+    await expect(
+      page.getByText('はい。開催から2週間後を目安に、全講演の録画を公開します。', { exact: true }),
+    ).toBeHidden();
+    await expect(
+      page.getByText('昼食の提供はありません。昼休憩の60分間に会場周辺の飲食店をご利用ください。', { exact: true }),
+    ).toBeHidden();
+    await expect(
+      page.getByText('はい。請求書払いに対応しています。申込時に会社名と請求先をご入力ください。', { exact: true }),
+    ).toBeHidden();
   });
 
   test('AC-13 [normal] 「学生の参加に条件はありますか？」を押すと、学生証の提示が必要という答えが開く', async ({
@@ -191,7 +219,7 @@ test.describe('toriwa-devconf acceptance', () => {
     await expect(page.getByRole('button', { name: '会社の経費で申し込めますか？', exact: true })).toBeVisible();
   });
 
-  test('AC-15 [normal] トップ（/）を開くとA案の見出し「あの設計の裏側を、本人から聴く一日」が出る', async ({
+  test('AC-15 [normal] トップ（/）を開くとA案の見出し「あの設計の裏側を、本人から聴く一日」と開催概要が出て、申込リンクが2つある', async ({
     page,
   }) => {
     await page.goto('/');
@@ -199,6 +227,11 @@ test.describe('toriwa-devconf acceptance', () => {
       'あの設計の裏側を、本人から聴く一日',
     );
     await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: '開催概要', exact: true })).toContainText('2027年3月13日（土）');
+    await expect(page.getByRole('region', { name: '開催概要', exact: true })).toContainText('みなと区民ホール');
+    await expect(page.getByRole('region', { name: '開催概要', exact: true })).toContainText('一般8,000円・学生無料');
+    await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: '席を確保する', exact: true })).toHaveCount(1);
   });
 
   test('AC-16 [normal] B案のタイムテーブルもA案と同じ9行が同じ時刻順（10:00 オープニング→…→17:00 クロージング）に並ぶ', async ({
@@ -216,5 +249,75 @@ test.describe('toriwa-devconf acceptance', () => {
     await page.goto('/a/');
     await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toHaveCount(1);
     await expect(page.getByRole('link', { name: '席を確保する', exact: true })).toHaveCount(1);
+  });
+
+  test('AC-18 [boundary] A案を開いた直後（1280×720・スクロールなし）に、見出し・登壇者推しのリード文・開催概要・「参加を申し込む」が画面内に収まっている', async ({
+    page,
+  }) => {
+    await page.goto('/a/');
+    await expect(page.getByRole('heading', { name: 'あの設計の裏側を、本人から聴く一日', exact: true })).toBeInViewport(
+      { ratio: 1 },
+    );
+    await expect(
+      page.getByText('第一線でプロダクトを支える6人のエンジニアが、設計判断の裏側を自分の言葉で語ります。', {
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('region', { name: '開催概要', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toBeInViewport({ ratio: 1 });
+  });
+
+  test('AC-19 [boundary] B案を開いた直後（1280×720・スクロールなし）に、見出し・学び推しのリード文・開催概要・「参加を申し込む」が画面内に収まっている', async ({
+    page,
+  }) => {
+    await page.goto('/b/');
+    await expect(
+      page.getByRole('heading', { name: '月曜から使える設計の引き出しを、持ち帰る一日', exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByText('型の移行、デプロイ、アクセシビリティ、計測。チームで試せる6つのテーマを、1日で持ち帰れます。', {
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('region', { name: '開催概要', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toBeInViewport({ ratio: 1 });
+  });
+
+  test('AC-20 [normal] B案で「会社の経費で申し込めますか？」を1回押すと、「はい。請求書払いに対応しています。…」という答えが開く', async ({
+    page,
+  }) => {
+    await page.goto('/b/');
+    await page.getByRole('button', { name: '会社の経費で申し込めますか？', exact: true }).click();
+    await expect(
+      page.getByText('はい。請求書払いに対応しています。申込時に会社名と請求先をご入力ください。', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('AC-21 [normal] A案で「領収書は発行できますか？」を押すと、開催後にメールで送るという答えが開く', async ({
+    page,
+  }) => {
+    await page.goto('/a/');
+    await page.getByRole('button', { name: '領収書は発行できますか？', exact: true }).click();
+    await expect(
+      page.getByText('はい。開催後に、お申し込み時のメールアドレス宛てに領収書をお送りします。', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('AC-22 [normal] B案で「講演の録画は公開されますか？」を押すと、2週間後を目安に公開するという答えが開く', async ({
+    page,
+  }) => {
+    await page.goto('/b/');
+    await page.getByRole('button', { name: '講演の録画は公開されますか？', exact: true }).click();
+    await expect(
+      page.getByText('はい。開催から2週間後を目安に、全講演の録画を公開します。', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('AC-23 [normal] A案で「当日の昼食は出ますか？」を押すと、昼食の提供はないという答えが開く', async ({ page }) => {
+    await page.goto('/a/');
+    await page.getByRole('button', { name: '当日の昼食は出ますか？', exact: true }).click();
+    await expect(
+      page.getByText('昼食の提供はありません。昼休憩の60分間に会場周辺の飲食店をご利用ください。', { exact: true }),
+    ).toBeVisible();
   });
 });

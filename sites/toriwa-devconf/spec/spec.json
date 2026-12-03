@@ -22,7 +22,7 @@
       "sections": [
         {
           "id": "hero",
-          "purpose": "h1「あの設計の裏側を、本人から聴く一日」、A案リード文、region「開催概要」（開催日・会場・参加費）、link「参加を申し込む」。最初の画面に収める＝Playwright既定のビューポート（Desktop Chrome 1280×720）でページを開いた直後、スクロールせずに h1・リード文・region「開催概要」・link「参加を申し込む」の4つすべてが toBeInViewport() を満たすこと（extraテストで確認する）"
+          "purpose": "h1「あの設計の裏側を、本人から聴く一日」、A案リード文、region「開催概要」（開催日・会場・参加費）、link「参加を申し込む」。最初の画面に収める＝Playwright既定のビューポート（Desktop Chrome 1280×720）でページを開いた直後、スクロールせずに h1・リード文・region「開催概要」・link「参加を申し込む」の4つすべてが toBeInViewport() を満たすこと（受け入れ例 AC-18 で確認する）"
         },
         {
           "id": "speakers",
@@ -32,7 +32,10 @@
           "id": "timetable",
           "purpose": "table「タイムテーブル」（aria-labelで命名し、captionは置かない）。見出し行は「時刻」「内容」の2列、続いて9行を開始時刻の早い順に並べる：10:00〜10:15 オープニング／10:15〜11:00 森下 遥「型で守る、型に縛られない：TypeScript大規模移行の3年間」／11:15〜12:00 佐伯 透「1日100回デプロイする組織の、止める勇気」／12:00〜13:00 昼休憩／13:00〜13:45 宮内 千尋「アクセシビリティを「後で」にしない設計レビュー」／14:00〜14:45 鳥越 樹「Webパフォーマンス、計測から始める改善の順番」／15:00〜15:45 有馬 紗季「テストが速いチームは何を捨てたのか」／16:00〜16:45 小野寺 蓮「マネージャーが読める設計ドキュメントの書き方」／17:00〜17:15 クロージング。表全体のテキストは受け入れ例の文字列と一致させる（セル同士の間には空白か改行を入れる）"
         },
-        { "id": "faq", "purpose": "よくある質問5件。質問はbutton（aria-expanded）で開閉し、初期状態は閉じている" },
+        {
+          "id": "faq",
+          "purpose": "よくある質問5件。質問はbutton（aria-expanded）で開閉し、初期状態は閉じている。質問と答えは次のとおり（文言は受け入れ例と一致させる）：「学生の参加に条件はありますか？」→「当日の受付で学生証をご提示ください。学生証がない場合は一般料金となります。」／「領収書は発行できますか？」→「はい。開催後に、お申し込み時のメールアドレス宛てに領収書をお送りします。」／「講演の録画は公開されますか？」→「はい。開催から2週間後を目安に、全講演の録画を公開します。」／「当日の昼食は出ますか？」→「昼食の提供はありません。昼休憩の60分間に会場周辺の飲食店をご利用ください。」／「会社の経費で申し込めますか？」→「はい。請求書払いに対応しています。申込時に会社名と請求先をご入力ください。」"
+        },
         { "id": "final-cta", "purpose": "締めの申込リンク「席を確保する」" },
         { "id": "footer", "purpose": "主催（架空）と注記「このイベントは架空です」" }
       ]
@@ -44,12 +47,12 @@
       "sections": [
         {
           "id": "hero",
-          "purpose": "h1「月曜から使える設計の引き出しを、持ち帰る一日」、B案リード文、region「開催概要」、link「参加を申し込む」。最初の画面に収める＝Playwright既定のビューポート（Desktop Chrome 1280×720）でページを開いた直後、スクロールせずに h1・リード文・region「開催概要」・link「参加を申し込む」の4つすべてが toBeInViewport() を満たすこと（extraテストで確認する）"
+          "purpose": "h1「月曜から使える設計の引き出しを、持ち帰る一日」、B案リード文、region「開催概要」、link「参加を申し込む」。最初の画面に収める＝Playwright既定のビューポート（Desktop Chrome 1280×720）でページを開いた直後、スクロールせずに h1・リード文・region「開催概要」・link「参加を申し込む」の4つすべてが toBeInViewport() を満たすこと（受け入れ例 AC-19 で確認する）"
         },
         { "id": "takeaways", "purpose": "持ち帰れる学び6テーマ（各講演に対応）。B案のみ" },
         { "id": "speakers", "purpose": "A案と同じ登壇者6人のarticle" },
         { "id": "timetable", "purpose": "A案と同じtable「タイムテーブル」（同じ9行を同じ順で）" },
-        { "id": "faq", "purpose": "A案と同じよくある質問5件" },
+        { "id": "faq", "purpose": "A案と同じよくある質問5件（質問・答えの文言もA案と同じ）" },
         { "id": "final-cta", "purpose": "締めの申込リンク「席を確保する」" },
         { "id": "footer", "purpose": "主催（架空）と注記「このイベントは架空です」" }
       ]
@@ -163,7 +166,7 @@
     },
     {
       "id": "AC-07",
-      "title": "B案にも「参加を申し込む」と「席を確保する」の2つの申込リンクがあり、下部から/register/に移る",
+      "title": "B案の下部「席を確保する」を押すと参加登録ページ（/register/）に移る",
       "kind": "normal",
       "covers": ["申込ボタンがページ内に2か所以上ある"],
       "page": "/b/",
@@ -230,7 +233,7 @@
     },
     {
       "id": "AC-10",
-      "title": "B案にも同じ登壇者6人（森下・佐伯・宮内・鳥越・有馬・小野寺）が出て、森下さんには所属と講演タイトルもつく",
+      "title": "B案にも同じ登壇者6人（森下・佐伯・宮内・鳥越・有馬・小野寺）が、名前・所属・講演タイトルつきで並ぶ",
       "kind": "normal",
       "covers": ["登壇者を6人以上、名前と所属と講演タイトルつきで紹介する"],
       "page": "/b/",
@@ -252,7 +255,31 @@
         { "target": { "role": "article", "name": "宮内 千尋" }, "visible": true },
         { "target": { "role": "article", "name": "鳥越 樹" }, "visible": true },
         { "target": { "role": "article", "name": "有馬 紗季" }, "visible": true },
-        { "target": { "role": "article", "name": "小野寺 蓮" }, "text": "株式会社ミナモラボ", "contains": true }
+        { "target": { "role": "article", "name": "小野寺 蓮" }, "text": "株式会社ミナモラボ", "contains": true },
+        { "target": { "role": "article", "name": "佐伯 透" }, "text": "ノギク製作所", "contains": true },
+        {
+          "target": { "role": "article", "name": "佐伯 透" },
+          "text": "1日100回デプロイする組織の、止める勇気",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "宮内 千尋" }, "text": "カザミ合同会社", "contains": true },
+        {
+          "target": { "role": "article", "name": "宮内 千尋" },
+          "text": "アクセシビリティを「後で」にしない設計レビュー",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "鳥越 樹" }, "text": "フクロウ電算", "contains": true },
+        {
+          "target": { "role": "article", "name": "鳥越 樹" },
+          "text": "Webパフォーマンス、計測から始める改善の順番",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "有馬 紗季" }, "text": "ユウナギ書房 デジタル部", "contains": true },
+        {
+          "target": { "role": "article", "name": "有馬 紗季" },
+          "text": "テストが速いチームは何を捨てたのか",
+          "contains": true
+        }
       ]
     },
     {
@@ -297,6 +324,19 @@
         {
           "target": { "text": "当日の受付で学生証をご提示ください。学生証がない場合は一般料金となります。" },
           "hidden": true
+        },
+        {
+          "target": { "text": "はい。開催後に、お申し込み時のメールアドレス宛てに領収書をお送りします。" },
+          "hidden": true
+        },
+        { "target": { "text": "はい。開催から2週間後を目安に、全講演の録画を公開します。" }, "hidden": true },
+        {
+          "target": { "text": "昼食の提供はありません。昼休憩の60分間に会場周辺の飲食店をご利用ください。" },
+          "hidden": true
+        },
+        {
+          "target": { "text": "はい。請求書払いに対応しています。申込時に会社名と請求先をご入力ください。" },
+          "hidden": true
         }
       ]
     },
@@ -334,9 +374,13 @@
     },
     {
       "id": "AC-15",
-      "title": "トップ（/）を開くとA案の見出し「あの設計の裏側を、本人から聴く一日」が出る",
+      "title": "トップ（/）を開くとA案の見出し「あの設計の裏側を、本人から聴く一日」と開催概要が出て、申込リンクが2つある",
       "kind": "normal",
-      "covers": ["A案とB案で見出しと最初の画面の訴求が異なる"],
+      "covers": [
+        "A案とB案で見出しと最初の画面の訴求が異なる",
+        "開催日・会場・参加費が最初の画面でわかる",
+        "申込ボタンがページ内に2か所以上ある"
+      ],
       "page": "/",
       "steps": [],
       "expect": [
@@ -344,7 +388,12 @@
           "target": { "role": "heading", "name": "あの設計の裏側を、本人から聴く一日" },
           "text": "あの設計の裏側を、本人から聴く一日"
         },
-        { "target": { "role": "link", "name": "参加を申し込む" }, "visible": true }
+        { "target": { "role": "link", "name": "参加を申し込む" }, "visible": true },
+        { "target": { "role": "region", "name": "開催概要" }, "text": "2027年3月13日（土）", "contains": true },
+        { "target": { "role": "region", "name": "開催概要" }, "text": "みなと区民ホール", "contains": true },
+        { "target": { "role": "region", "name": "開催概要" }, "text": "一般8,000円・学生無料", "contains": true },
+        { "target": { "role": "link", "name": "参加を申し込む" }, "count": 1 },
+        { "target": { "role": "link", "name": "席を確保する" }, "count": 1 }
       ]
     },
     {
@@ -372,12 +421,99 @@
         { "target": { "role": "link", "name": "参加を申し込む" }, "count": 1 },
         { "target": { "role": "link", "name": "席を確保する" }, "count": 1 }
       ]
+    },
+    {
+      "id": "AC-18",
+      "title": "A案を開いた直後（1280×720・スクロールなし）に、見出し・登壇者推しのリード文・開催概要・「参加を申し込む」が画面内に収まっている",
+      "kind": "boundary",
+      "covers": ["開催日・会場・参加費が最初の画面でわかる", "A案とB案で見出しと最初の画面の訴求が異なる"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "あの設計の裏側を、本人から聴く一日" }, "inViewport": true },
+        {
+          "target": { "text": "第一線でプロダクトを支える6人のエンジニアが、設計判断の裏側を自分の言葉で語ります。" },
+          "inViewport": true
+        },
+        { "target": { "role": "region", "name": "開催概要" }, "inViewport": true },
+        { "target": { "role": "link", "name": "参加を申し込む" }, "inViewport": true }
+      ]
+    },
+    {
+      "id": "AC-19",
+      "title": "B案を開いた直後（1280×720・スクロールなし）に、見出し・学び推しのリード文・開催概要・「参加を申し込む」が画面内に収まっている",
+      "kind": "boundary",
+      "covers": ["開催日・会場・参加費が最初の画面でわかる", "A案とB案で見出しと最初の画面の訴求が異なる"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "月曜から使える設計の引き出しを、持ち帰る一日" }, "inViewport": true },
+        {
+          "target": {
+            "text": "型の移行、デプロイ、アクセシビリティ、計測。チームで試せる6つのテーマを、1日で持ち帰れます。"
+          },
+          "inViewport": true
+        },
+        { "target": { "role": "region", "name": "開催概要" }, "inViewport": true },
+        { "target": { "role": "link", "name": "参加を申し込む" }, "inViewport": true }
+      ]
+    },
+    {
+      "id": "AC-20",
+      "title": "B案で「会社の経費で申し込めますか？」を1回押すと、「はい。請求書払いに対応しています。…」という答えが開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/b/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "会社の経費で申し込めますか？" } }],
+      "expect": [
+        {
+          "target": { "text": "はい。請求書払いに対応しています。申込時に会社名と請求先をご入力ください。" },
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "AC-21",
+      "title": "A案で「領収書は発行できますか？」を押すと、開催後にメールで送るという答えが開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "領収書は発行できますか？" } }],
+      "expect": [
+        {
+          "target": { "text": "はい。開催後に、お申し込み時のメールアドレス宛てに領収書をお送りします。" },
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "AC-22",
+      "title": "B案で「講演の録画は公開されますか？」を押すと、2週間後を目安に公開するという答えが開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/b/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "講演の録画は公開されますか？" } }],
+      "expect": [{ "target": { "text": "はい。開催から2週間後を目安に、全講演の録画を公開します。" }, "visible": true }]
+    },
+    {
+      "id": "AC-23",
+      "title": "A案で「当日の昼食は出ますか？」を押すと、昼食の提供はないという答えが開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "当日の昼食は出ますか？" } }],
+      "expect": [
+        {
+          "target": { "text": "昼食の提供はありません。昼休憩の60分間に会場周辺の飲食店をご利用ください。" },
+          "visible": true
+        }
+      ]
     }
   ],
   "nonGoals": [
     "実際の申込・決済処理（/register/ は案内のみ）",
     "A/Bの振り分け（ランダム割当・Cookie）と申込クリックの計測・集計",
-    "「最初の画面」のピクセル単位のレイアウト検証（見た目の配置や余白。スクロールせずに見えることは hero の toBeInViewport() で確認する）",
+    "「最初の画面」のピクセル単位のレイアウト検証（見た目の配置や余白。スクロールせずに見えることは AC-18・AC-19 の inViewport で確認する）",
     "英語版・多言語対応",
     "実在の企業・人物・カンファレンスの名称やロゴの使用"
   ]
