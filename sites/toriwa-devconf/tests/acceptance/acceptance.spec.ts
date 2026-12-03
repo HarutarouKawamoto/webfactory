@@ -80,7 +80,9 @@ test.describe('toriwa-devconf acceptance', () => {
     await expect(page.getByRole('heading', { name: '参加登録', exact: true })).toHaveText('参加登録');
   });
 
-  test('AC-08 [boundary] B案の上部にも「参加を申し込む」リンクが1つだけある', async ({ page }) => {
+  test('AC-08 [boundary] B案のページ全体に「参加を申し込む」と「席を確保する」のリンクがちょうど1つずつある', async ({
+    page,
+  }) => {
     await page.goto('/b/');
     await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toHaveCount(1);
     await expect(page.getByRole('link', { name: '席を確保する', exact: true })).toHaveCount(1);
@@ -116,9 +118,18 @@ test.describe('toriwa-devconf acceptance', () => {
     );
   });
 
-  test('AC-10 [normal] B案にも同じ登壇者6人（森下・佐伯・宮内・鳥越・有馬・小野寺）が出る', async ({ page }) => {
+  test('AC-10 [normal] B案にも同じ登壇者6人（森下・佐伯・宮内・鳥越・有馬・小野寺）が出て、森下さんには所属と講演タイトルもつく', async ({
+    page,
+  }) => {
     await page.goto('/b/');
     await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toBeVisible();
+    await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText('株式会社ソラマメ技研');
+    await expect(page.getByRole('article', { name: '森下 遥', exact: true })).toContainText(
+      '型で守る、型に縛られない：TypeScript大規模移行の3年間',
+    );
+    await expect(page.getByRole('article', { name: '小野寺 蓮', exact: true })).toContainText(
+      'マネージャーが読める設計ドキュメントの書き方',
+    );
     await expect(page.getByRole('article', { name: '佐伯 透', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: '宮内 千尋', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: '鳥越 樹', exact: true })).toBeVisible();
@@ -126,11 +137,18 @@ test.describe('toriwa-devconf acceptance', () => {
     await expect(page.getByRole('article', { name: '小野寺 蓮', exact: true })).toContainText('株式会社ミナモラボ');
   });
 
-  test('AC-11 [normal] タイムテーブルが10:00〜10:15 オープニングで始まり17:00〜17:15 クロージングで終わる', async ({
+  test('AC-11 [normal] A案のタイムテーブルが10:00 オープニング→森下→佐伯→昼休憩→宮内→鳥越→有馬→小野寺→17:00 クロージングの順に並ぶ', async ({
     page,
   }) => {
     await page.goto('/a/');
     await expect(page.getByRole('table', { name: 'タイムテーブル', exact: true })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'タイムテーブル', exact: true })).toHaveText(
+      '時刻 内容 10:00〜10:15 オープニング 10:15〜11:00 森下 遥「型で守る、型に縛られない：TypeScript大規模移行の3年間」 11:15〜12:00 佐伯 透「1日100回デプロイする組織の、止める勇気」 12:00〜13:00 昼休憩 13:00〜13:45 宮内 千尋「アクセシビリティを「後で」にしない設計レビュー」 14:00〜14:45 鳥越 樹「Webパフォーマンス、計測から始める改善の順番」 15:00〜15:45 有馬 紗季「テストが速いチームは何を捨てたのか」 16:00〜16:45 小野寺 蓮「マネージャーが読める設計ドキュメントの書き方」 17:00〜17:15 クロージング',
+    );
+    await expect(page.getByRole('cell', { name: '10:15〜11:00', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('cell', { name: '森下 遥「型で守る、型に縛られない：TypeScript大規模移行の3年間」', exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole('cell', { name: '10:00〜10:15', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'オープニング', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: '12:00〜13:00', exact: true })).toBeVisible();
@@ -139,7 +157,7 @@ test.describe('toriwa-devconf acceptance', () => {
     await expect(page.getByRole('cell', { name: 'クロージング', exact: true })).toBeVisible();
   });
 
-  test('AC-12 [boundary] よくある質問が5件あり、開く前は答えが見えない', async ({ page }) => {
+  test('AC-12 [normal] よくある質問が5件あり、開く前は答えが見えない', async ({ page }) => {
     await page.goto('/a/');
     await expect(page.getByRole('button', { name: '学生の参加に条件はありますか？', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: '領収書は発行できますか？', exact: true })).toBeVisible();
@@ -181,5 +199,22 @@ test.describe('toriwa-devconf acceptance', () => {
       'あの設計の裏側を、本人から聴く一日',
     );
     await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toBeVisible();
+  });
+
+  test('AC-16 [normal] B案のタイムテーブルもA案と同じ9行が同じ時刻順（10:00 オープニング→…→17:00 クロージング）に並ぶ', async ({
+    page,
+  }) => {
+    await page.goto('/b/');
+    await expect(page.getByRole('table', { name: 'タイムテーブル', exact: true })).toHaveText(
+      '時刻 内容 10:00〜10:15 オープニング 10:15〜11:00 森下 遥「型で守る、型に縛られない：TypeScript大規模移行の3年間」 11:15〜12:00 佐伯 透「1日100回デプロイする組織の、止める勇気」 12:00〜13:00 昼休憩 13:00〜13:45 宮内 千尋「アクセシビリティを「後で」にしない設計レビュー」 14:00〜14:45 鳥越 樹「Webパフォーマンス、計測から始める改善の順番」 15:00〜15:45 有馬 紗季「テストが速いチームは何を捨てたのか」 16:00〜16:45 小野寺 蓮「マネージャーが読める設計ドキュメントの書き方」 17:00〜17:15 クロージング',
+    );
+  });
+
+  test('AC-17 [boundary] A案のページ全体に「参加を申し込む」と「席を確保する」のリンクがちょうど1つずつある', async ({
+    page,
+  }) => {
+    await page.goto('/a/');
+    await expect(page.getByRole('link', { name: '参加を申し込む', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: '席を確保する', exact: true })).toHaveCount(1);
   });
 });
