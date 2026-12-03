@@ -34,10 +34,37 @@ export interface AgentRun {
   error?: string;
 }
 
-/** Thrown when the subscription's usage window is exhausted: a pause, not a quality failure. */
-export class PausedError extends Error {}
+/**
+ * Thrown when the line cannot reach Claude for reasons outside the work itself: the
+ * subscription's usage window is exhausted, or the local Claude login expired.
+ * Both are a pause (state saved, `factory resume` continues), never a quality failure.
+ */
+export class PausedError extends Error {
+  constructor(
+    message: string,
+    readonly reason: 'limit' | 'auth',
+  ) {
+    super(message);
+  }
+
+  /** What the human does before `factory resume`. */
+  get remedy(): string {
+    return this.reason === 'auth'
+      ? 'the Claude login on this machine expired — run `claude` in a terminal and `/login`'
+      : 'the subscription usage window is exhausted — wait until it resets';
+  }
+}
 
 const LIMIT_PATTERN = /usage limit|rate[ _-]?limit|limit reached|429|overloaded|resets? at/i;
+const AUTH_PATTERN =
+  /failed to authenticate|oauth (session|token)|invalid api key|not logged in|please run \/login|401/i;
+
+/** Classify an SDK error text: a pause if it is about limits or login, otherwise null. */
+export function pauseFor(text: string): PausedError | null {
+  if (AUTH_PATTERN.test(text)) return new PausedError(text, 'auth');
+  if (LIMIT_PATTERN.test(text)) return new PausedError(text, 'limit');
+  return null;
+}
 
 async function loadAgentDefinition(name: string): Promise<{ prompt: string; model?: string }> {
   const raw = await readFile(path.join(repoRoot, '.claude', 'agents', `${name}.md`), 'utf8');
@@ -99,9 +126,7 @@ export async function runAgent(args: {
       if (msg.type === 'result') result = msg;
     }
   } catch (err) {
-    const text = String((err as Error).message ?? err);
-    if (LIMIT_PATTERN.test(text)) throw new PausedError(text);
-    throw err;
+    throw pauseFor(String((err as Error).message ?? err)) ?? err;
   }
   if (!result) throw new Error(`stage ${args.stage} ended without a result`);
 
@@ -123,10 +148,12 @@ export async function runAgent(args: {
   };
   if (result.subtype !== 'success') {
     const error = result.errors?.join('\n') || result.subtype;
-    if (LIMIT_PATTERN.test(error)) throw new PausedError(error);
+    const paused = pauseFor(error);
+    if (paused) throw paused;
     return { ...base, ok: false, text: '', structured: null, error };
   }
-  if (result.is_error && LIMIT_PATTERN.test(result.result)) throw new PausedError(result.result);
+  const paused = result.is_error ? pauseFor(result.result) : null;
+  if (paused) throw paused;
   return { ...base, ok: !result.is_error, text: result.result, structured: result.structured_output ?? null };
 }
 
