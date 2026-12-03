@@ -136,6 +136,33 @@ test.describe('sorahane-coffee extra', () => {
     await expect(page.getByText('2,400円', { exact: true })).toBeVisible();
   });
 
+  test('extra: 白妙の詳細ページで、各 dt ラベルの直後の dd がその項目の値になっている', async ({ page }) => {
+    await page.goto('/beans/kenya-shirotae-nyeri/');
+    const facts: ReadonlyArray<readonly [string, string]> = [
+      ['産地', 'ケニア・ニエリ'],
+      ['農園', 'ムクル丘農園'],
+      ['品種', 'SL28・SL34'],
+      ['精製方法', 'ウォッシュト'],
+      ['焙煎度', '浅煎り'],
+      ['味の特徴', 'カシス・グレープフルーツ・黒糖'],
+      ['価格（100gあたり）', '1,350円'],
+    ];
+    for (const [label, value] of facts) {
+      const term = page.locator('dt').getByText(label, { exact: true });
+      await expect(term).toHaveCount(1);
+      await expect(page.locator('dt', { has: term }).locator('xpath=following-sibling::dd[1]')).toHaveText(value);
+    }
+  });
+
+  test('extra: 30商品すべての詳細ページが存在し、h1 が商品名になっている', async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const [name, slug] of BEANS) {
+      await expect(await page.request.get(`/beans/${slug}/`)).toBeOK();
+      await page.goto(`/beans/${slug}/`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+    }
+  });
+
   test('extra: 絞り込んだ状態から詳細へ進み「豆の一覧へ戻る」で戻ると、絞り込みのない30件の一覧になる', async ({
     page,
   }) => {
@@ -149,5 +176,18 @@ test.describe('sorahane-coffee extra', () => {
     await expect(page.getByRole('heading', { name: '豆の一覧', exact: true })).toBeVisible();
     await expect(page.getByRole('status', { name: '該当件数', exact: true })).toHaveText('30件');
     await expect(page.getByRole('link', { name: 'の詳細を見る' })).toHaveCount(30);
+  });
+});
+
+test.describe('sorahane-coffee extra (JavaScript 無効)', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('extra: JS なしでも一覧に30件すべてのカードと詳細リンクが表示される', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: '豆の一覧', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'の詳細を見る' })).toHaveCount(30);
+    for (const [name] of BEANS) {
+      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+    }
   });
 });

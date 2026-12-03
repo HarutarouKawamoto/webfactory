@@ -24,7 +24,9 @@ test.describe('sorahane-coffee acceptance', () => {
     await expect(page.getByRole('heading', { name: '夜更け', exact: true })).toBeHidden();
   });
 
-  test('AC-03 [normal] 焙煎度で「深煎り」を選ぶと9件、「中煎り」に変えると11件になる', async ({ page }) => {
+  test('AC-03 [normal] 焙煎度を「深煎り」から「中煎り」に変えると11件になり、中煎りの陽だまりは残り深煎りの夜更け・浅煎りの白妙は消える', async ({
+    page,
+  }) => {
     await page.goto('/');
     await page.getByRole('combobox', { name: '焙煎度', exact: true }).selectOption('深煎り');
     await page.getByRole('combobox', { name: '焙煎度', exact: true }).selectOption('中煎り');
@@ -32,6 +34,17 @@ test.describe('sorahane-coffee acceptance', () => {
     await expect(page.getByRole('link', { name: 'の詳細を見る' })).toHaveCount(11);
     await expect(page.getByRole('heading', { name: '陽だまり', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: '夜更け', exact: true })).toBeHidden();
+    await expect(page.getByRole('heading', { name: '白妙', exact: true })).toBeHidden();
+  });
+
+  test('AC-12 [normal] 焙煎度で「深煎り」を選ぶと9件になり、深煎りの夜更けは残り浅煎りの白妙は消える', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('combobox', { name: '焙煎度', exact: true }).selectOption('深煎り');
+    await expect(page.getByRole('status', { name: '該当件数', exact: true })).toHaveText('9件');
+    await expect(page.getByRole('link', { name: 'の詳細を見る' })).toHaveCount(9);
+    await expect(page.getByRole('heading', { name: '夜更け', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: '白妙', exact: true })).toBeHidden();
   });
 

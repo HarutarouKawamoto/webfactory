@@ -100,7 +100,7 @@
     },
     {
       "id": "AC-03",
-      "title": "焙煎度で「深煎り」を選ぶと9件、「中煎り」に変えると11件になる",
+      "title": "焙煎度を「深煎り」から「中煎り」に変えると11件になり、中煎りの陽だまりは残り深煎りの夜更け・浅煎りの白妙は消える",
       "kind": "normal",
       "covers": ["焙煎度（浅煎り・中煎り・深煎り）で絞り込める"],
       "page": "/",
@@ -113,6 +113,20 @@
         { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 11 },
         { "target": { "role": "heading", "name": "陽だまり" }, "visible": true },
         { "target": { "role": "heading", "name": "夜更け" }, "hidden": true },
+        { "target": { "role": "heading", "name": "白妙" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-12",
+      "title": "焙煎度で「深煎り」を選ぶと9件になり、深煎りの夜更けは残り浅煎りの白妙は消える",
+      "kind": "normal",
+      "covers": ["焙煎度（浅煎り・中煎り・深煎り）で絞り込める"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "焙煎度" }, "value": "深煎り" }],
+      "expect": [
+        { "target": { "role": "status", "name": "該当件数" }, "text": "9件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 9 },
+        { "target": { "role": "heading", "name": "夜更け" }, "visible": true },
         { "target": { "role": "heading", "name": "白妙" }, "hidden": true }
       ]
     },
