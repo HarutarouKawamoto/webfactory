@@ -1,0 +1,15 @@
+---
+import Base from '../../../layouts/Base.astro';
+import entries from '../../../../spec/data/beans.json';
+
+export function getStaticPaths() {
+  return entries.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+---
+
+<Base title="未実装" description="架空の珈琲焙煎所 Sorahane Coffee Roasters の豆30種類を、産地の国・焙煎度・味の特徴から探せるカタログ。購入機能はありません。">
+  <!-- TODO(implement): 1種類の豆の詳細。slug ごとに静的ページを生成する -->
+  <!-- section#header: h1 に商品名のみ（例: 「白妙」）と紹介文（description） -->
+  <!-- section#facts: 定義リスト（dt/dd）で 産地・農園・品種・精製方法・焙煎度・味の特徴・価格（100gあたり）を表示する。dt のテキストはこの表記どおり。dd の表記: 産地は「国・地域」（例: ケニア・ニエリ）、品種と味の特徴は「・」区切り（例: SL28・SL34）、価格は「1,350円」（toLocaleString('ja-JP') ＋円）。各 dd はその値だけを持つ -->
+  <!-- section#back: 一覧へ戻るリンク「豆の一覧へ戻る」（/ へ遷移） -->
+</Base>
