@@ -149,7 +149,7 @@ async function reviewWithRevisions(
   await commitAll(firstCommit, { 'Factory-Stage': 'spec' });
   for (let round = 0; ; round++) {
     const review = (
-      await stage(state, 'spec-review', prompts.reviewPrompt(site), {
+      await stage(state, 'spec-review', await prompts.reviewPrompt(site), {
         outputSchema: prompts.reviewSchema as unknown as Record<string, unknown>,
       })
     ).structured as prompts.Review;
@@ -181,7 +181,7 @@ export async function newSite(site: string, { autoApprove = false } = {}) {
     await generate(draft);
 
     // 3. Test AI writes extra black-box tests (no implementation exists yet).
-    await stage(state, 'test', prompts.testPrompt(site));
+    await stage(state, 'test', await prompts.testPrompt(site));
 
     // 4. Local spec gates (schema, tamper, types/lint, red check) before anyone reviews.
     await localSpecGates(state, site);

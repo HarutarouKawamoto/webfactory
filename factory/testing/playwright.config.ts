@@ -10,15 +10,27 @@ const port = Number(process.env.PORT ?? 4173);
 const root = path.resolve(import.meta.dirname, '..', '..');
 const siteDir = path.join(root, 'sites', site);
 
+// Playwright's actions (fill/click) have no timeout of their own by default, so on a page that
+// lacks the element each test waits the full test timeout. Bound them everywhere; in the red
+// check (every test must fail on the empty scaffold) fail within a second.
+const expectRed = process.env.FACTORY_EXPECT_RED === '1';
+
 export default defineConfig({
   outputDir: path.join(root, 'test-results', site),
+  timeout: expectRed ? 10_000 : 30_000,
+  expect: { timeout: expectRed ? 1_000 : 5_000 },
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
   workers: process.env.CI ? 2 : undefined,
   reporter: [['list'], ['json', { outputFile: path.join(root, '.factory', 'reports', `${site}-playwright.json`) }]],
   // BASE_URL lets the weekly monitor run the same tests against production.
-  use: { baseURL: process.env.BASE_URL ?? `http://127.0.0.1:${port}`, ...devices['Desktop Chrome'], trace: 'off' },
+  use: {
+    baseURL: process.env.BASE_URL ?? `http://127.0.0.1:${port}`,
+    ...devices['Desktop Chrome'],
+    trace: 'off',
+    actionTimeout: expectRed ? 1_000 : 5_000,
+  },
   webServer: process.env.BASE_URL
     ? undefined
     : {

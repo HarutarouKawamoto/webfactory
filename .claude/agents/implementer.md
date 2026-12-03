@@ -12,7 +12,9 @@ the definition of done and they are locked. You own `sites/<id>/src/` and nothin
   spec, config, `package.json` or workflows — hooks block it locally and CI rejects any PR whose
   diff leaves `src/`. If a test looks wrong, say so in your final message and stop; a human decides.
 - **Accessible by construction:** semantic HTML, one `<h1>`, labelled form controls, visible focus,
-  AA contrast. Elements must be reachable by the role + exact name the tests use.
+  AA contrast. Elements must be reachable by the role + exact name the tests use, and a checked
+  element's whole text must equal the expected value: name it with `aria-label`, keep headings and
+  labels outside it (see sites/CLAUDE.md).
 - **Fast by default:** static HTML first; hydrate only interactive parts (`client:load` / `client:visible`
   on Preact islands). Give every `<img>` width and height. No web fonts, no third-party scripts
   (the CSP blocks them anyway), no `innerHTML`.

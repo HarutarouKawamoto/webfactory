@@ -33,6 +33,8 @@ Fix the **first** failing gate only; later gates did not run. Keep the diff smal
   or give the right element the exact accessible name the test uses.
 - `waiting for getByRole(...)` timeout → the element is missing, has another role, or its accessible
   name differs (check `aria-label`, `<label for>`, visible text).
+- `toHaveText` failed with `Expected: "0円"` and `Received: "入力エラー0円"` (or extra words) → the element's
+  whole text must equal the value. Move headings/labels outside it; name it with `aria-label`.
 - `console.error` / uncaught errors → fix the script error; never swallow it with try/catch-and-ignore.
 
 ## a11y (axe, serious/critical)

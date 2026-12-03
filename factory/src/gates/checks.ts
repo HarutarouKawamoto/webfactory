@@ -146,9 +146,10 @@ const stripAnsi = (s: string) =>
     .map((part, i) => (i === 0 ? part : part.replace(/^\[[0-9;]*m/, '')))
     .join('');
 
-async function playwright(site: string, project: 'acceptance' | 'a11y') {
+async function playwright(site: string, project: 'acceptance' | 'a11y', { expectRed = false } = {}) {
   const r = await run(`npx playwright test --config factory/testing/playwright.config.ts --project ${project}`, {
-    env: { SITE: site },
+    // Red check: every test is expected to fail on the empty scaffold, so let it fail fast.
+    env: { SITE: site, ...(expectRed ? { FACTORY_EXPECT_RED: '1' } : {}) },
     timeoutMs: 300_000,
   });
   return { exec: r, results: await playwrightResults(site) };
@@ -336,7 +337,7 @@ export const redCheck: Check = async ({ site }) => {
       }
     }
   }
-  const { results } = await playwright(site, 'acceptance');
+  const { results } = await playwright(site, 'acceptance', { expectRed: true });
   const generatedResults = results.filter((r) => /AC-\d+/.test(r.title));
   total += generatedResults.length;
   vacuous.push(...generatedResults.filter((r) => r.status === 'passed').map((r) => `acceptance: ${r.title}`));
