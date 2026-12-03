@@ -119,9 +119,21 @@ ${review.findings.map((f) => `- [${f.severity}]${f.acceptanceId ? ` (${f.accepta
 ${await siteContext(site)}
 `.trim();
 
-export const reviewPrompt = async (site: string) =>
+/** Earlier blocking findings the reviewer must answer one by one (see findings.ts). */
+const carriedSection = (carried: Review['findings']) =>
+  carried.length === 0
+    ? ''
+    : `
+Earlier reviews raised these BLOCKING findings. Answer every one in "previous" (index = its number):
+"resolved" only if the current spec or tests demonstrably fix it — cite the AC id and expectation in
+"evidence"; otherwise "unresolved". An unanswered finding counts as unresolved and keeps the veto.
+${carried.map((f, i) => `${i + 1}. ${f.acceptanceId ? `(${f.acceptanceId}) ` : ''}${f.message}`).join('\n')}
+`;
+
+export const reviewPrompt = async (site: string, carried: Review['findings'] = []) =>
   `
 Review the spec for site "${site}" before a human sees it.
+${carriedSection(carried)}
 
 The brief, spec, generated tests and extra tests are inlined below — review them directly; Read other
 files only if a finding needs evidence from them (e.g. factory/src/generator/tests.ts for how a check compiles).
@@ -135,8 +147,22 @@ ${await siteContext(site)}
 export const reviewSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['verdict', 'summary', 'findings'],
+  required: ['verdict', 'summary', 'findings', 'previous'],
   properties: {
+    previous: {
+      type: 'array',
+      description: 'One answer per earlier blocking finding listed in the prompt; [] when none were listed.',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['index', 'status', 'evidence'],
+        properties: {
+          index: { type: 'integer' },
+          status: { type: 'string', enum: ['resolved', 'unresolved'] },
+          evidence: { type: 'string' },
+        },
+      },
+    },
     verdict: { type: 'string', enum: ['no_objection', 'request_changes'] },
     summary: { type: 'string' },
     findings: {
@@ -159,6 +185,8 @@ export interface Review {
   verdict: 'no_objection' | 'request_changes';
   summary: string;
   findings: { severity: 'blocking' | 'note'; acceptanceId?: string; message: string }[];
+  /** Answers on the carried-over blocking findings, by 1-based index. */
+  previous?: { index: number; status: 'resolved' | 'unresolved'; evidence: string }[];
 }
 
 export const implementPrompt = (site: string, archetype: string) =>

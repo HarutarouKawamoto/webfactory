@@ -10,6 +10,7 @@ import { p } from '../paths.js';
 import type { Brief } from '../schema/brief.js';
 import type { Spec } from '../schema/spec.js';
 import { PausedError, runAgent, type AgentRun, type AiStage } from './agent.js';
+import { carryOver, findingsMarker, parseFindingsMarker, type Finding } from './findings.js';
 import * as gh from './github.js';
 import * as prompts from './prompts.js';
 import {
@@ -138,21 +139,28 @@ async function localSpecGates(state: LineState, site: string) {
  * Commit, then the AI review (a veto, never an approval). On a veto the spec AI gets the blocking
  * findings, up to `specReview.maxRevisions` times; each revision is regenerated, re-gated,
  * committed and reviewed again. The reviewer always reads a clean, committed tree.
+ * Blocking findings are sticky: each review must answer the previous ones (findings.ts).
  */
 async function reviewWithRevisions(
   state: LineState,
   site: string,
   brief: Brief,
   firstCommit: string,
+  carriedIn: Finding[] = [],
 ): Promise<{ review: prompts.Review; spec: Spec }> {
   const max: number = JSON.parse(await readFile(p.thresholds, 'utf8')).specReview?.maxRevisions ?? 0;
   await commitAll(firstCommit, { 'Factory-Stage': 'spec' });
+  let carried = carriedIn;
   for (let round = 0; ; round++) {
-    const review = (
-      await stage(state, 'spec-review', await prompts.reviewPrompt(site), {
+    if (carried.length) log(`review must answer ${carried.length} earlier blocking finding(s)`);
+    const raw = (
+      await stage(state, 'spec-review', await prompts.reviewPrompt(site, carried), {
         outputSchema: prompts.reviewSchema as unknown as Record<string, unknown>,
       })
     ).structured as prompts.Review;
+    const review = carryOver(raw, carried);
+    if (review !== raw) log('earlier blocking finding(s) still unresolved — the veto stands');
+    carried = review.findings.filter((f) => f.severity === 'blocking');
     if (review.verdict !== 'request_changes' || round >= max) return { review, spec: await loadSpec(site, brief) };
 
     log(`AI review vetoed — revision ${round + 1}/${max}: the spec AI gets the blocking findings`);
@@ -258,6 +266,8 @@ function specPrBody(title: string, briefYaml: string, table: string, review: pro
     '',
     ...review.findings.map((f) => `- **${f.severity}**${f.acceptanceId ? ` (${f.acceptanceId})` : ''}: ${f.message}`),
     '',
+    findingsMarker(review),
+    '',
     '<details><summary>Brief</summary>',
     '',
     '```yaml',
@@ -295,6 +305,7 @@ export async function reviewSite(site: string) {
       site,
       brief,
       `spec(${site}): regenerate tests with the current factory`,
+      parseFindingsMarker(await gh.viewBody(pr)),
     );
     await gh.pushBranch(branch);
     const sha = await gh.headSha();
