@@ -1,8 +1,45 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { EVENT } from '../../data/event';
 ---
 
-<Base title="未実装" description="架空の技術カンファレンス「Toriwa Dev Conf 2027」の参加登録LP。2027年3月13日（土）みなと区民ホールで開催。登壇者推しのA案と学び推しのB案を比較する。">
-  <!-- TODO(implement): 申込リンクの遷移先。受付開始の案内と参加費を示す（実際の申込処理はしない）。 -->
-  <!-- section#notice: h1「参加登録」と案内文「参加登録の受付は近日開始します。」、A案/B案へ戻るリンク「トップへ戻る」 -->
+<Base
+  title="参加登録 — Toriwa Dev Conf 2027"
+  description="Toriwa Dev Conf 2027（2027年3月13日（土）・みなと区民ホール）の参加登録ページ。受付は近日開始します（架空のイベントです）。"
+>
+  <main id="main" class="mx-auto max-w-3xl px-6 py-16">
+    <p class="text-sm font-bold tracking-wider text-indigo-700">{EVENT.name}</p>
+    <h1 class="mt-2 text-4xl font-bold text-slate-900">参加登録</h1>
+    <p class="mt-6 text-lg text-slate-800">参加登録の受付は近日開始します。</p>
+
+    <section aria-labelledby="register-facts-title" class="mt-8 rounded-xl border border-slate-200 bg-white p-6">
+      <h2 id="register-facts-title" class="text-lg font-bold text-slate-900">
+        開催の概要と参加費
+      </h2>
+      <dl class="mt-4 grid grid-cols-[6rem_1fr] gap-x-4 gap-y-2">
+        <dt class="font-semibold text-slate-600">開催日</dt>
+        <dd class="text-slate-900">
+          {EVENT.date} {EVENT.hours}
+        </dd>
+        <dt class="font-semibold text-slate-600">会場</dt>
+        <dd class="text-slate-900">{EVENT.venue}</dd>
+        <dt class="font-semibold text-slate-600">参加費</dt>
+        <dd class="text-slate-900">{EVENT.price}</dd>
+      </dl>
+      <p class="mt-4 text-sm text-slate-700">学生の方は、当日の受付で学生証をご提示ください。</p>
+    </section>
+
+    <p class="mt-10">
+      <a href="/" class="font-semibold text-indigo-700 underline underline-offset-4 hover:text-indigo-900">
+        トップへ戻る
+      </a>
+    </p>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-8">
+    <div class="mx-auto max-w-3xl px-6 text-sm text-slate-700">
+      <p>主催：{EVENT.organizer}</p>
+      <p class="mt-1 font-semibold">このイベントは架空です</p>
+    </div>
+  </footer>
 </Base>

@@ -1,0 +1,36 @@
+---
+import { TIMETABLE } from '../data/event';
+---
+
+<section id="timetable" aria-labelledby="timetable-title" class="bg-white py-14">
+  <div class="mx-auto max-w-5xl px-6">
+    <h2 id="timetable-title" class="text-2xl font-bold text-slate-900 md:text-3xl">
+      当日のスケジュール
+    </h2>
+    <p class="mt-2 text-slate-700">1トラック制です。すべての講演を順番に聴けます。</p>
+    <div class="mt-8 overflow-x-auto rounded-xl border border-slate-200">
+      <table aria-label="タイムテーブル" class="w-full border-collapse text-left">
+        <thead class="bg-slate-100">
+          <tr>
+            <th scope="col" class="w-40 px-4 py-3 text-sm font-bold text-slate-800">
+              時刻
+            </th>{' '}
+            <th scope="col" class="px-4 py-3 text-sm font-bold text-slate-800">
+              内容
+            </th>
+          </tr>
+        </thead>{' '}
+        <tbody>
+          {TIMETABLE.map((slot) => (
+            <>
+              <tr class="border-t border-slate-200">
+                <td class="px-4 py-3 font-mono text-sm whitespace-nowrap text-slate-700">{slot.time}</td>{' '}
+                <td class="px-4 py-3 text-slate-900">{slot.content}</td>
+              </tr>{' '}
+            </>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
