@@ -1,0 +1,137 @@
+---
+import type { VariantId } from '../data/content';
+
+interface Props {
+  variant: VariantId;
+}
+const { variant } = Astro.props;
+// 屋台の日よけのギザギザ（半円 6 つ）
+const scallop = 'M4 46' + ' a11 11 0 0 0 22 0'.repeat(6) + ' V40 H4 Z';
+// 旗のロープ（M30 120 Q240 190 450 120）上の y 座標
+const bunting = (x: number) => {
+  const t = (x - 30) / 420;
+  return Math.round(120 + 140 * t * (1 - t));
+};
+const hankies = [
+  { x: 168, c: '#e7a76b' },
+  { x: 224, c: '#a9c48e' },
+  { x: 280, c: '#e9c46a' },
+  { x: 336, c: '#d98c8c' },
+];
+---
+
+<svg
+  viewBox="0 0 480 400"
+  width="480"
+  height="400"
+  class="h-auto w-full max-w-[30rem]"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <symbol id="hd-sun" viewBox="0 0 120 120">
+      <g stroke="var(--color-sun)" stroke-width="5" stroke-linecap="round" opacity=".8">
+        <path d="M60 4v14M60 102v14M4 60h14M102 60h14M20 20l10 10M90 90l10 10M20 100l10-10M90 30l10-10"></path>
+      </g>
+      <circle cx="60" cy="60" r="30" fill="var(--color-sun)"></circle>
+      <circle cx="60" cy="60" r="30" fill="#e2672f" opacity=".55"></circle>
+    </symbol>
+  </defs>
+  <circle cx="250" cy="200" r="190" fill="var(--color-butter)"></circle>
+  <use href="#hd-sun" x="330" y="20" width="120" height="120"></use>
+  <path d="M10 330 Q240 250 470 330 V400 H10Z" fill="var(--color-leaf-soft)"></path>
+  <path
+    d="M10 352 Q240 290 470 352"
+    fill="none"
+    stroke="var(--color-leaf)"
+    stroke-width="2"
+    stroke-dasharray="2 10"
+    stroke-linecap="round"
+  ></path>
+  {variant === 'a' ? (
+    <g>
+      <symbol id="hd-stall" viewBox="0 0 140 150">
+        <rect x="12" y="30" width="6" height="110" fill="var(--color-muted)" />
+        <rect x="122" y="30" width="6" height="110" fill="var(--color-muted)" />
+        <rect x="4" y="18" width="132" height="28" rx="3" fill="currentColor" />
+        <g fill="var(--color-card)" opacity=".85">
+          <rect x="15" y="18" width="11" height="28" />
+          <rect x="37" y="18" width="11" height="28" />
+          <rect x="59" y="18" width="11" height="28" />
+          <rect x="81" y="18" width="11" height="28" />
+          <rect x="103" y="18" width="11" height="28" />
+        </g>
+        <path d={scallop} fill="currentColor" />
+        <rect
+          x="8"
+          y="100"
+          width="124"
+          height="40"
+          rx="5"
+          fill="var(--color-card)"
+          stroke="var(--color-line)"
+          stroke-width="2"
+        />
+        <g fill="currentColor" opacity=".75">
+          <circle cx="34" cy="92" r="9" />
+          <circle cx="56" cy="94" r="7" />
+          <rect x="74" y="82" width="18" height="18" rx="4" />
+          <circle cx="108" cy="92" r="9" />
+        </g>
+      </symbol>
+      <path d="M30 120 Q240 190 450 120" fill="none" stroke="var(--color-muted)" stroke-width="2" />
+      <g>
+        {[60, 110, 160, 210, 260, 310, 360, 410].map((x, i) => (
+          <path
+            d={`M${x - 11} ${bunting(x)} l11 22 l11 -22z`}
+            fill={['var(--color-sun)', 'var(--color-leaf)', '#e9c46a'][i % 3]}
+          />
+        ))}
+      </g>
+      <use href="#hd-stall" x="20" y="185" width="140" height="150" color="#b03f15" />
+      <use href="#hd-stall" x="170" y="160" width="140" height="150" color="#3b6534" />
+      <use href="#hd-stall" x="320" y="190" width="140" height="150" color="#c98a1d" />
+    </g>
+  ) : (
+    <g>
+      <rect x="70" y="150" width="14" height="190" rx="5" fill="var(--color-muted)" />
+      <circle cx="77" cy="140" r="58" fill="var(--color-leaf)" />
+      <circle cx="45" cy="170" r="34" fill="var(--color-leaf)" />
+      <circle cx="112" cy="170" r="30" fill="#4f7f45" />
+      <rect x="412" y="150" width="8" height="190" rx="3" fill="var(--color-muted)" />
+      <path d="M110 160 Q260 200 416 158" fill="none" stroke="var(--color-muted)" stroke-width="2" />
+      {hankies.map((h) => (
+        <g>
+          <rect x={h.x} y={170 + (h.x > 260 ? 2 : 4)} width="44" height="50" rx="3" fill={h.c} />
+          <path
+            d={`M${h.x + 4} ${192} q9 -8 18 0 t18 0 M${h.x + 4} ${204} q9 -8 18 0 t18 0`}
+            fill="none"
+            stroke="var(--color-card)"
+            stroke-width="2.5"
+            opacity=".8"
+          />
+        </g>
+      ))}
+      <path
+        d="M150 300 L380 300 L420 370 L110 370Z"
+        fill="var(--color-card)"
+        stroke="var(--color-sun)"
+        stroke-width="3"
+      />
+      <path
+        d="M188 300 L172 370 M226 300 L218 370 M265 300 L265 370 M303 300 L312 370 M342 300 L358 370 M136 324 L394 324 M122 348 L407 348"
+        stroke="var(--color-sun)"
+        stroke-width="3"
+        opacity=".45"
+      />
+      <circle cx="210" cy="250" r="16" fill="#8a5a3c" />
+      <path d="M184 312 q0 -46 26 -46 q26 0 26 46z" fill="var(--color-sun)" />
+      <circle cx="262" cy="270" r="12" fill="#8a5a3c" />
+      <path d="M244 314 q0 -32 18 -32 q18 0 18 32z" fill="#e9c46a" />
+      <g fill="var(--color-ink)" opacity=".75">
+        <path d="M318 92 v34 a8 6 0 1 1 -4 -5 v-25 l22 -6 v28 a8 6 0 1 1 -4 -5 v-22z" />
+        <path d="M240 62 v30 a8 6 0 1 1 -4 -5 v-25 l4 0z" />
+      </g>
+    </g>
+  )}
+</svg>

@@ -1,11 +1,18 @@
 ---
 import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
   title: string;
   description: string;
+  /** 正規URLのパス（例: /a/）。省略時はファクトリーが自動で付ける */
+  canonicalPath?: string;
+  /** ヘッダーにページ内アンカーを出すか */
+  nav?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, canonicalPath, nav = false } = Astro.props;
+const canonical = canonicalPath && Astro.site ? new URL(canonicalPath, Astro.site).href : undefined;
 ---
 
 <!doctype html>
@@ -15,11 +22,15 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#fbf5ea" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
-    <main id="main">
+  <body class="min-h-screen flex flex-col">
+    <SiteHeader nav={nav} />
+    <main id="main" class="flex-1">
       <slot />
     </main>
+    <SiteFooter />
   </body>
 </html>

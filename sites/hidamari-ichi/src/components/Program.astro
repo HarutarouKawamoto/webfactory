@@ -1,0 +1,97 @@
+---
+import { PROGRAM, type ProgramKind, type VariantCopy } from '../data/content';
+
+interface Props {
+  copy: VariantCopy;
+}
+const { copy } = Astro.props;
+const featured = copy.id === 'b';
+const isPick = (kind: ProgramKind) => copy.programPick.includes(kind);
+
+// 8:00〜12:00 を横一本の線にして、催しの時刻を点で置く（データから計算）
+const toMin = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+};
+const start = toMin(PROGRAM[0]?.time ?? '8:00');
+const end = toMin(PROGRAM[PROGRAM.length - 1]?.time ?? '12:00');
+const dots = PROGRAM.map((p) => ({
+  x: 16 + ((toMin(p.time) - start) / (end - start)) * 248,
+  pick: isPick(p.kind),
+}));
+
+const tdClass = (kind: ProgramKind) => {
+  if (kind === 'edge') return 'text-muted';
+  return isPick(kind) ? 'font-bold text-sun-deep' : 'text-ink';
+};
+---
+
+<section
+  id="program"
+  aria-labelledby="program-title"
+  class:list={['py-14 md:py-20', featured ? 'bg-leaf-soft/60' : 'border-y border-line bg-card']}
+>
+  <div class="wrap grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-12">
+    <div>
+      <p class="font-round text-sm font-bold text-leaf">4月18日（日）の流れ</p>
+      <h2 id="program-title" class="mt-1 text-2xl font-bold md:text-3xl">
+        {copy.programHeading}
+      </h2>
+      <p class="mt-3 text-muted">{copy.programLead}</p>
+      <svg
+        viewBox="0 0 280 64"
+        width="280"
+        height="64"
+        aria-hidden="true"
+        focusable="false"
+        class="mt-6 h-auto max-w-full"
+      >
+        <circle cx="16" cy="22" r="10" fill="var(--color-sun)" opacity=".85"></circle>
+        <path
+          d="M16 6v-4M4 22H0M30 10l3-3M2 10l-3-3"
+          stroke="var(--color-sun)"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        ></path>
+        <path d="M16 44H264" stroke="var(--color-muted)" stroke-width="2" stroke-linecap="round"></path>
+        {dots.map((d) => (
+          <circle
+            cx={d.x}
+            cy="44"
+            r={d.pick ? 7 : 5}
+            fill={d.pick ? 'var(--color-sun)' : 'var(--color-card)'}
+            stroke={d.pick ? 'var(--color-sun)' : 'var(--color-leaf)'}
+            stroke-width="2.5"
+          />
+        ))}
+      </svg>
+    </div>
+
+    <table aria-label="当日のプログラム" class="timeline w-full border-collapse text-left">
+      <thead>
+        <tr class="border-b-2 border-ink/70 text-sm text-muted">
+          <th scope="col" class="w-24 py-2 pl-8 font-bold">
+            時間
+          </th>{' '}
+          <th scope="col" class="py-2 font-bold">
+            プログラム
+          </th>
+        </tr>
+      </thead>{' '}
+      <tbody>
+        {PROGRAM.map((item) => (
+          <>
+            <tr
+              class:list={['border-b border-line', { 'is-pick': isPick(item.kind), 'is-edge': item.kind === 'edge' }]}
+            >
+              <th scope="row" class="py-3.5 pr-3 align-middle font-round text-lg font-bold tabular-nums">
+                {item.time}
+              </th>{' '}
+              <td class:list={['py-3.5 align-middle', tdClass(item.kind)]}>{item.title}</td>
+            </tr>{' '}
+          </>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

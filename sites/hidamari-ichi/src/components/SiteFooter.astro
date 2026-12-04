@@ -1,0 +1,27 @@
+---
+import { EVENT } from '../data/content';
+---
+
+<footer class="mt-auto bg-ink text-paper">
+  <svg
+    viewBox="0 0 1200 24"
+    width="100%"
+    height="24"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+    class="block -translate-y-px bg-paper"
+  >
+    <path
+      d="M0 24V12q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V24z"
+      fill="var(--color-ink)"
+    ></path>
+  </svg>
+  <div class="wrap grid gap-6 py-10 text-sm md:grid-cols-[1fr_auto] md:items-end">
+    <div>
+      <p class="font-round text-lg font-bold">ひだまり朝市</p>
+      <p class="mt-2">主催：{EVENT.organizer}</p>
+    </div>
+    <p class="text-paper/85">{EVENT.notice}</p>
+  </div>
+</footer>
