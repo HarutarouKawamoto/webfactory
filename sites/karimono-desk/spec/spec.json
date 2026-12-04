@@ -97,7 +97,9 @@
         { "target": { "role": "article", "name": "ノートPC NB-01" }, "text": "種類：ノートPC", "contains": true },
         { "target": { "role": "article", "name": "ノートPC NB-01" }, "text": "貸し出し可", "contains": true },
         { "target": { "role": "article", "name": "カメラ CM-01" }, "text": "種類：カメラ", "contains": true },
-        { "target": { "role": "article", "name": "カメラ CM-01" }, "text": "貸し出し中", "contains": true }
+        { "target": { "role": "article", "name": "カメラ CM-01" }, "text": "貸し出し中", "contains": true },
+        { "target": { "role": "article", "name": "ノートPC NB-01" }, "text": "ノートPC NB-01", "contains": true },
+        { "target": { "role": "article", "name": "カメラ CM-01" }, "text": "カメラ CM-01", "contains": true }
       ]
     },
     {
@@ -112,7 +114,8 @@
         { "target": { "text": "貸し出し可" }, "count": 3 },
         { "target": { "text": "貸し出し中" }, "count": 1 },
         { "target": { "role": "article", "name": "ノートPC NB-04" }, "visible": true },
-        { "target": { "role": "article", "name": "カメラ CM-02" }, "hidden": true }
+        { "target": { "role": "article", "name": "カメラ CM-02" }, "hidden": true },
+        { "target": { "role": "article", "name": "ノートPC NB-04" }, "text": "ノートPC NB-04", "contains": true }
       ]
     },
     {
@@ -127,7 +130,8 @@
         { "target": { "text": "貸し出し可" }, "count": 2 },
         { "target": { "text": "貸し出し中" }, "count": 1 },
         { "target": { "role": "article", "name": "カメラ CM-03" }, "visible": true },
-        { "target": { "role": "article", "name": "ノートPC NB-01" }, "hidden": true }
+        { "target": { "role": "article", "name": "ノートPC NB-01" }, "hidden": true },
+        { "target": { "role": "article", "name": "カメラ CM-03" }, "text": "カメラ CM-03", "contains": true }
       ]
     },
     {
@@ -145,7 +149,8 @@
         { "target": { "role": "status", "name": "表示件数" }, "text": "12件" },
         { "target": { "text": "貸し出し可" }, "count": 9 },
         { "target": { "text": "貸し出し中" }, "count": 3 },
-        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "visible": true }
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "visible": true },
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "text": "プロジェクター PJ-02", "contains": true }
       ]
     },
     {
@@ -160,7 +165,8 @@
         { "target": { "text": "貸し出し可" }, "count": 1 },
         { "target": { "text": "貸し出し中" }, "count": 1 },
         { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "visible": true },
-        { "target": { "role": "article", "name": "タブレット TB-01" }, "hidden": true }
+        { "target": { "role": "article", "name": "タブレット TB-01" }, "hidden": true },
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "text": "プロジェクター PJ-02", "contains": true }
       ]
     },
     {
@@ -175,7 +181,8 @@
         { "target": { "text": "貸し出し可" }, "count": 3 },
         { "target": { "text": "貸し出し中" }, "count": 0 },
         { "target": { "role": "article", "name": "タブレット TB-02" }, "visible": true },
-        { "target": { "role": "article", "name": "プロジェクター PJ-01" }, "hidden": true }
+        { "target": { "role": "article", "name": "プロジェクター PJ-01" }, "hidden": true },
+        { "target": { "role": "article", "name": "タブレット TB-02" }, "text": "タブレット TB-02", "contains": true }
       ]
     },
     {
