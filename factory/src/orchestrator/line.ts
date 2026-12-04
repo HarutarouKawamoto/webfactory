@@ -38,8 +38,16 @@ export const LABELS = {
   'ai-changes-requested': 'fbca04',
 };
 
-async function ensureCleanTree() {
-  const status = await git('status --porcelain');
+/**
+ * 作業ツリーがきれいであることを確かめる。`allow` に挙げたパスだけは、未コミットの変更や
+ * 新規ファイルのままでもよい（例：人が書いたばかりのブリーフ。spec PR に入れて人が承認する）。
+ */
+async function ensureCleanTree(allow: string[] = []) {
+  const status = (await git('status --porcelain'))
+    .split('\n')
+    // 行頭の状態記号（"??"、"M" など）を外してパスだけを比べる。git の出力は前後が trim されることがある。
+    .filter((l) => l.trim() && !allow.includes(l.trim().replace(/^\S+\s+/, '')))
+    .join('\n');
   if (status) throw new Error(`working tree is not clean — commit or stash first:\n${status}`);
 }
 
@@ -178,7 +186,8 @@ async function reviewWithRevisions(
 /** brief → spec AI → generator → test AI → local spec gates → AI review (veto) → spec PR for a human. */
 export async function newSite(site: string, { autoApprove = false } = {}) {
   const brief = await loadBrief(site); // gate 0
-  await ensureCleanTree();
+  // 新しいブリーフはまだ main に無いことが多い。spec ブランチへそのまま持ち込み、spec PR で人が承認する。
+  await ensureCleanTree([`briefs/${site}.yaml`]);
   const branch = `factory/${site}/spec`;
   await startBranch(branch);
   const state: LineState = { record: newRecord(site, brief.archetype, 'spec', branch), phase: 'spec' };
