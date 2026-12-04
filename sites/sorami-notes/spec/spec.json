@@ -1,0 +1,271 @@
+{
+  "id": "sorami-notes",
+  "archetype": "prototype",
+  "title": "Sorami Notes（AI議事録 試作）",
+  "description": "架空のAI議事録サービス Sorami Notes の試作。会議一覧・議事録詳細・決定事項とToDoの3画面をダミーデータで操作できます。",
+  "lang": "ja",
+  "audience": "社内の企画会議で試作を見る意思決定者",
+  "tone": "業務アプリらしく簡潔",
+  "pages": [
+    {
+      "path": "/",
+      "title": "会議一覧",
+      "purpose": "ダミーの会議5件を一覧し、選ぶと議事録詳細へ移動する入口。全画面共通の「ダミーデータによる試作」表示と画面切替ナビを持つ",
+      "sections": [
+        {
+          "id": "prototype-notice",
+          "purpose": "全画面共通の注意書き。本文は正確に「これはダミーデータによる試作です。表示される人名・社名・内容はすべて架空です。」"
+        },
+        {
+          "id": "global-nav",
+          "purpose": "navigation「画面切替」。link「会議一覧」(/) と link「決定事項とToDo」(/todos/) を持つ"
+        },
+        {
+          "id": "meeting-list",
+          "purpose": "見出し「会議一覧」。会議5件を新しい順に並べ、各会議は会議名そのものを名前とするリンク（日付・参加者はリンクの外に表示）。会議: m-01「新製品企画会議」2026/11/30、m-02「週次開発定例」2026/11/27、m-03「顧客ヒアリング振り返り」2026/11/25、m-04「採用計画ミーティング」2026/11/20、m-05「Q1予算レビュー」2026/11/18。架空の利用企業は「株式会社ヒナタ工房」"
+        }
+      ]
+    },
+    {
+      "path": "/meetings/m-01/",
+      "title": "議事録詳細：新製品企画会議",
+      "purpose": "会議 m-01 の議事録詳細。要約・発言の記録・決定事項を表示する（テストで中身を固定する代表の会議）",
+      "sections": [
+        {
+          "id": "header",
+          "purpose": "見出し（h1）「新製品企画会議」、日付 2026/11/30、参加者 高瀬 美里・森下 航・早川 千尋。link「会議一覧に戻る」"
+        },
+        {
+          "id": "summary",
+          "purpose": "region「要約」（見出し「要約」で名前付け）。本文「新製品「ソラミボード」の発売時期と価格を議論した。2027年4月に発売し、価格は税込9,800円とすることで合意した。」"
+        },
+        {
+          "id": "transcript",
+          "purpose": "region「発言の記録」。発言者名と発言を別要素で並べる: 高瀬 美里「発売は年度初めの4月が良いと考えています。」/ 森下 航「4月なら試作機の量産準備が間に合います。」/ 早川 千尋「価格は1万円を切ると営業しやすいです。」/ 高瀬 美里「では税込9,800円で進めましょう。」"
+        },
+        {
+          "id": "decisions",
+          "purpose": "region「決定事項」。リスト項目それぞれの本文が正確に「2027年4月に発売する」「価格は税込9,800円とする」"
+        }
+      ]
+    },
+    {
+      "path": "/meetings/m-02/",
+      "title": "議事録詳細：週次開発定例",
+      "purpose": "会議 m-02 の議事録詳細。m-01 と同じ構成（見出し・要約・発言の記録・決定事項）で、内容は実装側のダミーデータ",
+      "sections": []
+    },
+    {
+      "path": "/meetings/m-03/",
+      "title": "議事録詳細：顧客ヒアリング振り返り",
+      "purpose": "会議 m-03 の議事録詳細。m-01 と同じ構成で、内容は実装側のダミーデータ",
+      "sections": []
+    },
+    {
+      "path": "/meetings/m-04/",
+      "title": "議事録詳細：採用計画ミーティング",
+      "purpose": "会議 m-04 の議事録詳細。m-01 と同じ構成で、内容は実装側のダミーデータ",
+      "sections": []
+    },
+    {
+      "path": "/meetings/m-05/",
+      "title": "議事録詳細：Q1予算レビュー",
+      "purpose": "会議 m-05 の議事録詳細。m-01 と同じ構成で、内容は実装側のダミーデータ",
+      "sections": []
+    },
+    {
+      "path": "/todos/",
+      "title": "決定事項とToDo",
+      "purpose": "全会議の決定事項とToDo12件を一覧し、担当者で絞り込み、完了チェックで未完了件数が変わる画面",
+      "sections": [
+        {
+          "id": "decision-list",
+          "purpose": "region「決定事項の一覧」。会議ごとの決定事項（m-01 の「2027年4月に発売する」「価格は税込9,800円とする」を含む）"
+        },
+        {
+          "id": "todo-filter",
+          "purpose": "combobox「担当者」。選択肢は「すべて」（初期値）・高瀬 美里・森下 航・早川 千尋・野村 拓真・佐伯 遥（佐伯 遥は会議参加者だがToDoは0件）"
+        },
+        {
+          "id": "todo-count",
+          "purpose": "status「未完了のToDo」。中身は件数のみ（例「8件」）。絞り込みに関係なく全12件のうち未完了の数を表示し、チェックの変更で即時に更新する"
+        },
+        {
+          "id": "todo-list",
+          "purpose": "ToDoごとに checkbox（名前はToDo名そのもの、チェック済み＝完了）と担当者名・元の会議名。初期データ（ToDo名／担当者／状態）: 試作機の見積もりを取得する／森下 航／未完了、価格案の比較表を作る／高瀬 美里／未完了、発売スケジュール案を共有する／高瀬 美里／完了、テスト環境を更新する／森下 航／未完了、不具合一覧を整理する／森下 航／完了、ヒアリング結果をまとめる／早川 千尋／未完了、顧客への御礼メールを送る／早川 千尋／完了、求人票の文面を見直す／野村 拓真／未完了、面接日程を調整する／野村 拓真／未完了、予算申請書を提出する／高瀬 美里／未完了、広告費の実績を集計する／野村 拓真／完了、次回の議題を集める／早川 千尋／未完了。絞り込み結果が0件のときは「この担当者のToDoはありません」と表示する"
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "会議一覧に会議5件が並び、「ダミーデータによる試作」の注意書きが出ている",
+      "kind": "normal",
+      "covers": ["すべての画面に「ダミーデータによる試作」であることを表示する"],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "会議一覧" }, "visible": true },
+        { "target": { "role": "link", "name": "新製品企画会議" }, "visible": true },
+        { "target": { "role": "link", "name": "週次開発定例" }, "visible": true },
+        { "target": { "role": "link", "name": "顧客ヒアリング振り返り" }, "visible": true },
+        { "target": { "role": "link", "name": "採用計画ミーティング" }, "visible": true },
+        { "target": { "role": "link", "name": "Q1予算レビュー" }, "visible": true },
+        {
+          "target": { "text": "これはダミーデータによる試作です。表示される人名・社名・内容はすべて架空です。" },
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "一覧で「新製品企画会議」を選ぶと /meetings/m-01/ に移動し、その会議名の見出しが出る",
+      "kind": "normal",
+      "covers": ["会議一覧から会議を選ぶと、その議事録の詳細画面へ移動する"],
+      "page": "/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "新製品企画会議" } }],
+      "expect": [
+        { "url": "/meetings/m-01/" },
+        { "target": { "role": "heading", "name": "新製品企画会議" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "title": "一覧で「週次開発定例」を選ぶと /meetings/m-02/ に移動し、別の会議の詳細が出る",
+      "kind": "normal",
+      "covers": ["会議一覧から会議を選ぶと、その議事録の詳細画面へ移動する"],
+      "page": "/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "週次開発定例" } }],
+      "expect": [
+        { "url": "/meetings/m-02/" },
+        { "target": { "role": "heading", "name": "週次開発定例" }, "visible": true },
+        { "target": { "role": "heading", "name": "新製品企画会議" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "title": "新製品企画会議の詳細に、要約「2027年4月に発売」・森下 航の発言・決定事項2件が出る",
+      "kind": "normal",
+      "covers": [
+        "議事録の詳細に、要約・発言の記録・決定事項を表示する",
+        "すべての画面に「ダミーデータによる試作」であることを表示する"
+      ],
+      "page": "/meetings/m-01/",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "region", "name": "要約" },
+          "text": "2027年4月に発売し、価格は税込9,800円とすることで合意した。",
+          "contains": true
+        },
+        { "target": { "role": "region", "name": "発言の記録" }, "text": "森下 航", "contains": true },
+        { "target": { "text": "4月なら試作機の量産準備が間に合います。" }, "visible": true },
+        { "target": { "role": "region", "name": "決定事項" }, "visible": true },
+        { "target": { "text": "2027年4月に発売する" }, "visible": true },
+        { "target": { "text": "価格は税込9,800円とする" }, "visible": true },
+        {
+          "target": { "text": "これはダミーデータによる試作です。表示される人名・社名・内容はすべて架空です。" },
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "title": "詳細画面の「会議一覧に戻る」を押すと会議一覧（/）に戻る",
+      "kind": "normal",
+      "covers": ["会議一覧から会議を選ぶと、その議事録の詳細画面へ移動する"],
+      "page": "/meetings/m-01/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "会議一覧に戻る" } }],
+      "expect": [{ "url": "/" }, { "target": { "role": "heading", "name": "会議一覧" }, "visible": true }]
+    },
+    {
+      "id": "AC-06",
+      "title": "ナビの「決定事項とToDo」で開くと、ToDo12件・未完了「8件」・決定事項・注意書きが出る",
+      "kind": "normal",
+      "covers": ["すべての画面に「ダミーデータによる試作」であることを表示する"],
+      "page": "/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "決定事項とToDo" } }],
+      "expect": [
+        { "url": "/todos/" },
+        { "target": { "role": "checkbox", "name": "試作機の見積もりを取得する" }, "visible": true },
+        { "target": { "role": "status", "name": "未完了のToDo" }, "text": "8件" },
+        { "target": { "role": "region", "name": "決定事項の一覧" }, "text": "2027年4月に発売する", "contains": true },
+        {
+          "target": { "text": "これはダミーデータによる試作です。表示される人名・社名・内容はすべて架空です。" },
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "title": "ToDo「試作機の見積もりを取得する」を完了にすると、未完了が8件→7件になる",
+      "kind": "normal",
+      "covers": ["ToDoを完了にすると、未完了の件数が減る"],
+      "page": "/todos/",
+      "steps": [{ "action": "check", "target": { "role": "checkbox", "name": "試作機の見積もりを取得する" } }],
+      "expect": [{ "target": { "role": "status", "name": "未完了のToDo" }, "text": "7件" }]
+    },
+    {
+      "id": "AC-08",
+      "title": "完了済みの「発売スケジュール案を共有する」のチェックを外すと、未完了が8件→9件に戻る",
+      "kind": "boundary",
+      "covers": ["ToDoを完了にすると、未完了の件数が減る"],
+      "page": "/todos/",
+      "steps": [{ "action": "click", "target": { "role": "checkbox", "name": "発売スケジュール案を共有する" } }],
+      "expect": [{ "target": { "role": "status", "name": "未完了のToDo" }, "text": "9件" }]
+    },
+    {
+      "id": "AC-09",
+      "title": "担当者「森下 航」で絞り込むと、森下さんのToDo3件だけが出て他の人のToDoは消える",
+      "kind": "normal",
+      "covers": ["ToDo画面で担当者ごとに絞り込める"],
+      "page": "/todos/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "担当者" }, "value": "森下 航" }],
+      "expect": [
+        { "target": { "role": "checkbox", "name": "試作機の見積もりを取得する" }, "visible": true },
+        { "target": { "role": "checkbox", "name": "テスト環境を更新する" }, "visible": true },
+        { "target": { "role": "checkbox", "name": "不具合一覧を整理する" }, "visible": true },
+        { "target": { "role": "checkbox", "name": "価格案の比較表を作る" }, "hidden": true },
+        { "target": { "role": "checkbox", "name": "次回の議題を集める" }, "hidden": true },
+        { "target": { "role": "checkbox", "name": "求人票の文面を見直す" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "title": "ToDoが0件の「佐伯 遥」で絞り込むと「この担当者のToDoはありません」と出て、ToDoは1件も出ない",
+      "kind": "boundary",
+      "covers": ["ToDo画面で担当者ごとに絞り込める"],
+      "page": "/todos/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "担当者" }, "value": "佐伯 遥" }],
+      "expect": [
+        { "target": { "text": "この担当者のToDoはありません" }, "visible": true },
+        { "target": { "role": "checkbox", "name": "試作機の見積もりを取得する" }, "hidden": true },
+        { "target": { "role": "checkbox", "name": "価格案の比較表を作る" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "title": "「森下 航」で絞り込んだ後「すべて」に戻すと、高瀬 美里のToDoも再び出る",
+      "kind": "boundary",
+      "covers": ["ToDo画面で担当者ごとに絞り込める"],
+      "page": "/todos/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "担当者" }, "value": "森下 航" },
+        { "action": "select", "target": { "role": "combobox", "name": "担当者" }, "value": "すべて" }
+      ],
+      "expect": [
+        { "target": { "role": "checkbox", "name": "価格案の比較表を作る" }, "visible": true },
+        { "target": { "role": "checkbox", "name": "テスト環境を更新する" }, "visible": true },
+        { "target": { "role": "checkbox", "name": "次回の議題を集める" }, "visible": true }
+      ]
+    }
+  ],
+  "nonGoals": [
+    "ログイン・アカウント管理",
+    "実際の音声録音・文字起こし・AIによる要約生成（すべて固定のダミーデータ）",
+    "ToDoの完了状態の保存（再読み込みすると初期状態に戻る）",
+    "ToDoや議事録の追加・編集・削除",
+    "検索エンジンへの掲載（noindex で配信する）"
+  ]
+}
