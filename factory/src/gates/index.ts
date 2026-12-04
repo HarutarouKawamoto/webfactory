@@ -37,6 +37,18 @@ const PIPELINES: Record<PrKind, [GateName, (ctx: GateContext) => ReturnType<type
     ['a11y', a11y],
     ['lighthouse', lighthouse],
   ],
+  // Same bar as an implementation PR: the existing site must pass the regenerated tests.
+  regen: [
+    ['region', region],
+    ['generated', generated],
+    ['static', staticCheck],
+    ['unit', unit],
+    ['build', build],
+    ['security', security],
+    ['acceptance', acceptance],
+    ['a11y', a11y],
+    ['lighthouse', lighthouse],
+  ],
 };
 
 export async function runGates(

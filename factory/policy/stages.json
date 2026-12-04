@@ -41,6 +41,16 @@
     "implement": {
       "description": "Implementation PR (auto-merge): src only. Any other diff disqualifies the PR.",
       "allow": ["sites/{site}/src/**"]
+    },
+    "regen": {
+      "description": "Regeneration PR (auto-merge): only factory-generated files, rewritten after a generator change. The implementation gates prove the site still passes the new tests.",
+      "allow": [
+        "sites/{site}/astro.config.mjs",
+        "sites/{site}/tsconfig.json",
+        "sites/{site}/public/_headers",
+        "sites/{site}/tests/acceptance/**",
+        "sites/{site}/tests/unit/**"
+      ]
     }
   },
   "generatedFiles": [

@@ -25,7 +25,7 @@ export interface GateResult {
   metrics?: Record<string, unknown>;
 }
 
-export type PrKind = 'spec' | 'implement';
+export type PrKind = 'spec' | 'implement' | 'regen';
 
 export interface GateReport {
   site: string;

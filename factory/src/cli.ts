@@ -15,12 +15,13 @@ Line (AI stages run locally on your Claude subscription):
                               (an open, escalated impl PR is continued with the current main)
   factory retest <id>         after an escalation: the test AI fixes a wrong extra test in a spec PR
   factory resume <id>         continue a run that paused (usage limit, crash)
+  factory regen <id>          after a generator change: rewrite a merged site's generated tests (no AI; auto-merges if green)
   factory chaos <id> <scen>   inject a known fault and record how the line reacts
 
 Deterministic tools (no AI):
   factory validate <id>       gate 0: brief + spec schemas and traceability
   factory generate <id>       (re)write the mold: config, headers, generated tests, src stubs
-  factory gate <id> --kind spec|implement [--base <ref>] [--only a,b] [--summary <file>]
+  factory gate <id> --kind spec|implement|regen [--base <ref>] [--only a,b] [--summary <file>]
   factory golden              regression-test the factory on a known-good fixture site
   factory metrics             aggregate GitHub history + run logs for README and dashboard
   factory triage <issue>      read-only AI classification of a weekly-monitor issue
@@ -63,7 +64,7 @@ async function main() {
     }
     case 'gate': {
       const kind = (values.kind ?? 'implement') as PrKind;
-      if (kind !== 'spec' && kind !== 'implement') throw new Error('--kind must be spec or implement');
+      if (!['spec', 'implement', 'regen'].includes(kind)) throw new Error('--kind must be spec, implement or regen');
       const report = await runGates(
         { site: need(id), kind, base: values.base ?? null },
         { only: values.only?.split(',') as GateName[] | undefined, onGate: printGate },
@@ -98,6 +99,11 @@ async function main() {
     case 'retest': {
       const { retestSite } = await import('./orchestrator/line.js');
       await retestSite(need(id));
+      return;
+    }
+    case 'regen': {
+      const { regenSite } = await import('./orchestrator/line.js');
+      await regenSite(need(id));
       return;
     }
     case 'resume': {
