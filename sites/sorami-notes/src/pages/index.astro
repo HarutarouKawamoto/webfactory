@@ -1,10 +1,33 @@
 ---
 import Base from './../layouts/Base.astro';
+import { COMPANY, meetings } from '../data/meetings';
 ---
 
-<Base title="未実装" description="架空のAI議事録サービス Sorami Notes の試作。会議一覧・議事録詳細・決定事項とToDoの3画面をダミーデータで操作できます。">
-  <!-- TODO(implement): ダミーの会議5件を一覧し、選ぶと議事録詳細へ移動する入口。全画面共通の「ダミーデータによる試作」表示と画面切替ナビを持つ -->
-  <!-- section#prototype-notice: 全画面共通の注意書き。本文は正確に「これはダミーデータによる試作です。表示される人名・社名・内容はすべて架空です。」 -->
-  <!-- section#global-nav: navigation「画面切替」。link「会議一覧」(/) と link「決定事項とToDo」(/todos/) を持つ -->
-  <!-- section#meeting-list: 見出し「会議一覧」。会議5件を新しい順に並べ、各会議は会議名そのものを名前とするリンク（日付・参加者はリンクの外に表示）。会議: m-01「新製品企画会議」2026/11/30、m-02「週次開発定例」2026/11/27、m-03「顧客ヒアリング振り返り」2026/11/25、m-04「採用計画ミーティング」2026/11/20、m-05「Q1予算レビュー」2026/11/18。架空の利用企業は「株式会社ヒナタ工房」 -->
+<Base
+  title="会議一覧"
+  description="架空のAI議事録サービス Sorami Notes の試作。会議一覧・議事録詳細・決定事項とToDoの3画面をダミーデータで操作できます。"
+>
+  <section aria-labelledby="meeting-list-heading">
+    <h1 id="meeting-list-heading" class="text-2xl font-bold">
+      会議一覧
+    </h1>
+    <p class="mt-2 text-sm text-slate-700">利用企業：{COMPANY}（新しい順）</p>
+    <ul class="mt-6 space-y-3">
+      {meetings.map((m) => (
+        <li class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+          <a
+            href={`/meetings/${m.id}/`}
+            class="text-lg font-semibold text-indigo-800 underline underline-offset-4 hover:text-indigo-950"
+          >
+            {m.title}
+          </a>
+          <p class="mt-1 text-sm text-slate-700">
+            <time datetime={m.date.replaceAll('/', '-')}>{m.date}</time>
+            <span aria-hidden="true"> ／ </span>
+            <span>参加者：{m.participants.join('・')}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Base>

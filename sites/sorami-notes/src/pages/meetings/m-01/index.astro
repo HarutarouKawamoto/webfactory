@@ -1,11 +1,5 @@
 ---
-import Base from '../../../layouts/Base.astro';
+import MeetingDetail from '../../../components/MeetingDetail.astro';
 ---
 
-<Base title="未実装" description="架空のAI議事録サービス Sorami Notes の試作。会議一覧・議事録詳細・決定事項とToDoの3画面をダミーデータで操作できます。">
-  <!-- TODO(implement): 会議 m-01 の議事録詳細。要約・発言の記録・決定事項を表示する（テストで中身を固定する代表の会議） -->
-  <!-- section#header: 見出し（h1）「新製品企画会議」、日付 2026/11/30、参加者 高瀬 美里・森下 航・早川 千尋。link「会議一覧に戻る」 -->
-  <!-- section#summary: region「要約」（見出し「要約」で名前付け）。本文「新製品「ソラミボード」の発売時期と価格を議論した。2027年4月に発売し、価格は税込9,800円とすることで合意した。」 -->
-  <!-- section#transcript: region「発言の記録」。発言者名と発言を別要素で並べる: 高瀬 美里「発売は年度初めの4月が良いと考えています。」/ 森下 航「4月なら試作機の量産準備が間に合います。」/ 早川 千尋「価格は1万円を切ると営業しやすいです。」/ 高瀬 美里「では税込9,800円で進めましょう。」 -->
-  <!-- section#decisions: region「決定事項」。リスト項目それぞれの本文が正確に「2027年4月に発売する」「価格は税込9,800円とする」 -->
-</Base>
+<MeetingDetail id="m-01" />
