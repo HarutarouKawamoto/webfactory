@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hk-webfactory-yamakoe-trails.pages.dev/sitemap.xml
