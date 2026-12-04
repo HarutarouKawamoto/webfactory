@@ -33,7 +33,7 @@ jobs:
       # From the event (GitHub's own data), not from the artifact.
       PR: ${{ github.event.workflow_run.pull_requests[0].number }}
       SHA: ${{ github.event.workflow_run.head_sha }}
-      DIR: ${{ runner.temp }}/screens
+      # No `runner` context in job-level env: steps use $RUNNER_TEMP/screens (the download path below).
     steps:
       - name: Download the screenshots of the gates run
         id: download
@@ -54,7 +54,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ok"
           shopt -s nullglob
           count=0
-          for f in "$DIR"/*; do
+          for f in "$RUNNER_TEMP"/screens/*; do
             name=$(basename "$f")
             if [[ ! "$name" =~ ^[0-9]{2}-[a-z0-9-]{1,60}-(desktop|mobile)\.png$ ]] || [ -L "$f" ] || [ ! -f "$f" ]; then
               echo "::warning::skipped $name (unexpected name)"; continue
