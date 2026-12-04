@@ -106,3 +106,28 @@ test('extra: 詳細から一覧へ戻ったあと別のコースの詳細へ進�
     page.getByRole('region', { name: 'コースの基本情報', exact: true }).getByText('1時間40分', { exact: true }),
   ).toBeVisible();
 });
+
+// 「x,y」の組を空白区切りで n 組だけ持つ points 属性（spec の elevation セクション）
+const num = String.raw`[-+]?(?:\d+(?:\.\d*)?|\.\d+)`;
+const pair = `${num},${num}`;
+const pointsWith = (n: number) => new RegExp(`^\\s*${pair}(?:\\s+${pair}){${n - 1}}\\s*$`);
+
+test('extra: 標高グラフは記録点の数だけ点を持つ polyline 1本で、見える線として描かれる（汐音山9点・角折岳12点）', async ({
+  page,
+}) => {
+  await page.goto('/courses/chidori-shione-yama/');
+  const graph = page.getByRole('img', { name: '標高の変化', exact: true });
+  await expect(graph).toBeVisible();
+  const line = graph.locator('polyline');
+  await expect(line).toHaveCount(1);
+  await expect(line).toHaveAttribute('points', pointsWith(9));
+  await expect(line).toHaveCSS('fill', 'none');
+  await expect(line).not.toHaveCSS('stroke', 'none');
+  await expect(line).toHaveCSS('stroke-width', /^(?:[2-9]|\d{2,})(?:\.\d+)?px$/);
+
+  await page.goto('/courses/sasame-tsunaori-dake/');
+  const line12 = page.getByRole('img', { name: '標高の変化', exact: true }).locator('polyline');
+  await expect(line12).toHaveCount(1);
+  await expect(line12).toHaveAttribute('points', pointsWith(12));
+  await expect(line12).toHaveCSS('fill', 'none');
+});

@@ -171,7 +171,7 @@ test.describe('yamakoe-trails acceptance', () => {
     await expect(page).toHaveTitle(new RegExp('汐音山 \\| やまこえ 低山トレイル図鑑'));
   });
 
-  test('AC-15 [normal] 汐音山の詳細に 標高グラフ・記録点9行（最高200m）と、立ち寄りポイント「1. 千鳥浜駅」〜「5. 千鳥浜駅」が歩く順に出る', async ({
+  test('AC-15 [normal] 汐音山の詳細に 9点を結ぶ標高グラフ・記録点9行（最高200m）と、立ち寄りポイント「1. 千鳥浜駅」〜「5. 千鳥浜駅」が歩く順に出る', async ({
     page,
   }) => {
     await page.goto('/courses/chidori-shione-yama/');
@@ -192,7 +192,7 @@ test.describe('yamakoe-trails acceptance', () => {
     await expect(page.getByText('5. 千鳥浜駅', { exact: true })).toBeVisible();
   });
 
-  test('AC-16 [boundary] 角折岳の詳細に 記録点12行（最高1040m）の標高グラフと、「3. 角折岳山頂」「4. 東峰」の順の立ち寄りポイントが出る', async ({
+  test('AC-16 [boundary] 角折岳の詳細に 記録点12行（最高1040m）と12点を結ぶ標高グラフと、「3. 角折岳山頂」「4. 東峰」の順の立ち寄りポイントが出る', async ({
     page,
   }) => {
     await page.goto('/courses/sasame-tsunaori-dake/');
