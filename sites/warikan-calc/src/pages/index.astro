@@ -1,11 +1,48 @@
 ---
-import Base from './../layouts/Base.astro';
+import Base from '../layouts/Base.astro';
+import WarikanCalc from '../components/WarikanCalc.tsx';
 ---
 
-<Base title="未実装" description="飲み会の合計金額と人数を入れるだけで、1人あたりの支払額とおつりをその場で計算。端数は1円・10円・100円単位で切り上げ、幹事が多めに払うモードも。会計で揉めない幹事の味方。">
-  <!-- TODO(implement): 合計金額・人数・端数の単位・幹事の負担を入力すると、1人あたりの支払額とおつり（または幹事の支払額）を入力のたびに即時表示する -->
-  <!-- section#input: spinbutton「合計金額」（円）、spinbutton「人数」、combobox「端数の単位」（選択肢: 1円・10円・100円）、幹事の負担を選ぶ radio「均等」「多め」（初期値は「均等」）。計算ボタンは置かない -->
-  <!-- section#result: 「均等」のとき: status「1人あたりの金額」に1人あたりの金額を端数の単位で切り上げた額（例: 3,400円）、status「おつり」に集めすぎた額（1人あたり×人数−合計、例: 200円）。「多め」のとき: status「幹事以外の支払額」に1人あたりを単位で切り捨てた額（例: 3,300円）、status「幹事の支払額」に合計−幹事以外の支払額×(人数−1)（例: 3,400円）を表示し、「1人あたりの金額」「おつり」は表示しない。金額はすべて3桁区切り+「円」。合計金額と人数がどちらも有効なときだけ表示し、未入力・不正入力のときは結果もエラーも表示しない（未入力はエラーにしない） -->
-  <!-- section#error: 不正入力のときだけ alert「入力エラー」で理由を表示（例: 人数は1人以上の整数で入力してください）。合計金額と人数が同時に不正なときは合計金額の理由文だけを表示する -->
-  <!-- section#about: 計算のしかた（切り上げでおつりが出ること、「多め」では端数ぶんを幹事がかぶること）の短い説明を、気軽で親しみやすい一言とともに -->
+<Base
+  title="割り勘計算機 — 端数もおつりもその場で決着"
+  description="飲み会の合計金額と人数を入れるだけで、1人あたりの支払額とおつりをその場で計算。端数は1円・10円・100円単位で切り上げ、幹事が多めに払うモードも。会計で揉めない幹事の味方。"
+>
+  <header class="mx-auto max-w-5xl px-4 pt-5 pb-4 md:pt-10 md:pb-8">
+    <p class="text-xs font-bold tracking-widest text-kaki">幹事のための</p>
+    <h1 class="text-[clamp(1.75rem,5vw,3rem)] leading-tight font-black tracking-[-0.02em]">割り勘計算機</h1>
+    <p class="mt-1 text-sm text-muted md:text-base">金額と人数を入れるだけ。端数もおつりも、その場で決着。</p>
+  </header>
+
+  <section id="input" aria-label="計算" class="mx-auto max-w-5xl px-4">
+    <WarikanCalc client:load />
+  </section>
+
+  <section id="about" aria-labelledby="about-heading" class="mx-auto mt-12 max-w-5xl px-4">
+    <div class="border-t-2 border-ink pt-6 md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
+      <h2 id="about-heading" class="text-lg font-black tracking-[-0.02em]">
+        計算のしかた
+      </h2>
+      <div class="mt-3 grid gap-5 md:mt-0 md:grid-cols-2">
+        <div>
+          <h3 class="font-bold">
+            <span class="mr-2 text-kaki">均等</span>切り上げて、おつりを返す
+          </h3>
+          <p class="mt-1 text-sm leading-relaxed text-muted">
+            合計を人数で割り、選んだ単位（1円・10円・100円）に切り上げます。少し多めに集まるぶんが「おつり」。二次会の足しにでもどうぞ。
+          </p>
+        </div>
+        <div>
+          <h3 class="font-bold">
+            <span class="mr-2 text-kaki">多め</span>端数は幹事がかぶる
+          </h3>
+          <p class="mt-1 text-sm leading-relaxed text-muted">
+            幹事以外は単位で切り捨てたキリのいい金額に。足りないぶんは幹事がまとめて払います。小銭のやりとりが減って、会計がサッと終わります。
+          </p>
+        </div>
+      </div>
+    </div>
+    <p class="mt-6 rounded-md bg-slip px-4 py-3 text-sm">
+      🍻 お釣りの小銭で揉めるくらいなら、計算はこっちに任せて、乾杯の続きをどうぞ。
+    </p>
+  </section>
 </Base>
