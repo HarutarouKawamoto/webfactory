@@ -36,8 +36,12 @@ function step(s: Step): string {
   }
 }
 
+/** Regex source for a site path: any origin, exactly this path, optional query/hash. */
+export const urlPattern = (p: string) => `^[a-z]+://[^/]+${escapeRe(p)}(?:[?#].*)?$`;
+
 function expectation(e: Expectation): string {
-  if ('url' in e) return `await expect(page).toHaveURL(new RegExp(${lit(escapeRe(e.url) + '$')}));`;
+  // The whole path must match: "/" must not be satisfied by /meetings/m-01/ (a suffix match was).
+  if ('url' in e) return `await expect(page).toHaveURL(new RegExp(${lit(urlPattern(e.url))}));`;
   if ('title' in e) return `await expect(page).toHaveTitle(new RegExp(${lit(escapeRe(e.title))}));`;
   const loc = locator(e.target);
   if ('visible' in e) return `await expect(${loc}).toBeVisible();`;

@@ -41,6 +41,8 @@ jobs:
             site="${BASH_REMATCH[1]}"; kind="spec"
           elif [[ "$HEAD_REF" =~ ^factory/([a-z0-9-]+)/(impl|chaos-.+)$ ]]; then
             site="${BASH_REMATCH[1]}"; kind="implement"
+          elif [[ "$HEAD_REF" =~ ^factory/([a-z0-9-]+)/regen$ ]]; then
+            site="${BASH_REMATCH[1]}"; kind="regen"
           else
             # Not a factory branch: if it touches a site, judge it as an implementation PR.
             touched=$(git diff --name-only "origin/$BASE_REF"...HEAD | sed -n 's#^sites/\([a-z0-9-]*\)/.*#\1#p' | sort -u)

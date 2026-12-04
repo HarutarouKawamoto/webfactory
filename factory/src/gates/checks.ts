@@ -35,7 +35,9 @@ export const region: Check = async ({ site, kind, base }) => {
     `Out-of-area changes:\n${verdict.violations.map((v: string) => `- ${v}`).join('\n')}\n\n` +
       (kind === 'implement'
         ? 'Implementation PRs may only change src/. Tests, spec and config belong to the approved spec PR.'
-        : 'Spec PRs may only change the brief and the site folder.'),
+        : kind === 'regen'
+          ? 'Regeneration PRs may only change factory-generated files (config, headers, generated tests).'
+          : 'Spec PRs may only change the brief and the site folder.'),
     { repairable: false },
   );
 };

@@ -32,6 +32,7 @@ export const LABELS = {
   'factory:spec': '1d76db',
   'factory:impl': '0e8a16',
   'factory:chaos': 'b60205',
+  'factory:regen': '5319e7',
   'needs-human': 'd93f0b',
   'ai-changes-requested': 'fbca04',
 };
@@ -458,6 +459,70 @@ function testFixPrBody(implPr: number, gate: string, said: string, diff: string,
     '',
     findingsMarker(review),
   ].join('\n');
+}
+
+/**
+ * After a generator change: rewrite a MERGED site's factory-owned files (config, headers,
+ * generated tests) from its approved, unchanged spec. No intent changes, so no human approval —
+ * instead the implementation gates must prove the live site passes the regenerated tests, and
+ * the PR auto-merges like an implementation PR. A red result means the stricter tests caught
+ * something: the PR is labelled for a human and left open. No AI is involved.
+ */
+export async function regenSite(site: string) {
+  await ensureCleanTree();
+  await git('fetch origin');
+  await git('checkout main');
+  await git('pull --ff-only origin main');
+  if (!existsSync(p.spec(site))) throw new Error(`no approved spec for ${site} on main — nothing to regenerate`);
+  const spec = await loadSpec(site);
+  const branch = `factory/${site}/regen`;
+  await startBranch(branch);
+  try {
+    await generate(spec);
+    // src/ belongs to the implementation: drop any stub the generator re-created there.
+    await git(`checkout -- sites/${site}/src`);
+    await git(`clean -fdq -- sites/${site}/src`);
+    if (!(await git('status --porcelain'))) {
+      log(`${site}: generated files already match the current factory — nothing to do`);
+      return;
+    }
+    await commitAll(`regen(${site}): regenerate factory-owned files with the current generator`, {
+      'Factory-Stage': 'regen',
+    });
+    const files = (await git('diff --name-only HEAD~1 HEAD')).split('\n').filter(Boolean);
+    await gh.ensureLabels(LABELS);
+    await gh.pushBranch(branch);
+    const sha = await gh.headSha();
+    const pr = await gh.createPr({
+      head: branch,
+      base: 'main',
+      title: `regen(${site}): regenerate tests with the current factory`,
+      body: [
+        `The generator changed; this rewrites \`${site}\`'s factory-owned files from its **unchanged, approved spec**.`,
+        '',
+        ...files.map((f) => `- \`${f}\``),
+        '',
+        'No intent changes, so no human approval: the implementation gates run on the live code and the PR',
+        'auto-merges only if the site passes the regenerated tests.',
+      ].join('\n'),
+      labels: ['factory:regen'],
+    });
+    log(`opened PR #${pr} (${files.length} file(s))`);
+    const { report } = await gh.waitForGateReport(branch, sha, { onWait: (s) => log(s) });
+    if (report.passed) {
+      await gh.enableAutoMerge(pr);
+      log(`PR #${pr}: the site passes the regenerated tests — auto-merge enabled.`);
+    } else {
+      await gh.addLabels(pr, ['needs-human']);
+      await gh.comment(
+        pr,
+        `🛑 The live site fails the regenerated tests at \`${report.firstFailure}\`. The stricter check found a real gap: fix the implementation (or the spec) before merging this.`,
+      );
+      log(`PR #${pr}: the live site fails the regenerated tests at ${report.firstFailure} — left for a human.`);
+    }
+  } finally {
+    await git('checkout -f main').catch(() => undefined);
+  }
 }
 
 /* ─────────────────────────── implementation line ─────────────────────────── */

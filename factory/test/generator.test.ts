@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { locator, renderAcceptanceSpec, renderTestCaseTable } from '../src/generator/tests.js';
+import { locator, renderAcceptanceSpec, renderTestCaseTable, urlPattern } from '../src/generator/tests.js';
 import { SpecSchema, type Spec } from '../src/schema/spec.js';
 
 // The golden fixture's spec, with the first example's expectations swapped for the case under test.
@@ -46,5 +46,19 @@ describe('generator: "最初の画面で" is a real check, not a note', () => {
 
   it('rejects inViewport: false (only the positive check exists)', () => {
     expect(() => withExpect([{ target: { role: 'heading', name: '見出し' }, inViewport: false }])).toThrow();
+  });
+});
+
+describe('generator: url checks match the whole path', () => {
+  it('"/" is not satisfied by a deeper page', () => {
+    const re = new RegExp(urlPattern('/'));
+    expect(re.test('http://localhost:4321/')).toBe(true);
+    expect(re.test('http://localhost:4321/?q=1')).toBe(true);
+    expect(re.test('http://localhost:4321/meetings/m-01/')).toBe(false);
+  });
+  it('a path is not satisfied by a longer path ending the same way', () => {
+    const re = new RegExp(urlPattern('/register/'));
+    expect(re.test('https://example.pages.dev/register/')).toBe(true);
+    expect(re.test('https://example.pages.dev/a/register/')).toBe(false);
   });
 });
