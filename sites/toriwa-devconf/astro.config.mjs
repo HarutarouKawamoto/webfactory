@@ -2,11 +2,12 @@
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import tailwindcss from '@tailwindcss/vite';
+import siteBasics from '../../factory/astro/site-basics.mjs';
 
 export default defineConfig({
   site: 'https://hk-webfactory-toriwa-devconf.pages.dev',
   output: 'static',
-  integrations: [preact()],
+  integrations: [preact(), siteBasics({ title: 'Toriwa Dev Conf 2027', lang: 'ja', locale: 'ja_JP', sitemap: true })],
   vite: { plugins: [tailwindcss()] },
   build: { inlineStylesheets: 'never' },
   // Astro hashes every script/style it emits into a CSP <meta>; inline handlers and
