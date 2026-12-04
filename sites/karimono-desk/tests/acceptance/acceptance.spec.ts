@@ -16,6 +16,8 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByRole('article', { name: 'ノートPC NB-01', exact: true })).toContainText('貸し出し可');
     await expect(page.getByRole('article', { name: 'カメラ CM-01', exact: true })).toContainText('種類：カメラ');
     await expect(page.getByRole('article', { name: 'カメラ CM-01', exact: true })).toContainText('貸し出し中');
+    await expect(page.getByRole('article', { name: 'ノートPC NB-01', exact: true })).toContainText('ノートPC NB-01');
+    await expect(page.getByRole('article', { name: 'カメラ CM-01', exact: true })).toContainText('カメラ CM-01');
   });
 
   test('AC-02 [normal] 種類「ノートPC」で絞り込むと「4件」になり、カメラは表示されない', async ({ page }) => {
@@ -26,6 +28,7 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByText('貸し出し中', { exact: true })).toHaveCount(1);
     await expect(page.getByRole('article', { name: 'ノートPC NB-04', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: 'カメラ CM-02', exact: true })).toBeHidden();
+    await expect(page.getByRole('article', { name: 'ノートPC NB-04', exact: true })).toContainText('ノートPC NB-04');
   });
 
   test('AC-03 [normal] 種類「カメラ」で絞り込むと「3件」になり、ノートPCは表示されない', async ({ page }) => {
@@ -36,6 +39,7 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByText('貸し出し中', { exact: true })).toHaveCount(1);
     await expect(page.getByRole('article', { name: 'カメラ CM-03', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: 'ノートPC NB-01', exact: true })).toBeHidden();
+    await expect(page.getByRole('article', { name: 'カメラ CM-03', exact: true })).toContainText('カメラ CM-03');
   });
 
   test('AC-04 [boundary] スマホで種類「プロジェクター」→「2件」、続けて「すべて」に戻すと「12件」', async ({
@@ -49,6 +53,9 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByText('貸し出し可', { exact: true })).toHaveCount(9);
     await expect(page.getByText('貸し出し中', { exact: true })).toHaveCount(3);
     await expect(page.getByRole('article', { name: 'プロジェクター PJ-02', exact: true })).toBeVisible();
+    await expect(page.getByRole('article', { name: 'プロジェクター PJ-02', exact: true })).toContainText(
+      'プロジェクター PJ-02',
+    );
   });
 
   test('AC-14 [normal] 種類「プロジェクター」で絞り込むと「2件」（貸し出し可1件・貸し出し中1件）になり、タブレットは表示されない', async ({
@@ -61,6 +68,9 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByText('貸し出し中', { exact: true })).toHaveCount(1);
     await expect(page.getByRole('article', { name: 'プロジェクター PJ-02', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: 'タブレット TB-01', exact: true })).toBeHidden();
+    await expect(page.getByRole('article', { name: 'プロジェクター PJ-02', exact: true })).toContainText(
+      'プロジェクター PJ-02',
+    );
   });
 
   test('AC-05 [normal] 種類「タブレット」で絞り込むと「3件」になり、プロジェクターは表示されない', async ({ page }) => {
@@ -71,6 +81,9 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByText('貸し出し中', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('article', { name: 'タブレット TB-02', exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: 'プロジェクター PJ-01', exact: true })).toBeHidden();
+    await expect(page.getByRole('article', { name: 'タブレット TB-02', exact: true })).toContainText(
+      'タブレット TB-02',
+    );
   });
 
   test('AC-06 [normal] 一覧で「ノートPC NB-01」を選び 2027-01-15〜2027-01-16 で予約すると、自分の予約に1件追加される', async ({
