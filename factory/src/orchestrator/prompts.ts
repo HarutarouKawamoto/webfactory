@@ -4,6 +4,8 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { Brief } from '../schema/brief.js';
 import { SpecSchema } from '../schema/spec.js';
+import { lintSpec } from '../schema/spec-lint.js';
+import { loadBrief, loadSpec } from '../io.js';
 import type { GateReport } from '../gates/types.js';
 import { repoRoot } from '../paths.js';
 
@@ -44,6 +46,18 @@ async function siteContext(site: string, { tests = true } = {}): Promise<string>
   return inline(files);
 }
 
+function dataInstruction(brief: Brief): string {
+  if (brief.archetype === 'catalog')
+    return `Also write the catalog entries to sites/${brief.id}/spec/data/<collection>.json (fictional but plausible content).`;
+  if (brief.archetype === 'prototype')
+    return (
+      `If the prototype shows a list of records with a detail screen each (meetings, orders, tickets…), declare "data" and ` +
+      `write the dummy records to sites/${brief.id}/spec/data/<collection>.json — the human approves their amount and ` +
+      `realism in the spec PR, and a /<collection>/[key]/ page gets one static page per record.`
+    );
+  return '';
+}
+
 export const specPrompt = (brief: Brief, briefYaml: string) =>
   `
 Write the spec for site "${brief.id}" (archetype: ${brief.archetype}).
@@ -58,8 +72,9 @@ factory/src/schema/spec.ts; it is authoritative — there is no need to read fac
 \`\`\`json
 ${specJsonSchema()}
 \`\`\`
-Beyond the schema: ids are unique, ≥1 error or boundary example, micro-tool needs "logic", only catalog has "data".
-${brief.archetype === 'catalog' ? `Also write the catalog entries to sites/${brief.id}/spec/data/<collection>.json (fictional but plausible content).` : ''}
+Beyond the schema: ids are unique, ≥1 error or boundary example, micro-tool needs "logic", catalog needs "data",
+only catalog and prototype may have "data".
+${dataInstruction(brief)}
 Use the spec-by-example skill and the archetype-${brief.archetype} skill.
 Every brief "must" item must appear verbatim in at least one acceptance example's "covers".
 Finish with a 3-line summary of the pages and the examples you chose.
@@ -154,14 +169,31 @@ ${details.slice(0, 7000)}
 ${await siteContext(site)}
 `.trim();
 
+/** Lint warnings are the reviewer's to judge; lint errors never reach review (they fail the schema gate). */
+async function lintWarningsSection(site: string): Promise<string> {
+  try {
+    const brief = await loadBrief(site);
+    const { warnings } = lintSpec(await loadSpec(site, brief), brief);
+    if (!warnings.length) return '';
+    return `
+The spec lint raised these warnings. Decide for each whether it lets a wrong site pass (then it is blocking):
+${warnings.map((w) => `- ${w}`).join('\n')}
+`;
+  } catch {
+    return '';
+  }
+}
+
 export const reviewPrompt = async (site: string, carried: Review['findings'] = [], focus = '') =>
   `
 Review the spec for site "${site}" before a human sees it.
-${focus ? `\n${focus}\n` : ''}${carriedSection(carried)}
+${focus ? `\n${focus}\n` : ''}${carriedSection(carried)}${await lintWarningsSection(site)}
 
 The brief, spec, generated tests and extra tests are inlined below — review them directly; Read other
 files only if a finding needs evidence from them (e.g. factory/src/generator/tests.ts for how a check compiles).
-Use the spec-review skill. You hold a veto, not an approval: return "request_changes" only for problems that would
+The factory's spec lint already guarantees that "最初の画面" musts use inViewport, toggles prove both states,
+interactions run on every A/B variant and every typed-into input has an error/boundary example — do not
+re-check those. Use the spec-review skill. You hold a veto, not an approval: return "request_changes" only for problems that would
 let a wrong site pass every test (missing must-have, contradictory examples, no error/boundary case for an input,
 ambiguous locators). Style preferences are "note" findings, not a reason to block.
 
@@ -213,15 +245,23 @@ export interface Review {
   previous?: { index: number; status: 'resolved' | 'unresolved'; evidence: string }[];
 }
 
-export const implementPrompt = (site: string, archetype: string) =>
+export const implementPrompt = async (site: string, archetype: string) =>
   `
 Implement site "${site}" (archetype: ${archetype}).
 
 The approved spec is sites/${site}/spec/spec.json. The locked tests are in sites/${site}/tests/ — read them,
 they are the definition of done. Fill in sites/${site}/src/ (stubs are already there). Use the archetype-${archetype}
-skill. Available packages: astro, preact (islands via client:* directives), tailwindcss. No other dependencies.
+skill and the site-design skill. Available packages: astro, preact (islands via client:* directives), tailwindcss.
+No other dependencies.
+
+The human's brief is below. The spec decides behaviour; the brief's goal, audience and tone decide the look,
+the copy and the emphasis of everything the spec leaves open.
+Never read or reuse code or styles from other sites (sites/<other-id>/): this site gets its own design.
+
 When you are done, run exactly: npx astro check --root sites/${site}
-Finish with a short summary of what you built.
+Finish with a short summary of what you built and the design direction you chose (palette, type, layout).
+
+${await inline([`briefs/${site}.yaml`])}
 `.trim();
 
 export const repairPrompt = (site: string, attempt: number, max: number, report: GateReport) => {

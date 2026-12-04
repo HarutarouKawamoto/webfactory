@@ -1,0 +1,116 @@
+# Screenshots on the PR, for the human — never part of any verdict.
+#
+# gates.yml takes the screenshots (read-only token, PR code) and uploads them as an artifact. This
+# workflow runs from the default branch's copy of itself with a write token, so it must never check
+# out or run the PR's code: it only downloads PNG files, checks that they are PNGs with the names it
+# expects, stores them on the orphan branch `factory-screens` (pr-<number>/<sha>/) and links them in
+# a PR comment. It is the only workflow with `contents: write`.
+name: screens
+
+on:
+  workflow_run:
+    workflows: [gates]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  # One writer for the factory-screens branch at a time.
+  group: screens
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      # From the event (GitHub's own data), not from the artifact.
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      DIR: ${{ runner.temp }}/screens
+    steps:
+      - name: Download the screenshots of the gates run
+        id: download
+        continue-on-error: true # spec and factory PRs take no screenshots
+        uses: actions/download-artifact@v4
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Keep only well-formed PNGs
+        id: files
+        if: steps.download.outcome == 'success'
+        run: |
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::notice::no same-repository PR for this run"; exit 0; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected head sha"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/ok"
+          shopt -s nullglob
+          count=0
+          for f in "$DIR"/*; do
+            name=$(basename "$f")
+            if [[ ! "$name" =~ ^[0-9]{2}-[a-z0-9-]{1,60}-(desktop|mobile)\.png$ ]] || [ -L "$f" ] || [ ! -f "$f" ]; then
+              echo "::warning::skipped $name (unexpected name)"; continue
+            fi
+            if [ "$(head -c 8 "$f" | od -An -tx1 | tr -d ' \n')" != "89504e470d0a1a0a" ]; then
+              echo "::warning::skipped $name (not a PNG)"; continue
+            fi
+            if [ "$(stat -c %s "$f")" -gt 5000000 ]; then
+              echo "::warning::skipped $name (over 5 MB)"; continue
+            fi
+            cp "$f" "$RUNNER_TEMP/ok/$name"
+            count=$((count + 1))
+          done
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Store them on the factory-screens branch
+        if: steps.files.outputs.count > 0
+        run: |
+          work="$RUNNER_TEMP/branch"
+          git init -q "$work" && cd "$work"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/$REPO.git"
+          if git -c http.extraheader="$auth" fetch -q --depth 1 origin factory-screens; then
+            git checkout -q -b factory-screens FETCH_HEAD
+          else
+            git checkout -q --orphan factory-screens
+            printf '# factory-screens\n\nScreenshots posted on factory PRs by .github/workflows/screens.yml. Not code; never merged.\n' > README.md
+            git add README.md
+          fi
+          dest="pr-$PR/$SHA"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP"/ok/*.png "$dest/"
+          git add "$dest"
+          git commit -q -m "screens: PR #$PR @ ${SHA:0:7}"
+          git -c http.extraheader="$auth" push -q origin factory-screens
+
+      - name: Comment on the PR
+        if: steps.files.outputs.count > 0
+        run: |
+          base="https://raw.githubusercontent.com/$REPO/factory-screens/pr-$PR/$SHA"
+          {
+            echo "### 📸 Screens at \`${SHA:0:7}\`"
+            echo
+            echo "First screen of the main pages after every gate passed (desktop 1280×720 · mobile 375×812). For review only — not part of the verdict."
+            echo
+            echo "| Page | Desktop | Mobile |"
+            echo "|---|---|---|"
+            for d in "$RUNNER_TEMP"/ok/*-desktop.png; do
+              name=$(basename "$d" -desktop.png)
+              mobile=""
+              [ -f "$RUNNER_TEMP/ok/$name-mobile.png" ] && mobile="<img src=\"$base/$name-mobile.png\" width=\"160\" alt=\"$name mobile\">"
+              echo "| \`${name#??-}\` | <img src=\"$base/$name-desktop.png\" width=\"480\" alt=\"$name desktop\"> | $mobile |"
+            done
+            echo
+            echo "<!-- webfactory:screens $SHA -->"
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"

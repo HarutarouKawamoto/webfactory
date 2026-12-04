@@ -9,6 +9,15 @@ The schema is `factory/src/schema/spec.ts`. The generator (`factory/src/generato
 each acceptance example into one Playwright test, line for line. Write examples you would be happy
 to see as tests.
 
+## The spec lint (runs before the AI review)
+
+`factory validate` and the `spec-schema` gate reject — and send back to you — a spec where:
+a "最初の画面" must has no `inViewport` example; an "開閉" must does not prove both states (one click
+shows, clicking the same control again hides); a must exercised by clicking/typing on one A/B variant
+is not exercised on every variant; a field you `fill` has no `error`/`boundary` example (filling it with
+an edge value, or an example that fills nothing on that page). It only _warns_ when a `region`/`article`
+is checked by its name alone (an `aria-label` on an empty element passes): check its content too.
+
 ## Example anatomy
 
 ```json
@@ -49,13 +58,24 @@ to see as tests.
 7. Catalogs: declare `data` (fields, `key` for the slug, `minEntries`) and write the entries file;
    dynamic pages use `/products/[slug]/` and examples use a concrete slug.
 8. Landing pages with variants: one page per variant (`/a/`, `/b/`) and a `variants` entry each.
-9. Prefer 5–10 examples. More is not better; sharper is better.
-10. **Never delegate a must to "extra tests" or prose.** Extra tests are written by another stage and
+9. **Boundaries that tell right from wrong.** A boundary value must give a different result under the
+   wrong rule: for "1円未満は四捨五入" use an input whose exact result ends in .5 or above (rounding and
+   truncating disagree), not one that is already whole. Ask: _which plausible wrong implementation would
+   also pass this value?_ — if one would, pick another value.
+10. **One example per choice.** When a filter or select has a short, fixed list of choices (浅煎り・中煎り・
+    深煎り), every choice appears in at least one example; a choice no example uses can be missing or
+    mislabelled and still pass.
+11. Prefer 5–10 examples. More is not better; sharper is better.
+12. **Never delegate a must to "extra tests" or prose.** Extra tests are written by another stage and
     may not exist; only examples are guaranteed tests. If a must says where or when something appears,
     express it with an expectation:
     - "最初の画面で / above the fold" → `{ "target": …, "inViewport": true }` — the element is wholly
       inside the first 1280×720 screen without scrolling. Target the tight element (the `h1`, the
       `region「開催概要」`, the CTA link), not a tall section that could legitimately overflow.
+    - "スマホで / on a phone" → add `"viewport": "mobile"` to the example: it runs on a 375×812 screen,
+      and every expectation (including `inViewport`) is judged there. Use it when the brief's audience is
+      mostly on phones or a must is about the phone layout; keep a desktop example for the same must
+      unless the brief is phone-only.
     - "開いて閉じる" (toggles) → assert both states: after the 1st click the answer is `visible`, after the
       2nd it is `hidden`. Checking only the end state lets a dead button pass.
       If a must truly cannot be expressed with the schema, say so in your final summary instead of

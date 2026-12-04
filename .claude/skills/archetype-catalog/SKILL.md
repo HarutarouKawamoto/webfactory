@@ -24,3 +24,11 @@ description: Know-how for data-driven information / catalog sites in the webfact
 - Detail pages via `getStaticPaths()` (the stub already wires it).
 - Each item card: `<article>` with an `<h2>`/`<h3>` name, so `article` / `heading` locators work.
 - SEO bar is 95: unique title/description per detail page.
+
+## Design
+
+- **Aesthetic:** Curated shopfront / field guide—warm, scannable, tactile hierarchy.
+- **Filter UX:** Use clickable pill/chip buttons for low-cardinality filters (e.g., roast level) rather than hiding everything in `<select>` dropdowns; keep live match count prominent. The spec's locators decide the element: if an example targets a `combobox`, keep the `<select>` and style it instead.
+- **Item cards:** Never dump attributes as a flat key-value table. Highlight item name, primary badge (e.g., roast/category), flavor/feature tags, and bold price clearly.
+- **Detail pages:** Go beyond a raw spec table—pair a structured summary header with tasting/story prose and a clear "back to catalog" link.
+- **Framing:** Brand `<header>` with return-to-list link; `<footer>` with fictional shop details.

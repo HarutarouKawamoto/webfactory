@@ -55,8 +55,19 @@ function expectation(e: Expectation): string {
   return `await expect(${loc}).toHaveCount(${e.count});`;
 }
 
+/** The phone screen a `viewport: "mobile"` example runs on (and the basics gate's overflow check uses). */
+export const MOBILE_VIEWPORT = { width: 375, height: 812 } as const;
+
 function acceptanceTest(ac: AcceptanceCriterion): string {
-  const body = [`await page.goto(${lit(ac.page)});`, ...ac.steps.map(step), ...ac.expect.map(expectation)];
+  const body = [
+    // Before the first navigation, so the page lays out (and any island hydrates) at phone width.
+    ...(ac.viewport === 'mobile'
+      ? [`await page.setViewportSize({ width: ${MOBILE_VIEWPORT.width}, height: ${MOBILE_VIEWPORT.height} });`]
+      : []),
+    `await page.goto(${lit(ac.page)});`,
+    ...ac.steps.map(step),
+    ...ac.expect.map(expectation),
+  ];
   return [
     `test(${lit(`${ac.id} [${ac.kind}] ${ac.title}`)}, async ({ page }) => {`,
     ...body.map((l) => `  ${l}`),
@@ -127,7 +138,9 @@ export function renderTestCaseTable(spec: Spec): string {
         : s.action === 'select'
           ? `${describeTarget(s.target)} で「${s.value}」を選ぶ`
           : `${describeTarget(s.target)} を${s.action === 'click' ? '押す' : 'チェック'}`;
-  const describeExpect = (e: Expectation) =>
+  const screen = (a: AcceptanceCriterion) =>
+    a.viewport === 'mobile' ? `${MOBILE_VIEWPORT.width}×${MOBILE_VIEWPORT.height}` : '1280×720';
+  const describeExpect = (e: Expectation, a: AcceptanceCriterion) =>
     'url' in e
       ? `URLが ${e.url}`
       : 'title' in e
@@ -137,7 +150,7 @@ export function renderTestCaseTable(spec: Spec): string {
           : 'hidden' in e
             ? `${describeTarget(e.target)} が見えない`
             : 'inViewport' in e
-              ? `${describeTarget(e.target)} がスクロールせずに全体が見える（1280×720）`
+              ? `${describeTarget(e.target)} がスクロールせずに全体が見える（${screen(a)}）`
               : 'text' in e
                 ? e.contains
                   ? `${describeTarget(e.target)} に「${e.text}」を含む（部分一致）`
@@ -145,7 +158,7 @@ export function renderTestCaseTable(spec: Spec): string {
                 : `${describeTarget(e.target)} が ${e.count} 件`;
   const rows = spec.acceptance.map(
     (a) =>
-      `| ${a.id} | ${a.kind} | ${cell(a.title)} | ${a.page} | ${cell(a.steps.map(describeStep).join(' → ') || '—')} | ${cell(a.expect.map(describeExpect).join(' / '))} | ${cell(a.covers.join(', '))} |`,
+      `| ${a.id} | ${a.kind} | ${cell(a.title)} | ${a.page}${a.viewport === 'mobile' ? ` 📱${screen(a)}` : ''} | ${cell(a.steps.map(describeStep).join(' → ') || '—')} | ${cell(a.expect.map((e) => describeExpect(e, a)).join(' / '))} | ${cell(a.covers.join(', '))} |`,
   );
   const out = [
     '| ID | 種類 | 内容 | ページ | 操作 | 期待する結果 | 対応するmust |',

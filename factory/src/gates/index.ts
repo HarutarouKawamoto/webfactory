@@ -4,6 +4,7 @@ import path from 'node:path';
 import { repoRoot } from '../paths.js';
 import {
   a11y,
+  basics,
   acceptance,
   build,
   generated,
@@ -33,6 +34,7 @@ const PIPELINES: Record<PrKind, [GateName, (ctx: GateContext) => ReturnType<type
     ['unit', unit],
     ['build', build],
     ['security', security],
+    ['basics', basics],
     ['acceptance', acceptance],
     ['a11y', a11y],
     ['lighthouse', lighthouse],
@@ -45,6 +47,7 @@ const PIPELINES: Record<PrKind, [GateName, (ctx: GateContext) => ReturnType<type
     ['unit', unit],
     ['build', build],
     ['security', security],
+    ['basics', basics],
     ['acceptance', acceptance],
     ['a11y', a11y],
     ['lighthouse', lighthouse],

@@ -59,17 +59,20 @@ flowchart LR
 
 ### 品質ゲート（安い順・最初の不合格で止まる）
 
-| PRの種類 | ゲート                                                                                                   |
-| -------- | -------------------------------------------------------------------------------------------------------- |
-| 仕様PR   | `region` → `spec-schema` → `generated` → `static` → `red-check`                                          |
-| 実装PR   | `region` → `generated` → `static` → `unit` → `build` → `security` → `acceptance` → `a11y` → `lighthouse` |
+| PRの種類 | ゲート                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------- |
+| 仕様PR   | `region` → `spec-schema` → `generated` → `static` → `red-check`                                                     |
+| 実装PR   | `region` → `generated` → `static` → `unit` → `build` → `security` → `basics` → `acceptance` → `a11y` → `lighthouse` |
 
 - **red-check**：何も実装していない雛形の上で、生成したテストが **全部失敗する** ことを確かめます。
   最初から通るテストは何も検査していないからです。
 - **generated**：テストは承認済みの `spec.json` から決定的に生成されます。CIで再生成してバイト単位で比較し、改ざんを検出します。
+- **spec-schema**：スキーマと追跡性に加えて、spec lint（`factory/src/schema/spec-lint.ts`）が「最初の画面」の must に `inViewport` がない、開閉の片方しか確かめていない、A/B 案の片方でしか操作していない、入力欄に error / boundary の例がない spec を止めます。AI レビューの前に、安い修正ループで直ります。
+- **basics**：`404.html`・`robots.txt`・favicon があり、全ページに固有の title / description と OG タグがあり、375px の画面で横にはみ出さないことを確かめます。favicon・robots・OGP・canonical・sitemap・代わりの 404 は工場のビルド処理（`factory/astro/site-basics.mjs`）が足します。
 - **acceptance**：Playwright で実際に描画し、`console.error` やページ内の例外が1件でもあれば不合格です。
 - **lighthouse**：モバイル設定で3回測り、中央値を類型ごとの基準と比べます。
 - **security**：秘密情報らしき文字列、CSP、外部スクリプト、インラインのイベントハンドラ、`javascript:` URL を検査します。
+- 実装PRと regen PR は、全ゲートの合格後に主なページの画面（1280×720・375×812）を撮り、PR にコメントで貼ります（`screens.yml`。合否には使いません）。
 - PR自身が持ち込んだ問題だけがPRを止めます。`npm audit` や CodeQL の指摘は週1回の監視に回します。
 
 ### 自己修復とエスカレーション

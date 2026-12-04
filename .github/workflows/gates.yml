@@ -102,6 +102,27 @@ jobs:
           path: .factory/reports/${{ steps.target.outputs.site }}-gates.json
           if-no-files-found: error
 
+      # ── screenshots for the human: taken only after every gate passed, never part of the verdict ──
+      # screens.yml (workflow_run, the only workflow with contents: write) publishes them on the PR.
+      - name: Take screenshots
+        id: screens
+        if: (steps.target.outputs.kind == 'implement' || steps.target.outputs.kind == 'regen') && steps.gates.outcome == 'success'
+        continue-on-error: true
+        env:
+          SITE: ${{ steps.target.outputs.site }}
+          SCREENS_DIR: ${{ runner.temp }}/screens
+        run: npx playwright test --config factory/testing/playwright.config.ts --project screens
+
+      - name: Upload screenshots
+        if: steps.screens.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Comment the verdict on the PR
         if: steps.target.outputs.kind != 'factory'
         continue-on-error: true # fork PRs get a read-only token

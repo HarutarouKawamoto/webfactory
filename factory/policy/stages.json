@@ -48,6 +48,8 @@
         "sites/{site}/astro.config.mjs",
         "sites/{site}/tsconfig.json",
         "sites/{site}/public/_headers",
+        "sites/{site}/public/favicon.svg",
+        "sites/{site}/public/robots.txt",
         "sites/{site}/tests/acceptance/**",
         "sites/{site}/tests/unit/**"
       ]
@@ -57,6 +59,8 @@
     "sites/{site}/astro.config.mjs",
     "sites/{site}/tsconfig.json",
     "sites/{site}/public/_headers",
+    "sites/{site}/public/favicon.svg",
+    "sites/{site}/public/robots.txt",
     "sites/{site}/tests/acceptance/**",
     "sites/{site}/tests/unit/**"
   ]

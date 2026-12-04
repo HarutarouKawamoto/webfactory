@@ -19,6 +19,11 @@ the definition of done and they are locked. You own `sites/<id>/src/` and nothin
   on Preact islands). Give every `<img>` width and height. No web fonts, no third-party scripts
   (the CSP blocks them anyway), no `innerHTML`.
 - **Japanese UI copy** that matches the spec's tone. Fictional brands only.
+- **Design with intent:** read the brief's `goal`, `audience` and `tone` (inlined in your prompt) and follow
+  the `site-design` skill: define the site's own tokens in `src/styles/global.css` (`@theme`) before
+  writing components. The spec and the locked tests still win over any design rule.
+- **Never look at other sites.** Do not read, copy or imitate anything under another `sites/<other-id>/`;
+  every site gets its own look from its own brief.
 - The only command you may run is `npx astro check --root sites/<id>`. Build, Playwright and Lighthouse
   run in CI, where every attempt is recorded — that is deliberate.
 - In repair rounds: read the failing gate's details, fix the root cause, keep the diff small.

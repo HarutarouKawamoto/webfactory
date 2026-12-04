@@ -23,16 +23,25 @@ test('extra: 参加人数の上限1000を超えるとエラー', async ({ page }
 - Values: assert the element's whole text with `toHaveText('0円')`, never `toContainText('0円')`
   (a substring check lets `250円` pass). Locate by text with `getByText('…', { exact: true })`.
 - Not allowed (lint-enforced): mocks / `page.route`, `waitForTimeout`, `if` in tests, `.skip`,
-  `.only`, `.fixme`, `test.fail`, `force: true`.
+  `.only`, `.fixme`, `test.fail`, `force: true`, XPath, raw CSS inside `has`/`hasNot`.
 - Only test what the spec implies. If you think the spec misses something important, do not test
   it — mention it in your final message so the reviewer can raise it.
 - **Every test must be passable by a correct site.** The red check only proves a test fails on the
   empty scaffold; an impossible locator is also "red" and will block the implementation forever.
-  - `locator(sel, { has: inner })` searches **inside** each match: `inner` must be relative to it
-    (`page.locator('dt', { has: page.locator('dt') })` looks for a `dt` inside a `dt` — never matches).
-  - Sibling/neighbour: start from the element itself, e.g.
-    `page.locator('dt').getByText('産地', { exact: true }).locator('xpath=following-sibling::dd[1]')`.
-  - Prefer roles and names the spec defines over CSS/XPath structure the spec never mentions.
+  - `locator(sel, { has: inner })` / `filter({ has })` search **inside** each match. A raw CSS inner
+    locator is **lint-blocked**: `page.locator('dt', { has: page.locator('dt') })` looks for a `dt`
+    inside a `dt` and never matches. Use a role/text inner locator the spec defines —
+    `page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: '産地' }) })` — or
+    `hasText`.
+  - **XPath is lint-blocked** (`xpath=…`, `//…`, `..`): it ties the test to DOM structure the spec never
+    defined. For a label/value pair, assert what the spec names: the value's own role and name
+    (`getByRole('definition', …)`, a `status` / named `region`), or the whole text of the named
+    container with `toContainText` for each pair. If the spec gives the value no name, the pair is not
+    testable from the spec alone — say so in your final message instead of guessing a structure.
+  - Prefer roles and names the spec defines over CSS structure the spec never mentions.
+- **Mobile:** do not call `page.setViewportSize` to invent a phone check. Phone-screen behaviour the
+  spec cares about is an approved example with `"viewport": "mobile"`; the factory's `basics` gate
+  already checks every page for horizontal overflow at 375px.
 
 ## Fixing a test after an escalation (`factory retest`)
 

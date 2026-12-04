@@ -7,11 +7,17 @@ description: Checklist for the AI first-pass review of a webfactory spec PR (vet
 
 Ask of every example: _could a wrong or empty site still pass this?_
 
-| Check        | Blocking when                                                             |
-| ------------ | ------------------------------------------------------------------------- |
-| Traceability | a `must` is listed in `covers` but the example does not actually prove it |
-| Inputs       | a user-editable input has no `error` or `boundary` example                |
-| Specificity  | an expectation is only `visible` where an exact `text` was possible       |
+The spec lint has already passed (see the spec-by-example skill): first-screen musts use `inViewport`,
+toggles prove both states, A/B interactions run on every variant, and every typed-into input has an
+error/boundary example. **Do not re-raise those.** Spend the review on what a lint cannot judge:
+
+| Check        | Blocking when                                                                                   |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| Traceability | a `must` is listed in `covers` but the example does not actually prove it                       |
+| Boundaries   | a boundary value gives the same result under a plausible wrong rule (round vs truncate vs ceil) |
+| Choices      | a short fixed list of choices (filter, select) has a choice no example uses                     |
+| Lint warning | a warning in the prompt (name-only `region`/`article`) really lets an empty element pass        |
+| Specificity  | an expectation is only `visible` where an exact `text` was possible                             |
 | Consistency  | two examples demand incompatible results on the same page/state           |
 | Locators     | a role/name pair could match more than one element, or uses a vague name  |
 | Logic        | a function's examples disagree with each other or with the UI examples    |

@@ -9,6 +9,7 @@ export type GateName =
   | 'acceptance'
   | 'a11y'
   | 'security'
+  | 'basics'
   | 'lighthouse';
 
 export type GateStatus = 'pass' | 'fail' | 'skip';
