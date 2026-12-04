@@ -31,6 +31,19 @@ test('extra: A案のFAQは5件とも初期状態で aria-expanded="false"、キ�
   await expect(answer).toBeHidden();
 });
 
+test('extra: B案のFAQも5件とも初期状態で aria-expanded="false"、押すと "true" になる', async ({ page }) => {
+  await page.goto('/b/');
+  for (const question of FAQ_QUESTIONS) {
+    await expect(page.getByRole('button', { name: question, exact: true })).toHaveAttribute('aria-expanded', 'false');
+  }
+  const button = page.getByRole('button', { name: '銀行口座の登録は必要ですか？', exact: true });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    page.getByText('いいえ。口座を登録しなくても、レシート撮影と手入力で記録できます。', { exact: true }),
+  ).toBeVisible();
+});
+
 test('extra: A案は機能「レシート撮影で自動記録」を先頭に、B案は「月末ふりかえりレポート」を先頭に置く', async ({
   page,
 }) => {

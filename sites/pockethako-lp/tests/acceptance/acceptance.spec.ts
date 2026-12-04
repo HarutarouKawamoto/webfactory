@@ -353,4 +353,69 @@ test.describe('pockethako-lp acceptance', () => {
     await expect(page.getByRole('link', { name: '30日間無料で試す', exact: true })).toHaveCount(1);
     await expect(page.getByRole('link', { name: '無料体験をはじめる', exact: true })).toHaveCount(1);
   });
+
+  test('AC-24 [normal] A案で「銀行口座の登録は必要ですか？」を押すと「いいえ。口座を登録しなくても、レシート撮影と手入力で記録できます。」が開く', async ({
+    page,
+  }) => {
+    await page.goto('/a/');
+    await page.getByRole('button', { name: '銀行口座の登録は必要ですか？', exact: true }).click();
+    await expect(
+      page.getByText('いいえ。口座を登録しなくても、レシート撮影と手入力で記録できます。', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('はい。プレミアムでは、2人まで同じ家計簿を共有できます。', { exact: true }),
+    ).toBeHidden();
+  });
+
+  test('AC-25 [normal] A案で「パートナーと一緒に使えますか？」を押すと「はい。プレミアムでは、2人まで同じ家計簿を共有できます。」が開く', async ({
+    page,
+  }) => {
+    await page.goto('/a/');
+    await page.getByRole('button', { name: 'パートナーと一緒に使えますか？', exact: true }).click();
+    await expect(
+      page.getByText('はい。プレミアムでは、2人まで同じ家計簿を共有できます。', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('はい。アカウントでログインすれば、新しいスマホでもそのまま続きから使えます。', { exact: true }),
+    ).toBeHidden();
+  });
+
+  test('AC-26 [normal] A案で「機種を変えてもデータは引き継げますか？」を押すと「はい。アカウントでログインすれば、新しいスマホでもそのまま続きから使えます。」が開く', async ({
+    page,
+  }) => {
+    await page.goto('/a/');
+    await page.getByRole('button', { name: '機種を変えてもデータは引き継げますか？', exact: true }).click();
+    await expect(
+      page.getByText('はい。アカウントでログインすれば、新しいスマホでもそのまま続きから使えます。', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('はい。プレミアムでは、2人まで同じ家計簿を共有できます。', { exact: true }),
+    ).toBeHidden();
+  });
+
+  test('AC-27 [normal] B案で「パートナーと一緒に使えますか？」を押すと「はい。プレミアムでは、2人まで同じ家計簿を共有できます。」が開く', async ({
+    page,
+  }) => {
+    await page.goto('/b/');
+    await page.getByRole('button', { name: 'パートナーと一緒に使えますか？', exact: true }).click();
+    await expect(
+      page.getByText('はい。プレミアムでは、2人まで同じ家計簿を共有できます。', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('はい。アカウントでログインすれば、新しいスマホでもそのまま続きから使えます。', { exact: true }),
+    ).toBeHidden();
+  });
+
+  test('AC-28 [normal] B案で「機種を変えてもデータは引き継げますか？」を押すと「はい。アカウントでログインすれば、新しいスマホでもそのまま続きから使えます。」が開く', async ({
+    page,
+  }) => {
+    await page.goto('/b/');
+    await page.getByRole('button', { name: '機種を変えてもデータは引き継げますか？', exact: true }).click();
+    await expect(
+      page.getByText('はい。アカウントでログインすれば、新しいスマホでもそのまま続きから使えます。', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('はい。プレミアムでは、2人まで同じ家計簿を共有できます。', { exact: true }),
+    ).toBeHidden();
+  });
 });
