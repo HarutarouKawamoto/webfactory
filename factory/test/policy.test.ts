@@ -87,4 +87,31 @@ describe('PR region gate', () => {
     expect(tampered.ok).toBe(false);
     expect(tampered.violations).toEqual(['sites/meeting-cost/tests/acceptance/spec.spec.ts']);
   });
+
+  it('a regeneration PR may only touch factory-generated files — never src, spec or extra tests', () => {
+    const ok = checkPullRequest({
+      kind: 'regen',
+      site: 'toriwa-devconf',
+      changedFiles: [
+        'sites/toriwa-devconf/tests/acceptance/acceptance.spec.ts',
+        'sites/toriwa-devconf/public/_headers',
+      ],
+    });
+    expect(ok.ok).toBe(true);
+    const sneaky = checkPullRequest({
+      kind: 'regen',
+      site: 'toriwa-devconf',
+      changedFiles: [
+        'sites/toriwa-devconf/tests/acceptance/acceptance.spec.ts',
+        'sites/toriwa-devconf/src/pages/index.astro',
+        'sites/toriwa-devconf/spec/spec.json',
+        'sites/toriwa-devconf/tests/extra/edge-cases.spec.ts',
+      ],
+    });
+    expect(sneaky.violations).toEqual([
+      'sites/toriwa-devconf/src/pages/index.astro',
+      'sites/toriwa-devconf/spec/spec.json',
+      'sites/toriwa-devconf/tests/extra/edge-cases.spec.ts',
+    ]);
+  });
 });
