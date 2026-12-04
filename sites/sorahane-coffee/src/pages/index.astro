@@ -1,11 +1,32 @@
 ---
 import Base from './../layouts/Base.astro';
+import BeanCatalog from '../components/BeanCatalog';
+import entries from '../../spec/data/beans.json';
+
+const beans = entries.map(({ slug, name, country, roast, notes, pricePer100g }) => ({
+  slug,
+  name,
+  country,
+  roast,
+  notes,
+  pricePer100g,
+}));
+const countries = [...new Set(entries.map((e) => e.country))];
 ---
 
-<Base title="未実装" description="架空の珈琲焙煎所 Sorahane Coffee Roasters の豆30種類を、産地の国・焙煎度・味の特徴から探せるカタログ。購入機能はありません。">
-  <!-- TODO(implement): 30種類の豆をカードで一覧し、焙煎度と産地の国で絞り込む -->
-  <!-- section#intro: h1「豆の一覧」と焙煎所の短い紹介文（手仕事の温かさが伝わるトーン） -->
-  <!-- section#filters: combobox「焙煎度」（選択肢: すべて／浅煎り／中煎り／深煎り）と combobox「産地の国」（選択肢: すべて＋データに含まれる国名）。どちらも初期値は「すべて」。両方を選ぶとAND条件で絞り込む。絞り込みの結果件数を status「該当件数」に「30件」のように数字＋件だけで表示する（ラベルは要素の外） -->
-  <!-- section#list: 条件に合う豆を article のカードで表示する。各カードは見出し（h2、テキストは商品名のみ）、産地の国、焙煎度、味の特徴、100gあたり価格、詳細ページへのリンク「<商品名>の詳細を見る」（例: 「白妙の詳細を見る」）を持つ。条件外のカードは DOM から除くか display:none にする。JS なしでも30件すべてが表示される -->
-  <!-- section#empty: 結果が0件のときだけ、テキスト「条件に合う豆は見つかりませんでした」（この文だけを持つ要素）と button「条件をリセット」を表示する。ボタンを押すと両方の条件が「すべて」に戻り30件が表示される -->
+<Base
+  title="豆の一覧 | Sorahane Coffee Roasters"
+  description="架空の珈琲焙煎所 Sorahane Coffee Roasters の豆30種類を、産地の国・焙煎度・味の特徴から探せるカタログ。購入機能はありません。"
+>
+  <section id="intro" aria-labelledby="page-title" class="mb-8">
+    <h1 id="page-title" class="text-3xl font-bold tracking-wide text-stone-900">
+      豆の一覧
+    </h1>
+    <p class="mt-3 max-w-2xl leading-relaxed text-stone-700">
+      Sorahane Coffee Roasters は、小さな焙煎機で毎朝少しずつ豆を煎っています。
+      産地の農園から届いた生豆の個性を確かめながら、ひと釜ずつ手で仕上げた30種類。
+      焙煎度や産地の国から、今日の一杯を選んでみてください。
+    </p>
+  </section>
+  <BeanCatalog client:load beans={beans} countries={countries} />
 </Base>
