@@ -62,3 +62,35 @@ describe('generator: url checks match the whole path', () => {
     expect(re.test('https://example.pages.dev/a/register/')).toBe(false);
   });
 });
+
+describe('generator: viewport "mobile" runs an example on a phone screen', () => {
+  const mobile = (raw: Record<string, unknown>) => {
+    const spec = structuredClone(golden);
+    Object.assign(spec.acceptance[2], raw);
+    return SpecSchema.parse(spec);
+  };
+
+  it('sets the 375×812 viewport before the first navigation', () => {
+    const out = renderAcceptanceSpec(mobile({ viewport: 'mobile' }));
+    const test = out.slice(out.indexOf('AC-03'));
+    expect(test).toContain(
+      `await page.setViewportSize({ width: 375, height: 812 });\n    await page.goto("/");\n    await expect(page.getByRole("heading", { name: "文字数カウンター", exact: true })).toBeInViewport({ ratio: 1 });`,
+    );
+    // Only the example that asked for it.
+    expect(out.match(/setViewportSize/g)).toHaveLength(1);
+  });
+
+  it('leaves examples without a viewport exactly as before', () => {
+    expect(renderAcceptanceSpec(SpecSchema.parse(structuredClone(golden)))).not.toContain('setViewportSize');
+  });
+
+  it('tells the human which screen an inViewport check is judged on', () => {
+    const table = renderTestCaseTable(mobile({ viewport: 'mobile' }));
+    expect(table).toContain('| AC-03 | boundary | 何も入力していないときは0を表示する | / 📱375×812 |');
+    expect(table).toContain('heading「文字数カウンター」 がスクロールせずに全体が見える（375×812）');
+  });
+
+  it('accepts only "mobile"', () => {
+    expect(() => mobile({ viewport: 'tablet' })).toThrow();
+  });
+});

@@ -80,6 +80,11 @@ export const AcceptanceCriterion = z
     /** Which brief `must` items this example proves — the traceability link to human intent. */
     covers: z.array(z.string()).min(1),
     page: PathRef,
+    /**
+     * Run this example on a phone-sized screen (375×812) instead of the 1280×720 desktop.
+     * Every expectation — inViewport included — is then judged on the mobile screen.
+     */
+    viewport: z.literal('mobile').optional(),
     steps: z.array(Step).default([]),
     expect: z.array(Expectation).min(1, 'an example without an expectation proves nothing'),
   })

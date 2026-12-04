@@ -5,6 +5,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import astro from "eslint-plugin-astro";
 import playwright from "eslint-plugin-playwright";
+import factoryTests from "./factory/eslint/test-rules.mjs";
 
 export default tseslint.config(
   {
@@ -55,8 +56,15 @@ export default tseslint.config(
   {
     files: ["sites/*/tests/**/*.ts"],
     ...playwright.configs["flat/recommended"],
+    plugins: {
+      ...playwright.configs["flat/recommended"].plugins,
+      "webfactory-tests": factoryTests,
+    },
     rules: {
       ...playwright.configs["flat/recommended"].rules,
+      // Structurally broken locators: no correct site can pass them (factory/eslint/test-rules.mjs).
+      "webfactory-tests/no-css-inner-locator": "error",
+      "webfactory-tests/no-xpath-locator": "error",
       "playwright/no-skipped-test": "error",
       "playwright/no-focused-test": "error",
       "playwright/expect-expect": "error",
@@ -84,6 +92,12 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // Grandfathered: written before XPath was banned. Remove once `factory retest` rewrites it
+    // with role/name locators; every new extra test is held to the rule.
+    files: ["sites/sorahane-coffee/tests/extra/edge-cases.spec.ts"],
+    rules: { "webfactory-tests/no-xpath-locator": "off" },
   },
   {
     files: [

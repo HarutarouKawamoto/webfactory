@@ -56,6 +56,10 @@ to see as tests.
     - "最初の画面で / above the fold" → `{ "target": …, "inViewport": true }` — the element is wholly
       inside the first 1280×720 screen without scrolling. Target the tight element (the `h1`, the
       `region「開催概要」`, the CTA link), not a tall section that could legitimately overflow.
+    - "スマホで / on a phone" → add `"viewport": "mobile"` to the example: it runs on a 375×812 screen,
+      and every expectation (including `inViewport`) is judged there. Use it when the brief's audience is
+      mostly on phones or a must is about the phone layout; keep a desktop example for the same must
+      unless the brief is phone-only.
     - "開いて閉じる" (toggles) → assert both states: after the 1st click the answer is `visible`, after the
       2nd it is `hidden`. Checking only the end state lets a dead button pass.
       If a must truly cannot be expressed with the schema, say so in your final summary instead of
