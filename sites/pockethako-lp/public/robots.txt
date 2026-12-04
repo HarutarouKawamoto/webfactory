@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hk-webfactory-pockethako-lp.pages.dev/sitemap.xml
