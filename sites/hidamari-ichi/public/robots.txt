@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hk-webfactory-hidamari-ichi.pages.dev/sitemap.xml
