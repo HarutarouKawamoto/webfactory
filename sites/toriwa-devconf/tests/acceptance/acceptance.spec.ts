@@ -59,7 +59,7 @@ test.describe('toriwa-devconf acceptance', () => {
   test('AC-05 [normal] A案の上部「参加を申し込む」を押すと参加登録ページ（/register/）に移る', async ({ page }) => {
     await page.goto('/a/');
     await page.getByRole('link', { name: '参加を申し込む', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/register\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/register\\/(?:[?#].*)?$'));
     await expect(page.getByRole('heading', { name: '参加登録', exact: true })).toHaveText('参加登録');
     await expect(page.getByText('参加登録の受付は近日開始します。', { exact: true })).toBeVisible();
   });
@@ -67,14 +67,14 @@ test.describe('toriwa-devconf acceptance', () => {
   test('AC-06 [normal] A案の下部「席を確保する」を押しても参加登録ページ（/register/）に移る', async ({ page }) => {
     await page.goto('/a/');
     await page.getByRole('link', { name: '席を確保する', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/register\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/register\\/(?:[?#].*)?$'));
     await expect(page.getByRole('heading', { name: '参加登録', exact: true })).toHaveText('参加登録');
   });
 
   test('AC-07 [normal] B案の下部「席を確保する」を押すと参加登録ページ（/register/）に移る', async ({ page }) => {
     await page.goto('/b/');
     await page.getByRole('link', { name: '席を確保する', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/register\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/register\\/(?:[?#].*)?$'));
     await expect(page.getByRole('heading', { name: '参加登録', exact: true })).toHaveText('参加登録');
   });
 
