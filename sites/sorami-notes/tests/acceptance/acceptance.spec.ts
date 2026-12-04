@@ -22,7 +22,7 @@ test.describe('sorami-notes acceptance', () => {
   }) => {
     await page.goto('/');
     await page.getByRole('link', { name: '新製品企画会議', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/meetings\\/m-01\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/meetings\\/m-01\\/(?:[?#].*)?$'));
     await expect(page.getByRole('heading', { name: '新製品企画会議', exact: true })).toBeVisible();
   });
 
@@ -31,7 +31,7 @@ test.describe('sorami-notes acceptance', () => {
   }) => {
     await page.goto('/');
     await page.getByRole('link', { name: '週次開発定例', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/meetings\\/m-02\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/meetings\\/m-02\\/(?:[?#].*)?$'));
     await expect(page.getByRole('heading', { name: '週次開発定例', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: '新製品企画会議', exact: true })).toBeHidden();
   });
@@ -56,7 +56,7 @@ test.describe('sorami-notes acceptance', () => {
   test('AC-05 [normal] 詳細画面の「会議一覧に戻る」を押すと会議一覧（/）に戻る', async ({ page }) => {
     await page.goto('/meetings/m-01/');
     await page.getByRole('link', { name: '会議一覧に戻る', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/(?:[?#].*)?$'));
     await expect(page.getByRole('heading', { name: '会議一覧', exact: true })).toBeVisible();
   });
 
@@ -65,7 +65,7 @@ test.describe('sorami-notes acceptance', () => {
   }) => {
     await page.goto('/');
     await page.getByRole('link', { name: '決定事項とToDo', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/todos\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/todos\\/(?:[?#].*)?$'));
     await expect(page.getByRole('checkbox', { name: '試作機の見積もりを取得する', exact: true })).toBeVisible();
     await expect(page.getByRole('status', { name: '未完了のToDo', exact: true })).toHaveText('8件');
     await expect(page.getByRole('region', { name: '決定事項の一覧', exact: true })).toContainText(
