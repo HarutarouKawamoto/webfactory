@@ -124,7 +124,7 @@ test.describe('sorahane-coffee acceptance', () => {
   }) => {
     await page.goto('/');
     await page.getByRole('link', { name: '白妙の詳細を見る', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('\\/beans\\/kenya-shirotae-nyeri\\/$'));
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/beans\\/kenya-shirotae-nyeri\\/(?:[?#].*)?$'));
     await expect(page.getByRole('heading', { name: '白妙', exact: true })).toBeVisible();
     await expect(page.getByText('SL28・SL34', { exact: true })).toBeVisible();
   });
