@@ -8,6 +8,7 @@ import { diffGenerated } from '../generator/index.js';
 import { loadBrief, loadSpec, readJson, ValidationError } from '../io.js';
 import { p, repoRoot } from '../paths.js';
 import type { Spec } from '../schema/spec.js';
+import { lintSpec } from '../schema/spec-lint.js';
 import type { GateContext, GateResult } from './types.js';
 
 type Check = (ctx: GateContext) => Promise<Omit<GateResult, 'name' | 'durationMs'>>;
@@ -47,8 +48,12 @@ export const specSchema: Check = async ({ site }) => {
   try {
     const brief = await loadBrief(site);
     const spec = await loadSpec(site, brief);
+    // Lint errors already failed loadSpec; warnings pass but are shown to the reviewer and the human.
+    const { warnings } = lintSpec(spec, brief);
     return ok(
-      `spec valid: ${spec.acceptance.length} examples, ${spec.pages.length} page(s), all ${brief.must.length} must-haves covered`,
+      `spec valid: ${spec.acceptance.length} examples, ${spec.pages.length} page(s), all ${brief.must.length} must-haves covered` +
+        (warnings.length ? ` (${warnings.length} lint warning(s))` : ''),
+      warnings.length ? { details: warnings.map((w) => `⚠ ${w}`).join('\n') } : {},
     );
   } catch (err) {
     if (err instanceof ValidationError) return fail(err.message.split('\n')[0], err.problems.join('\n'));

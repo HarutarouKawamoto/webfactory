@@ -5,6 +5,7 @@ import YAML from 'yaml';
 import { z } from 'zod';
 import { BriefSchema, type Brief } from './schema/brief.js';
 import { SpecSchema, validateCollection, type Spec } from './schema/spec.js';
+import { lintSpec } from './schema/spec-lint.js';
 import { p } from './paths.js';
 
 export class ValidationError extends Error {
@@ -47,6 +48,8 @@ export function parseSpec(raw: unknown, brief?: Brief): Spec {
     if (brief.archetype === 'landing' && (spec.variants?.length ?? 1) !== brief.variants) {
       problems.push(`brief asks for ${brief.variants} variant(s), spec defines ${spec.variants?.length ?? 1}`);
     }
+    // Spec lint (schema/spec-lint.ts): the patterns the AI review kept vetoing, caught here for free.
+    problems.push(...lintSpec(spec, brief).errors);
     if (problems.length) throw new ValidationError('spec.json', problems);
   }
   return spec;

@@ -4,6 +4,8 @@ import path from 'node:path';
 import { z } from 'zod';
 import type { Brief } from '../schema/brief.js';
 import { SpecSchema } from '../schema/spec.js';
+import { lintSpec } from '../schema/spec-lint.js';
+import { loadBrief, loadSpec } from '../io.js';
 import type { GateReport } from '../gates/types.js';
 import { repoRoot } from '../paths.js';
 
@@ -154,14 +156,31 @@ ${details.slice(0, 7000)}
 ${await siteContext(site)}
 `.trim();
 
+/** Lint warnings are the reviewer's to judge; lint errors never reach review (they fail the schema gate). */
+async function lintWarningsSection(site: string): Promise<string> {
+  try {
+    const brief = await loadBrief(site);
+    const { warnings } = lintSpec(await loadSpec(site, brief), brief);
+    if (!warnings.length) return '';
+    return `
+The spec lint raised these warnings. Decide for each whether it lets a wrong site pass (then it is blocking):
+${warnings.map((w) => `- ${w}`).join('\n')}
+`;
+  } catch {
+    return '';
+  }
+}
+
 export const reviewPrompt = async (site: string, carried: Review['findings'] = [], focus = '') =>
   `
 Review the spec for site "${site}" before a human sees it.
-${focus ? `\n${focus}\n` : ''}${carriedSection(carried)}
+${focus ? `\n${focus}\n` : ''}${carriedSection(carried)}${await lintWarningsSection(site)}
 
 The brief, spec, generated tests and extra tests are inlined below — review them directly; Read other
 files only if a finding needs evidence from them (e.g. factory/src/generator/tests.ts for how a check compiles).
-Use the spec-review skill. You hold a veto, not an approval: return "request_changes" only for problems that would
+The factory's spec lint already guarantees that "最初の画面" musts use inViewport, toggles prove both states,
+interactions run on every A/B variant and every typed-into input has an error/boundary example — do not
+re-check those. Use the spec-review skill. You hold a veto, not an approval: return "request_changes" only for problems that would
 let a wrong site pass every test (missing must-have, contradictory examples, no error/boundary case for an input,
 ambiguous locators). Style preferences are "note" findings, not a reason to block.
 
