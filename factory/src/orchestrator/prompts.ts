@@ -245,15 +245,23 @@ export interface Review {
   previous?: { index: number; status: 'resolved' | 'unresolved'; evidence: string }[];
 }
 
-export const implementPrompt = (site: string, archetype: string) =>
+export const implementPrompt = async (site: string, archetype: string) =>
   `
 Implement site "${site}" (archetype: ${archetype}).
 
 The approved spec is sites/${site}/spec/spec.json. The locked tests are in sites/${site}/tests/ — read them,
 they are the definition of done. Fill in sites/${site}/src/ (stubs are already there). Use the archetype-${archetype}
-skill. Available packages: astro, preact (islands via client:* directives), tailwindcss. No other dependencies.
+skill and the site-design skill. Available packages: astro, preact (islands via client:* directives), tailwindcss.
+No other dependencies.
+
+The human's brief is below. The spec decides behaviour; the brief's goal, audience and tone decide the look,
+the copy and the emphasis of everything the spec leaves open.
+Never read or reuse code or styles from other sites (sites/<other-id>/): this site gets its own design.
+
 When you are done, run exactly: npx astro check --root sites/${site}
-Finish with a short summary of what you built.
+Finish with a short summary of what you built and the design direction you chose (palette, type, layout).
+
+${await inline([`briefs/${site}.yaml`])}
 `.trim();
 
 export const repairPrompt = (site: string, attempt: number, max: number, report: GateReport) => {

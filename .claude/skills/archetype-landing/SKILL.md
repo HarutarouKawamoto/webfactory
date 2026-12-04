@@ -27,3 +27,11 @@ description: Know-how for campaign / event landing pages with A/B variants in th
 - Pure static HTML; zero JS unless a section is interactive. Images: inline SVG or CSS, with sizes.
 - One `<h1>` per page; CTA is a real `<a href>` (works without JS).
 - SEO bar is 95: unique `<title>` + meta description per variant, `lang="ja"`, descriptive link text.
+
+## Design
+
+- **Aesthetic:** Editorial poster—bold typographic contrast, clear section rhythm, intentional whitespace.
+- **Above the fold:** At `1280x720`, fit the headline, core event/product meta, primary CTA, and a visual anchor (or lead speaker/feature preview) without pushing key proof below the fold.
+- **Section variety:** Alternate layouts across sections (e.g., split hero, hairline-divided schedule, asymmetric speaker grid) instead of repeating identical white cards.
+- **Visuals without external images:** Use crisp inline SVGs (geometric motifs, structural dividers, typographic badges) instead of 1-letter initial circles.
+- **Framing:** Sticky or clean `<header>` with brand name, 2–3 anchor links, and primary CTA; structured `<footer>` with organizer/fictional notice. If the spec counts CTA links by name (e.g. exactly one 「参加を申し込む」), do not add another link with that name in the header — use anchor links or a differently named link.

@@ -30,3 +30,11 @@ accessibility bar is the same as everywhere: an unusable prototype gives you fal
 - Anything else the screens need (fake progress steps, UI-only state) lives in `src/data/` (it is
   src — the implementer owns it).
 - Every step works with a direct URL load (tests may `goto` any step).
+
+## Design
+
+- **Aesthetic:** Functional SaaS workspace—clear information density, obvious active states, crisp borders.
+- **App shell:** Use a distinct top bar or sidebar navigation with clear `aria-current="page"` active styling; keep the "dummy data / prototype" banner slim and unobtrusive.
+- **Rich list items:** Never render a bare list of underlined links. Show scannable metadata per row/card (date, participant count/chips, 1-line summary snippet, or open ToDo badge).
+- **Empty & interactive states:** Provide clear visual feedback for filters, checkboxes, and detail views so the prototype feels genuinely operable.
+- **Framing:** App-style `<header>` (no marketing footer needed; a subtle prototype disclaimer bar is enough).

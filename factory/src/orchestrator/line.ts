@@ -567,7 +567,7 @@ export async function buildSite(site: string) {
     }
     result ??= await repairLoop(state, {
       base: 'main',
-      firstPrompt: prompts.implementPrompt(site, spec.archetype),
+      firstPrompt: await prompts.implementPrompt(site, spec.archetype),
       draftTitle: `impl(${site}): ${spec.title}`,
       labels: ['factory:impl'],
     });

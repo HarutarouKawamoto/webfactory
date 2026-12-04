@@ -23,3 +23,11 @@ as pure functions with worked examples (`logic`) and unit-tested separately from
   sensible; results in `<output aria-label="…">` (role `status`) and errors in `role="alert"`.
 - Validate on submit and on input; never show `NaN` or `Infinity`.
 - Format with `Intl.NumberFormat('ja-JP')`.
+
+## Design
+
+- **Aesthetic:** Precision instrument—compact, tactile, zero decorative fluff.
+- **Instant feedback:** Pre-populate sensible default values on load so the result panel is alive immediately (avoid an empty placeholder box) — only when the spec does not define an empty initial state; if an example expects no result before input, keep that state and make it feel intentional instead.
+- **Numbers first:** Style outputs with `font-variant-numeric: tabular-nums` and high contrast; make the primary calculated value the largest element on screen.
+- **Mobile ergonomics:** Keep inputs and live result within a tight vertical flow so the user sees the output without excessive scrolling at `375px`.
+- **Framing:** Minimal header (tool name + 1-line purpose) and a compact 1-line footer (formula note / fictional disclaimer). No hamburger menu.
