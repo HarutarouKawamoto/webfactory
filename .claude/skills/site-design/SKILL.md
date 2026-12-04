@@ -41,6 +41,31 @@ Define all brand tokens in `src/styles/global.css` using Tailwind 4 `@theme` bef
 - **No bare 1-letter circle avatars:** Replace generic initial circles with geometric inline SVGs, typographic monograms, or structured metadata blocks.
 - **Always frame the page:** Include an appropriate `<header>` and `<footer>` (unless `prototype` app shell) so the page feels complete.
 
+## Graphics: Draw It, Don't Just Write It (Inline SVG)
+
+A page made only of text and boxes reads as a template. Wherever the content has **numbers, levels,
+categories, steps or a mood**, draw it as an inline `<svg>` written in the component:
+
+- **Charts** from data the page already has: bars, a 5-step meter, a radial gauge, a sparkline, a timeline.
+  Compute them from the data (Astro frontmatter or island state) — never hard-code a shape that can drift
+  from the numbers.
+- **Badges and stamps**: status, category, "new", price tags, ranks — shapes, not just colored text.
+- **Decorative graphics**: a hero motif or composition from the brand's world (e.g. a receipt edge, coffee
+  beans, a stage spotlight), section dividers, background patterns, simple pictograms.
+
+Rules (the gates check most of them):
+
+- **Inline only**: write the `<svg>` in `.astro` / `.tsx`. No external files or URLs, no `<script>` and no
+  `on*=` attributes (the CSP and the security gate block them), no `<foreignObject>`.
+- **Colors from the theme**: `currentColor` or `var(--color-…)` from `@theme`, so contrast and dark surfaces
+  stay consistent.
+- **Accessibility**: decorative → `aria-hidden="true" focusable="false"`; meaningful (a chart) →
+  `role="img"` and an `aria-label` that states the value in words.
+- **Never move tested text into SVG**: the value a test reads stays in HTML text (the SVG sits next to it).
+  SVG `<text>` counts as element text and can break whole-text checks.
+- **Fit the phone**: `viewBox` + `width="100%"` (or a max width); nothing may overflow at 375px.
+- **Stay light**: a few KB per graphic; reuse one symbol instead of repeating long paths (Lighthouse).
+
 ## Self-Visual Check (Before Gate Submission)
 
 The implement stage may run only `npx astro check --root sites/<id>`: you cannot build, serve or take

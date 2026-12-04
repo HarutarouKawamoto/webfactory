@@ -324,7 +324,7 @@ const tiles = [
             </thead>
             <tbody>
               {sites.map((s) => (
-                <tr>
+                <tr id={`site-${s.id}`}>
                   <td>
                     <a href={s.url}>{s.title}</a>
                   </td>
