@@ -6,6 +6,11 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const navItems = [
+  { href: '/', label: '会議一覧', current: path === '/' || path.startsWith('/meetings/') },
+  { href: '/todos/', label: '決定事項とToDo', current: path.startsWith('/todos') },
+];
 ---
 
 <!doctype html>
@@ -13,12 +18,42 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{title}｜Sorami Notes</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
-    <main id="main">
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <a href="#main" class="skip-link">
+      本文へスキップ
+    </a>
+    <header class="border-b border-slate-200 bg-white">
+      <p class="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
+        これはダミーデータによる試作です。表示される人名・社名・内容はすべて架空です。
+      </p>
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <p class="text-lg font-bold text-indigo-800">Sorami Notes</p>
+        <nav aria-label="画面切替">
+          <ul class="flex gap-2">
+            {navItems.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={item.current ? 'page' : undefined}
+                  class:list={[
+                    'block rounded px-3 py-2 text-sm font-medium',
+                    item.current ? 'bg-indigo-700 text-white' : 'text-indigo-800 hover:bg-indigo-50',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="mx-auto max-w-4xl px-4 py-8">
       <slot />
     </main>
   </body>
