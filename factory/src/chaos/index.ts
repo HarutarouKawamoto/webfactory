@@ -120,7 +120,7 @@ export async function runChaos(site: string, scenarioName: string) {
     if (result.passed && !report.passed) {
       await finish(state.record, 'chaos-repaired');
     } else if (!result.passed) {
-      await escalate(state, result.lastReport, result.reason);
+      await escalate(state, result.lastReport, result.reason, result.aiSaid);
     } else {
       await finish(state.record, 'chaos-invalid');
     }
