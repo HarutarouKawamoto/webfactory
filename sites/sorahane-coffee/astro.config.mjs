@@ -2,11 +2,15 @@
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import tailwindcss from '@tailwindcss/vite';
+import siteBasics from '../../factory/astro/site-basics.mjs';
 
 export default defineConfig({
   site: 'https://hk-webfactory-sorahane-coffee.pages.dev',
   output: 'static',
-  integrations: [preact()],
+  integrations: [
+    preact(),
+    siteBasics({ title: 'Sorahane Coffee Roasters', lang: 'ja', locale: 'ja_JP', sitemap: true }),
+  ],
   vite: { plugins: [tailwindcss()] },
   build: { inlineStylesheets: 'never' },
   // Astro hashes every script/style it emits into a CSP <meta>; inline handlers and
