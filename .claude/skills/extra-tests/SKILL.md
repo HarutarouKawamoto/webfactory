@@ -26,3 +26,17 @@ test('extra: 参加人数の上限1000を超えるとエラー', async ({ page }
   `.only`, `.fixme`, `test.fail`, `force: true`.
 - Only test what the spec implies. If you think the spec misses something important, do not test
   it — mention it in your final message so the reviewer can raise it.
+- **Every test must be passable by a correct site.** The red check only proves a test fails on the
+  empty scaffold; an impossible locator is also "red" and will block the implementation forever.
+  - `locator(sel, { has: inner })` searches **inside** each match: `inner` must be relative to it
+    (`page.locator('dt', { has: page.locator('dt') })` looks for a `dt` inside a `dt` — never matches).
+  - Sibling/neighbour: start from the element itself, e.g.
+    `page.locator('dt').getByText('産地', { exact: true }).locator('xpath=following-sibling::dd[1]')`.
+  - Prefer roles and names the spec defines over CSS/XPath structure the spec never mentions.
+
+## Fixing a test after an escalation (`factory retest`)
+
+You get the CI failure of an implementation that could not pass. You still never see the
+implementation. Change a test only if it is wrong by the spec (impossible locator, contradicts an
+example); fix it to check the **same** behaviour — never delete assertions, loosen exact text or skip.
+If the test is right, change nothing and say why.

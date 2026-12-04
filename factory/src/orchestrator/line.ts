@@ -340,6 +340,126 @@ export async function reviewSite(site: string) {
   }
 }
 
+/**
+ * After an escalation where the implementer could not pass an extra test: the test AI decides
+ * whether its test is wrong and fixes it in a SPEC PR — tests are intent, so a human merges it.
+ * The escalated implementation PR is left untouched; `factory build <id>` continues it afterwards.
+ */
+export async function retestSite(site: string) {
+  await ensureCleanTree();
+  const implBranch = `factory/${site}/impl`;
+  const implPr = await gh.openPrFor(implBranch);
+  if (!implPr) throw new Error(`no open implementation PR for ${site} (branch ${implBranch})`);
+  await git('fetch origin');
+  const { report } = await gh.waitForGateReport(implBranch, await git(`rev-parse origin/${implBranch}`));
+  const failed = report.gates.find((g) => g.status === 'fail');
+  if (!failed) throw new Error(`PR #${implPr}'s last CI run passed — there is no failing test to look at`);
+
+  const brief = await loadBrief(site);
+  const branch = `factory/${site}/spec`;
+  await startBranch(branch);
+  const state: LineState = { record: newRecord(site, brief.archetype, 'spec', branch), phase: 'spec' };
+  await saveState(state);
+  try {
+    const fix = await stage(
+      state,
+      'test',
+      await prompts.testFixPrompt(site, implPr, failed.name, failed.details ?? failed.summary),
+    );
+    const diff = await git(`diff -- sites/${site}/tests/extra`);
+    if (!diff) {
+      log(`the test AI found no wrong extra test — PR #${implPr} needs a spec fix or a human. It said:`);
+      log(fix.text.trim());
+      state.phase = 'done';
+      await saveState(state);
+      return;
+    }
+    await localSpecGates(state, site);
+    await commitAll(`spec(${site}): fix an extra test the implementation could not pass (PR #${implPr})`, {
+      'Factory-Stage': 'test',
+    });
+    const focus = [
+      `This PR changes ONLY extra tests: PR #${implPr} was escalated because an extra test could not pass.`,
+      'Judge the diff below: the fixed test must check the same behaviour (no weakening) and be passable by a',
+      'correct site. Anything else in the spec was approved before; do not re-open it.',
+      '```diff',
+      diff,
+      '```',
+    ].join('\n');
+    const review = (
+      await stage(state, 'spec-review', await prompts.reviewPrompt(site, [], focus), {
+        outputSchema: prompts.reviewSchema as unknown as Record<string, unknown>,
+      })
+    ).structured as prompts.Review;
+
+    await gh.ensureLabels(LABELS);
+    await gh.pushBranch(branch);
+    const sha = await gh.headSha();
+    const pr = await gh.createPr({
+      head: branch,
+      base: 'main',
+      title: `spec(${site}): fix an extra test (unblocks #${implPr})`,
+      body: testFixPrBody(implPr, failed.name, fix.text, diff, review),
+      labels: ['factory:spec'],
+    });
+    state.record.pr = pr;
+    const vetoed = review.verdict === 'request_changes';
+    await gh.setStatus(
+      sha,
+      vetoed ? 'failure' : 'success',
+      'factory/ai-spec-review',
+      vetoed ? 'AI reviewer requested changes' : 'AI reviewer: no objection (a human must still merge)',
+    );
+    if (vetoed) await gh.addLabels(pr, ['ai-changes-requested']);
+    await finish(state.record, vetoed ? 'spec-blocked-by-ai' : 'spec-pr-opened');
+    await gh.comment(pr, runComment(state.record));
+    await gh.comment(
+      implPr,
+      `🧪 The test AI proposes a fix for the failing extra test in #${pr}. Once a human merges it, \`npm run factory -- build ${site}\` continues this PR.`,
+    );
+    state.phase = 'done';
+    await saveState(state);
+    log(
+      vetoed
+        ? `PR #${pr}: the AI reviewer objects to the test fix — read its findings before merging anything.`
+        : `PR #${pr} is ready for YOUR approval (test diff only). Merge it, then: npm run factory -- build ${site}`,
+    );
+  } catch (err) {
+    if (err instanceof PausedError) return pause(state, err);
+    throw err;
+  } finally {
+    await git('checkout -f main').catch(() => undefined);
+  }
+}
+
+function testFixPrBody(implPr: number, gate: string, said: string, diff: string, review: prompts.Review) {
+  return [
+    `## Fix an extra test — unblocks #${implPr}`,
+    '',
+    `**Why:** implementation PR #${implPr} was escalated: the \`${gate}\` gate kept failing and the implementation AI judged it not fixable from \`src/\`. The test AI (which never sees the implementation) found the test itself wrong.`,
+    '',
+    '**What you are approving:** only the test change below. The approved examples are untouched.',
+    '',
+    '### What the test AI says',
+    '',
+    said.trim(),
+    '',
+    '### Diff',
+    '',
+    '```diff',
+    diff,
+    '```',
+    '',
+    `### AI pre-review: ${review.verdict === 'no_objection' ? '✅ no objection' : '⛔ changes requested (merge blocked)'}`,
+    '',
+    review.summary,
+    '',
+    ...review.findings.map((f) => `- **${f.severity}**${f.acceptanceId ? ` (${f.acceptanceId})` : ''}: ${f.message}`),
+    '',
+    findingsMarker(review),
+  ].join('\n');
+}
+
 /* ─────────────────────────── implementation line ─────────────────────────── */
 
 export async function buildSite(site: string) {
@@ -347,12 +467,21 @@ export async function buildSite(site: string) {
   const resuming = prior?.phase === 'implement' && prior.record.kind === 'implement';
   if (!resuming) await ensureCleanTree();
   const branch = `factory/${site}/impl`;
+  let continuing: number | null = null;
   if (!resuming) {
     await git('fetch origin');
     await git('checkout main');
     await git('pull --ff-only origin main');
     if (!existsSync(p.spec(site))) throw new Error(`no approved spec for ${site} on main — merge its spec PR first`);
-    await startBranch(branch);
+    // An open (escalated) implementation PR is continued, not restarted: main may now carry a
+    // fixed test or spec, and the code it was judged on is still the best starting point.
+    continuing = await gh.openPrFor(branch);
+    if (continuing) {
+      await git(`checkout -B ${branch} origin/${branch}`);
+      await git('merge --no-edit origin/main');
+    } else {
+      await startBranch(branch);
+    }
   } else {
     await git(`checkout ${branch}`);
   }
@@ -360,10 +489,18 @@ export async function buildSite(site: string) {
   const state: LineState = resuming
     ? prior!
     : { record: newRecord(site, spec.archetype, 'implement', branch), phase: 'implement' };
+  if (continuing) state.record.pr = continuing;
   await saveState(state);
 
   try {
-    const result = await repairLoop(state, {
+    let result: LoopResult | null = null;
+    if (continuing) {
+      log(`continuing PR #${continuing} with the current main merged in — CI judges the unchanged code first`);
+      await gh.removeLabel(continuing, 'needs-human');
+      const first = await ciAttempt(state, 0);
+      if (first.passed) result = { passed: true, lastReport: first, reason: 'passed' };
+    }
+    result ??= await repairLoop(state, {
       base: 'main',
       firstPrompt: prompts.implementPrompt(site, spec.archetype),
       draftTitle: `impl(${site}): ${spec.title}`,
@@ -375,7 +512,7 @@ export async function buildSite(site: string) {
       await finish(state.record, 'auto-merge-enabled');
       log(`PR #${state.record.pr}: every gate is green — auto-merge enabled, no human review needed.`);
     } else {
-      await escalate(state, result.lastReport, result.reason);
+      await escalate(state, result.lastReport, result.reason, result.aiSaid);
     }
     await gh.comment(state.record.pr!, runComment(state.record));
     state.phase = 'done';
@@ -388,14 +525,18 @@ export async function buildSite(site: string) {
   }
 }
 
+type LoopResult = { passed: boolean; lastReport: GateReport | null; reason: string; aiSaid?: string };
+
 /**
  * The self-repair loop. Every attempt is a commit, a push and a CI run — so every failure is
- * recorded by GitHub, not self-reported. Non-repairable failures (tampering) stop at once.
+ * recorded by GitHub, not self-reported. Non-repairable failures (tampering) stop at once, and so
+ * does a repair round that changes nothing: the gates are deterministic, so the same code would
+ * fail the same way — the implementer has judged the failure unfixable from src/.
  */
 export async function repairLoop(
   state: LineState,
   opts: { base: string; firstPrompt: string; draftTitle: string; labels: string[]; draftBody?: string },
-): Promise<{ passed: boolean; lastReport: GateReport | null; reason: string }> {
+): Promise<LoopResult> {
   const { site } = state.record;
   const max = await MAX_REPAIRS();
   let lastReport = (state.lastReport as GateReport | undefined) ?? null;
@@ -419,10 +560,16 @@ export async function repairLoop(
       'Factory-Stage': 'implement',
       'Factory-Attempt': String(n),
     });
-    if (!committed && n > 0) await git(`commit --allow-empty -m "impl(${site}): repair ${n} (no changes)"`);
-    await gh.pushBranch(state.record.branch);
-    const sha = await gh.headSha();
+    if (!committed && lastReport) {
+      return {
+        passed: false,
+        lastReport,
+        reason: `repair ${n} changed nothing — the implementation stage judged the failure not fixable from src/`,
+        aiSaid: r.text,
+      };
+    }
     if (!state.record.pr) {
+      await gh.pushBranch(state.record.branch);
       state.record.pr = await gh.createPr({
         head: state.record.branch,
         base: opts.base,
@@ -435,28 +582,34 @@ export async function repairLoop(
       });
       log(`opened draft PR #${state.record.pr}`);
     }
-    await saveState(state);
-
-    const t0 = Date.now();
-    const { report, runId } = await gh.waitForGateReport(state.record.branch, sha, { onWait: (s) => log(s) });
-    const attempt: Attempt = {
-      n,
-      sha,
-      passed: report.passed,
-      firstFailure: report.firstFailure,
-      ciRunId: runId,
-      ciMs: Date.now() - t0,
-    };
-    state.record.attempts.push(attempt);
-    state.lastReport = report;
-    lastReport = report;
-    await saveState(state);
-    log(`attempt ${n}: ${report.passed ? 'all gates green' : `failed at ${report.firstFailure}`}`);
-    if (report.passed) return { passed: true, lastReport, reason: 'passed' };
+    lastReport = await ciAttempt(state, n);
+    if (lastReport.passed) return { passed: true, lastReport, reason: 'passed' };
   }
 }
 
-async function escalate(state: LineState, report: GateReport | null, reason: string) {
+/** Push the branch, wait for the gates, record the attempt. Every verdict comes from CI. */
+async function ciAttempt(state: LineState, n: number): Promise<GateReport> {
+  await gh.pushBranch(state.record.branch);
+  const sha = await gh.headSha();
+  await saveState(state);
+  const t0 = Date.now();
+  const { report, runId } = await gh.waitForGateReport(state.record.branch, sha, { onWait: (s) => log(s) });
+  const attempt: Attempt = {
+    n,
+    sha,
+    passed: report.passed,
+    firstFailure: report.firstFailure,
+    ciRunId: runId,
+    ciMs: Date.now() - t0,
+  };
+  state.record.attempts.push(attempt);
+  state.lastReport = report;
+  await saveState(state);
+  log(`attempt ${n}: ${report.passed ? 'all gates green' : `failed at ${report.firstFailure}`}`);
+  return report;
+}
+
+async function escalate(state: LineState, report: GateReport | null, reason: string, aiSaid?: string) {
   const pr = state.record.pr!;
   await gh.addLabels(pr, ['needs-human']);
   const failed = report?.gates.find((g) => g.status === 'fail');
@@ -477,8 +630,14 @@ async function escalate(state: LineState, report: GateReport | null, reason: str
       '',
       failed ? `**Last failure:** \`${failed.name}\` — ${failed.summary}` : '',
       '',
+      aiSaid
+        ? `<details open><summary>What the implementation AI said</summary>\n\n${aiSaid.trim()}\n\n</details>\n`
+        : '',
       `The implementation stage ran ${lastWords} time(s). This PR stays a draft and will not auto-merge.`,
-      'Options: fix the spec (new spec PR) if the examples are wrong or contradictory, or take over this branch by hand.',
+      'Options:',
+      `- an **extra test** is wrong → \`npm run factory -- retest ${state.record.site}\`: the test AI fixes it in a spec PR you merge; then \`npm run factory -- build ${state.record.site}\` continues this PR.`,
+      '- the **examples** are wrong or contradictory → fix the spec in a new spec PR.',
+      '- otherwise take over this branch by hand.',
     ].join('\n'),
   );
   await finish(state.record, state.record.kind === 'chaos' ? 'chaos-escalated' : 'escalated');
