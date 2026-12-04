@@ -1,0 +1,48 @@
+---
+import type { Variant } from '../data/content';
+import ReceiptVisual from './ReceiptVisual.astro';
+import ReportChart from './ReportChart.astro';
+
+interface Props {
+  variant: Variant;
+}
+const { variant } = Astro.props;
+---
+
+<section id="hero" aria-labelledby="hero-title" class="relative overflow-hidden">
+  <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-6 pb-14 sm:px-8 sm:pt-10 md:grid-cols-[1.1fr_0.9fr] md:gap-12 md:pb-20">
+    <div>
+      <p class="inline-flex items-center rounded-full bg-leaf-soft px-3 py-0.5 text-xs font-bold text-leaf">
+        {variant.eyebrow}
+      </p>
+      <p class="mt-3 text-base font-bold tracking-wide">家計簿アプリ ポケットハコ</p>
+      <h1 id="hero-title" class="mt-2 text-[2rem] font-bold sm:text-[clamp(2.25rem,4.4vw,3.25rem)]">
+        {variant.headline}
+      </h1>
+      <p class="mt-4 max-w-[34rem] text-[0.975rem] leading-[1.85] text-muted sm:text-lg">{variant.lead}</p>
+      <div class="mt-6 flex flex-col items-start gap-3 sm:mt-8">
+        <a href="/trial/" class="cta">
+          30日間無料で試す
+        </a>
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+          {variant.reassurance.map((r) => (
+            <li class="flex items-center gap-1.5">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                <path
+                  d="M3 8.5l3 3 7-7"
+                  fill="none"
+                  stroke="var(--color-leaf)"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              {r}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="md:pl-4">{variant.heroVisual === 'receipt' ? <ReceiptVisual /> : <ReportChart />}</div>
+  </div>
+</section>

@@ -4,8 +4,11 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** 既定の入口（/）が A案（/a/）を正とするときなどに指定する */
+  canonical?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, canonical } = Astro.props;
+const canonicalHref = canonical ? new URL(canonical, Astro.site ?? Astro.url).href : undefined;
 ---
 
 <!doctype html>
@@ -15,11 +18,15 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#fbf6ec" />
+    {canonicalHref && <link rel="canonical" href={canonicalHref} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="min-h-screen">
+    <slot name="header" />
     <main id="main">
       <slot />
     </main>
+    <slot name="footer" />
   </body>
 </html>

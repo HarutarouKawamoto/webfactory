@@ -1,0 +1,39 @@
+---
+import Faq from './Faq';
+import { faqs } from '../data/content';
+
+interface Props {
+  idPrefix: string;
+}
+const { idPrefix } = Astro.props;
+---
+
+<section id="faq" aria-labelledby="faq-title">
+  <div class="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14 md:py-24">
+    <div>
+      <p class="eyebrow">Q&amp;A</p>
+      <h2 id="faq-title" class="mt-2 text-2xl font-bold sm:text-3xl">
+        よくある質問
+      </h2>
+      <p class="mt-4 text-muted">気になるところを、先に確かめておけます。</p>
+    </div>
+    <Faq items={faqs} idPrefix={idPrefix} />
+  </div>
+</section>
+
+<script>
+  // 質問ボタンで答えを開閉する。ボタンなので Enter / Space もブラウザが click にしてくれる。
+  for (const list of document.querySelectorAll<HTMLElement>('[data-faq]')) {
+    list.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest<HTMLButtonElement>('button[aria-controls]');
+      if (!button || !list.contains(button)) return;
+      const answer = document.getElementById(button.getAttribute('aria-controls') ?? '');
+      if (!answer) return;
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      answer.hidden = !open;
+    });
+  }
+</script>

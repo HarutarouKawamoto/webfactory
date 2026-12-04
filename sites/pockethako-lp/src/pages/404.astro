@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import BoxMark from '../components/BoxMark.astro';
+---
+
+<Base
+  title="ページが見つかりません — ポケットハコ"
+  description="お探しのページは見つかりませんでした。家計簿アプリ「ポケットハコ」のトップからご覧ください。"
+>
+  <SiteHeader slot="header" nav={false} />
+  <section class="px-5 py-20 sm:px-8">
+    <div class="mx-auto max-w-xl text-center">
+      <div class="flex justify-center">
+        <BoxMark size={64} />
+      </div>
+      <h1 class="mt-6 text-3xl font-bold">ページが見つかりません</h1>
+      <p class="mt-4 text-muted">箱の中を探しましたが、このページは入っていませんでした。</p>
+      <p class="mt-8">
+        <a href="/" class="font-bold text-leaf underline underline-offset-4">
+          ポケットハコのトップへ
+        </a>
+      </p>
+    </div>
+  </section>
+  <SiteFooter slot="footer" />
+</Base>

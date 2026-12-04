@@ -1,0 +1,44 @@
+---
+import BoxMark from './BoxMark.astro';
+
+interface Props {
+  /** LP ではページ内リンクを出す。/trial/ などでは出さない */
+  nav?: boolean;
+}
+const { nav = true } = Astro.props;
+---
+
+<header class="sticky top-0 z-20 border-b border-line/70 bg-paper/90 backdrop-blur">
+  <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:h-16 sm:px-8">
+    <a href="/" class="flex items-center gap-2 text-lg font-bold no-underline">
+      <BoxMark size={28} />
+      <span>ポケットハコ</span>
+    </a>
+    {nav && (
+      <nav aria-label="ページ内" class="hidden sm:block">
+        <ul class="flex items-center gap-6 text-sm font-bold">
+          <li>
+            <a href="#features" class="underline-offset-4 hover:underline">
+              機能
+            </a>
+          </li>
+          <li>
+            <a href="#pricing" class="underline-offset-4 hover:underline">
+              料金
+            </a>
+          </li>
+          <li>
+            <a href="#voices" class="underline-offset-4 hover:underline">
+              利用者の声
+            </a>
+          </li>
+          <li>
+            <a href="#faq" class="underline-offset-4 hover:underline">
+              よくある質問
+            </a>
+          </li>
+        </ul>
+      </nav>
+    )}
+  </div>
+</header>
