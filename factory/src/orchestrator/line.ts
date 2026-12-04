@@ -569,6 +569,8 @@ export async function fixSite(site: string) {
     };
     await saveState(state);
   }
+  // 新しいラベル（factory:fix）は、まだリポジトリに無いことがある。PR を作る前に用意する。
+  await gh.ensureLabels(LABELS);
   const { regenPr } = state.fix!;
   const regenReport = state.fix!.regenReport as GateReport;
 
