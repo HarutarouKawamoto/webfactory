@@ -1,17 +1,231 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import DifficultyMeter from '../../../components/DifficultyMeter';
 import entries from '../../../../spec/data/courses.json';
+import {
+  SITE_TITLE,
+  difficultyLevel,
+  formatDuration,
+  formatKm,
+  formatM,
+  parseProfile,
+  type Course,
+} from '../../../lib/course';
 
 export function getStaticPaths() {
   return entries.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
 }
+
+const entry = Astro.props.entry as Course;
+const level = difficultyLevel(entry.difficulty);
+const points = parseProfile(entry.elevationProfile);
+
+const guide: Record<string, string> = {
+  やさしい: '坂は短く道もはっきりしているので、登山をはじめたばかりの人や子ども連れでも歩きやすいコースです。',
+  ふつう: 'ひと続きの登りがあるコースです。こまめに休みながら、行動食と水を多めに持って歩きましょう。',
+  しっかり: '長い登りや岩場のある、一日がかりのコースです。早めに出発し、下山の時刻を決めてから登りましょう。',
+};
+
+// 標高グラフ（横軸：距離、縦軸：標高）
+const W = 640;
+const H = 280;
+const pad = { l: 56, r: 20, t: 28, b: 40 };
+const maxKm = points[points.length - 1].km;
+const minM = Math.min(...points.map((p) => p.m));
+const maxM = Math.max(...points.map((p) => p.m));
+const step = maxM - minM > 500 ? 200 : maxM - minM > 200 ? 100 : 50;
+const yLo = Math.floor(minM / step) * step;
+const yHi = Math.ceil(maxM / step) * step + (maxM % step === 0 ? step : 0);
+const xOf = (km: number) => pad.l + (km / maxKm) * (W - pad.l - pad.r);
+const yOf = (m: number) => H - pad.b - ((m - yLo) / (yHi - yLo)) * (H - pad.t - pad.b);
+const coords = points.map((p) => [xOf(p.km), yOf(p.m)] as const);
+const polyPoints = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+const areaPath =
+  `M${coords[0][0].toFixed(1)} ${(H - pad.b).toFixed(1)} ` +
+  coords.map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`).join(' ') +
+  ` L${coords[coords.length - 1][0].toFixed(1)} ${(H - pad.b).toFixed(1)} Z`;
+const yTicks: number[] = [];
+for (let v = yLo; v <= yHi; v += step) yTicks.push(v);
+const kmStep = maxKm > 8 ? 2 : 1;
+const xTicks: number[] = [];
+for (let v = 0; v <= maxKm + 1e-9; v += kmStep) xTicks.push(v);
+const peakIdx = points.findIndex((p) => p.m === maxM);
+const [peakX, peakY] = coords[peakIdx];
+const peakAnchor = peakX > W - 120 ? 'end' : peakX < pad.l + 60 ? 'start' : 'middle';
+const chartLabel = '標高の変化';
 ---
 
-<Base title="未実装" description="架空の地方にある日帰りの低山コース15件を、距離・登りの合計・所要時間・難しさで見比べ、自分の体力に合うコースを選べる図鑑サイト。">
-  <!-- TODO(implement): 1つのコースの詳細。slug ごとに静的ページを生成し、ページタイトルは「<コース名> | やまこえ 低山トレイル図鑑」 -->
-  <!-- section#header: h1 にコース名のみ（例: 「汐音山」）と紹介文（summary） -->
-  <!-- section#facts: region「コースの基本情報」（h2 で名付ける）に定義リスト（dt/dd）で エリア・難しさ・距離・登りの合計・所要時間 を一覧と同じ表記で表示する。難しさには3段階のメーター図を添える -->
-  <!-- section#elevation: 標高の変化を示す折れ線グラフを inline SVG で描き、role=img と aria-label「標高の変化」を付ける（横軸は距離、縦軸は標高）。グラフの下に、同じデータを table「標高の記録」（caption または aria-label で名付ける）で表示する。列見出しは「地点までの距離」「標高」。データ行は記録点ごとに1行で、セルは「1.6km」（小数1桁＋km）と「200m」。データは elevationProfile の「距離km:標高m」形式の文字列から作る -->
-  <!-- section#stops: 見出し「立ち寄りポイント」で名付けた順序付きリスト（ol）に、stops を歩く順に表示する。各 li のテキストは「<順番>. <地点名>」（半角数字・半角ピリオド・半角スペース、例: 「1. 千鳥浜駅」）だけにする -->
-  <!-- section#back: 一覧へ戻るリンク「コース一覧へ戻る」（/ へ遷移） -->
+<Base
+  title={`${entry.name} | ${SITE_TITLE}`}
+  description={`${entry.name}（${entry.area}・${entry.difficulty}）：${entry.summary}`}
+>
+  <nav aria-label="パンくず" class="pt-6 text-sm text-muted">
+    <a href="/" class="underline decoration-1 hover:text-marker">
+      トップ
+    </a>
+    <span aria-hidden="true"> ／ </span>
+    <span>{entry.name}</span>
+  </nav>
+
+  <section id="header" aria-labelledby="course-title" class="pt-8 pb-8">
+    <p class="mb-2 flex flex-wrap items-center gap-2 text-sm">
+      <span class="rounded-sm bg-tint px-2 py-0.5">{entry.area}</span>
+      <span class="num text-muted">
+        No.{String(entries.findIndex((e) => e.slug === entry.slug) + 1).padStart(2, '0')}
+      </span>
+    </p>
+    <h1 id="course-title" class="text-[clamp(2rem,6vw,3.25rem)] font-bold">
+      {entry.name}
+    </h1>
+    <p class="mt-4 max-w-[40em] text-base leading-loose">{entry.summary}</p>
+  </section>
+
+  <section id="facts" aria-labelledby="facts-title" class="border-y-2 border-ink bg-sheet px-4 py-5 sm:px-6">
+    <h2 id="facts-title" class="mb-4 text-lg font-semibold">
+      コースの基本情報
+    </h2>
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-5">
+      <div class="col-span-2 sm:col-span-1">
+        <dt class="text-xs text-muted">エリア</dt>
+        <dd class="mt-1 font-serif text-lg font-bold">{entry.area}</dd>
+      </div>
+      <div class="col-span-2 sm:col-span-1">
+        <dt class="text-xs text-muted">難しさ</dt>
+        <dd class="mt-1 flex items-center gap-2">
+          <DifficultyMeter level={level} size="md" />
+          <span class="text-lg font-bold text-marker">{entry.difficulty}</span>
+        </dd>
+      </div>
+      <div class="sm:border-l sm:border-line sm:pl-4">
+        <dt class="text-xs text-muted">距離</dt>
+        <dd class="num mt-1 text-2xl font-semibold">
+          <span>{formatKm(entry.distanceKm)}</span>
+        </dd>
+      </div>
+      <div class="sm:border-l sm:border-line sm:pl-4">
+        <dt class="text-xs text-muted">登りの合計</dt>
+        <dd class="num mt-1 text-2xl font-semibold">
+          <span>{formatM(entry.ascentM)}</span>
+        </dd>
+      </div>
+      <div class="col-span-2 sm:col-span-1 sm:border-l sm:border-line sm:pl-4">
+        <dt class="text-xs text-muted">所要時間</dt>
+        <dd class="num mt-1 text-2xl font-semibold">
+          <span>{formatDuration(entry.durationMin)}</span>
+        </dd>
+      </div>
+    </dl>
+    <p class="mt-5 border-t border-line pt-4 text-sm text-muted">{guide[entry.difficulty]}</p>
+  </section>
+
+  <div class="mt-12 grid gap-12 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <section id="elevation" aria-labelledby="elev-title" class="min-w-0">
+      <h2 id="elev-title" class="mb-1 text-2xl font-bold">
+        標高の変化
+      </h2>
+      <p class="mb-4 text-sm text-muted">横軸はスタートからの距離、縦軸は標高です。</p>
+      <svg
+        role="img"
+        aria-label={chartLabel}
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        class="block h-auto max-w-full bg-sheet"
+      >
+        <g stroke="var(--color-line)" stroke-width="1">
+          {yTicks.map((v) => (
+            <line x1={pad.l} x2={W - pad.r} y1={yOf(v)} y2={yOf(v)} />
+          ))}
+        </g>
+        <g fill="var(--color-muted)" font-size="12" font-family="ui-monospace, monospace">
+          {yTicks.map((v) => (
+            <text x={pad.l - 8} y={yOf(v) + 4} text-anchor="end">
+              {v}
+            </text>
+          ))}
+          {xTicks.map((v) => (
+            <text x={xOf(v)} y={H - pad.b + 18} text-anchor="middle">
+              {v}
+            </text>
+          ))}
+          <text x={pad.l - 8} y={pad.t - 12} text-anchor="end">
+            (m)
+          </text>
+          <text x={W - pad.r} y={H - 4} text-anchor="end">
+            (km)
+          </text>
+        </g>
+        <path d={`M${pad.l} ${H - pad.b} H${W - pad.r}`} stroke="var(--color-ink)" stroke-width="1.5" fill="none" />
+        <path d={areaPath} fill="var(--color-moss-soft)" opacity="0.8" />
+        <polyline
+          points={polyPoints}
+          fill="none"
+          stroke="var(--color-moss)"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <g fill="var(--color-sheet)" stroke="var(--color-moss)" stroke-width="2">
+          {coords.map(([x, y]) => (
+            <circle cx={x} cy={y} r="3.5" />
+          ))}
+        </g>
+        <circle cx={peakX} cy={peakY} r="6" fill="var(--color-marker)" />
+        <text
+          x={peakX}
+          y={peakY - 12}
+          text-anchor={peakAnchor}
+          font-size="13"
+          font-weight="bold"
+          fill="var(--color-marker)"
+        >
+          最高 {maxM}m
+        </text>
+      </svg>
+
+      <table class="num mt-6 w-full max-w-md border-collapse text-sm">
+        <caption class="mb-2 text-left font-serif text-lg font-bold">標高の記録</caption>
+        <thead>
+          <tr class="border-b-2 border-ink text-left">
+            <th scope="col" class="py-2 pr-4 font-sans font-semibold">
+              地点までの距離
+            </th>
+            <th scope="col" class="py-2 font-sans font-semibold">
+              標高
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {points.map((p, i) => (
+            <tr class={`border-b border-line ${i === peakIdx ? 'bg-marker-soft' : ''}`}>
+              <td class="py-1.5 pr-4">{formatKm(p.km)}</td>
+              <td class="py-1.5">{formatM(p.m)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="stops" aria-labelledby="stops-title" class="min-w-0">
+      <h2 id="stops-title" class="mb-1 text-2xl font-bold">
+        立ち寄りポイント
+      </h2>
+      <p class="mb-4 text-sm text-muted">歩く順に並べています。</p>
+      <ol aria-labelledby="stops-title" class="relative ml-2 border-l-2 border-dashed border-marker">
+        {entry.stops.map((s, i) => (
+          <li class="relative py-3 pl-6 text-base before:absolute before:top-[1.15rem] before:-left-[7px] before:h-3 before:w-3 before:rounded-full before:border-2 before:border-marker before:bg-sheet before:content-['']">
+            {`${i + 1}. ${s}`}
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <p id="back" class="mt-14 border-t border-line pt-6">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2 rounded-sm border-2 border-moss px-4 py-2 font-semibold no-underline hover:bg-moss hover:text-sheet"
+    >
+      <span aria-hidden="true">←</span>コース一覧へ戻る
+    </a>
+  </p>
 </Base>
