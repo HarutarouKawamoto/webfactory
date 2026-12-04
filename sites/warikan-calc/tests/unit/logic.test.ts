@@ -99,12 +99,24 @@ describe('splitWithOrganizer', () => {
       organizerPay: 100,
     });
   });
-  it('example 5: (10000, 0, 100) throws 人数は1人以上の整数で入力してください', () => {
+  it('example 5: (10000, 6, 100) -> {"othersPay":1600,"organizerPay":2000}', () => {
+    expect(splitWithOrganizer(...([10000, 6, 100] as unknown as Parameters<typeof splitWithOrganizer>))).toEqual({
+      othersPay: 1600,
+      organizerPay: 2000,
+    });
+  });
+  it('example 6: (10000, 6, 10) -> {"othersPay":1660,"organizerPay":1700}', () => {
+    expect(splitWithOrganizer(...([10000, 6, 10] as unknown as Parameters<typeof splitWithOrganizer>))).toEqual({
+      othersPay: 1660,
+      organizerPay: 1700,
+    });
+  });
+  it('example 7: (10000, 0, 100) throws 人数は1人以上の整数で入力してください', () => {
     expect(() => splitWithOrganizer(...([10000, 0, 100] as unknown as Parameters<typeof splitWithOrganizer>))).toThrow(
       '人数は1人以上の整数で入力してください',
     );
   });
-  it('example 6: (-1, 3, 100) throws 合計金額は0円以上で入力してください', () => {
+  it('example 8: (-1, 3, 100) throws 合計金額は0円以上で入力してください', () => {
     expect(() => splitWithOrganizer(...([-1, 3, 100] as unknown as Parameters<typeof splitWithOrganizer>))).toThrow(
       '合計金額は0円以上で入力してください',
     );

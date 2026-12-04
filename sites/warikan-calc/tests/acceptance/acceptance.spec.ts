@@ -143,4 +143,44 @@ test.describe('warikan-calc acceptance', () => {
     await expect(page.getByRole('status', { name: '1人あたりの金額', exact: true })).toHaveText('5,000円');
     await expect(page.getByRole('status', { name: 'おつり', exact: true })).toHaveText('0円');
   });
+
+  test('AC-12 [normal] 幹事の負担「多め」で10,000円を6人・100円単位 → 幹事以外1,600円、幹事は残り全部の2,000円（1,700円ではない）', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('spinbutton', { name: '合計金額', exact: true }).fill('10000');
+    await page.getByRole('spinbutton', { name: '人数', exact: true }).fill('6');
+    await page.getByRole('combobox', { name: '端数の単位', exact: true }).selectOption('100円');
+    await page.getByRole('radio', { name: '多め', exact: true }).check();
+    await expect(page.getByRole('status', { name: '幹事以外の支払額', exact: true })).toHaveText('1,600円');
+    await expect(page.getByRole('status', { name: '幹事の支払額', exact: true })).toHaveText('2,000円');
+    await expect(page.getByRole('status', { name: 'おつり', exact: true })).toBeHidden();
+  });
+
+  test('AC-13 [boundary] 10,000円を3人・1円単位で割る → 1人あたり3,334円（四捨五入の3,333円ではない）、おつり2円', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('spinbutton', { name: '合計金額', exact: true }).fill('10000');
+    await page.getByRole('spinbutton', { name: '人数', exact: true }).fill('3');
+    await page.getByRole('combobox', { name: '端数の単位', exact: true }).selectOption('1円');
+    await page.getByRole('radio', { name: '均等', exact: true }).check();
+    await expect(page.getByRole('status', { name: '1人あたりの金額', exact: true })).toHaveText('3,334円');
+    await expect(page.getByRole('status', { name: 'おつり', exact: true })).toHaveText('2円');
+  });
+
+  test('AC-14 [error] 「多め」を選んだまま人数に0を入れると、エラーが出て幹事以外・幹事の支払額は表示されない', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('spinbutton', { name: '合計金額', exact: true }).fill('10000');
+    await page.getByRole('combobox', { name: '端数の単位', exact: true }).selectOption('100円');
+    await page.getByRole('radio', { name: '多め', exact: true }).check();
+    await page.getByRole('spinbutton', { name: '人数', exact: true }).fill('0');
+    await expect(page.getByRole('alert', { name: '入力エラー', exact: true })).toHaveText(
+      '人数は1人以上の整数で入力してください',
+    );
+    await expect(page.getByRole('status', { name: '幹事以外の支払額', exact: true })).toBeHidden();
+    await expect(page.getByRole('status', { name: '幹事の支払額', exact: true })).toBeHidden();
+  });
 });

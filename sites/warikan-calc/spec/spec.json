@@ -252,6 +252,65 @@
         { "target": { "role": "status", "name": "1人あたりの金額" }, "text": "5,000円" },
         { "target": { "role": "status", "name": "おつり" }, "text": "0円" }
       ]
+    },
+    {
+      "id": "AC-12",
+      "title": "幹事の負担「多め」で10,000円を6人・100円単位 → 幹事以外1,600円、幹事は残り全部の2,000円（1,700円ではない）",
+      "kind": "normal",
+      "covers": [
+        "幹事の負担を「多め」にすると、幹事以外の支払額を単位で切り捨て、不足分を幹事の支払額として別に表示する",
+        "金額は3桁区切りで表示する"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "合計金額" }, "value": "10000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "人数" }, "value": "6" },
+        { "action": "select", "target": { "role": "combobox", "name": "端数の単位" }, "value": "100円" },
+        { "action": "check", "target": { "role": "radio", "name": "多め" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "幹事以外の支払額" }, "text": "1,600円" },
+        { "target": { "role": "status", "name": "幹事の支払額" }, "text": "2,000円" },
+        { "target": { "role": "status", "name": "おつり" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-13",
+      "title": "10,000円を3人・1円単位で割る → 1人あたり3,334円（四捨五入の3,333円ではない）、おつり2円",
+      "kind": "boundary",
+      "covers": [
+        "端数の単位を1円・10円・100円から選べ、1人あたりの金額をその単位で切り上げる",
+        "切り上げで集めすぎた額（おつり）を表示する"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "合計金額" }, "value": "10000" },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "人数" }, "value": "3" },
+        { "action": "select", "target": { "role": "combobox", "name": "端数の単位" }, "value": "1円" },
+        { "action": "check", "target": { "role": "radio", "name": "均等" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "1人あたりの金額" }, "text": "3,334円" },
+        { "target": { "role": "status", "name": "おつり" }, "text": "2円" }
+      ]
+    },
+    {
+      "id": "AC-14",
+      "title": "「多め」を選んだまま人数に0を入れると、エラーが出て幹事以外・幹事の支払額は表示されない",
+      "kind": "error",
+      "covers": ["人数が1未満や合計金額が負の数のときは計算せず、理由を表示する"],
+      "page": "/",
+      "steps": [
+        { "action": "fill", "target": { "role": "spinbutton", "name": "合計金額" }, "value": "10000" },
+        { "action": "select", "target": { "role": "combobox", "name": "端数の単位" }, "value": "100円" },
+        { "action": "check", "target": { "role": "radio", "name": "多め" } },
+        { "action": "fill", "target": { "role": "spinbutton", "name": "人数" }, "value": "0" }
+      ],
+      "expect": [
+        { "target": { "role": "alert", "name": "入力エラー" }, "text": "人数は1人以上の整数で入力してください" },
+        { "target": { "role": "status", "name": "幹事以外の支払額" }, "hidden": true },
+        { "target": { "role": "status", "name": "幹事の支払額" }, "hidden": true }
+      ]
     }
   ],
   "logic": {
@@ -285,6 +344,8 @@
           { "args": [10000, 3, 10], "returns": { "othersPay": 3330, "organizerPay": 3340 } },
           { "args": [9000, 3, 100], "returns": { "othersPay": 3000, "organizerPay": 3000 } },
           { "args": [100, 3, 100], "returns": { "othersPay": 0, "organizerPay": 100 } },
+          { "args": [10000, 6, 100], "returns": { "othersPay": 1600, "organizerPay": 2000 } },
+          { "args": [10000, 6, 10], "returns": { "othersPay": 1660, "organizerPay": 1700 } },
           { "args": [10000, 0, 100], "throws": "人数は1人以上の整数で入力してください" },
           { "args": [-1, 3, 100], "throws": "合計金額は0円以上で入力してください" }
         ]

@@ -58,6 +58,21 @@ test('extra: 単位を変えると即時に再計算される（1円→10円）'
   await expect(page.getByRole('status', { name: 'おつり', exact: true })).toHaveText('20円');
 });
 
+test('extra: 「多め」で10,000円・6人・10円単位は幹事以外1,660円・幹事1,700円、100円単位に変えると即時に1,600円・2,000円', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('spinbutton', { name: '合計金額', exact: true }).fill('10000');
+  await page.getByRole('spinbutton', { name: '人数', exact: true }).fill('6');
+  await page.getByRole('combobox', { name: '端数の単位', exact: true }).selectOption('10円');
+  await page.getByRole('radio', { name: '多め', exact: true }).check();
+  await expect(page.getByRole('status', { name: '幹事以外の支払額', exact: true })).toHaveText('1,660円');
+  await expect(page.getByRole('status', { name: '幹事の支払額', exact: true })).toHaveText('1,700円');
+  await page.getByRole('combobox', { name: '端数の単位', exact: true }).selectOption('100円');
+  await expect(page.getByRole('status', { name: '幹事以外の支払額', exact: true })).toHaveText('1,600円');
+  await expect(page.getByRole('status', { name: '幹事の支払額', exact: true })).toHaveText('2,000円');
+});
+
 test('extra: 「多め」で1人あたりが単位未満なら幹事以外0円・幹事が全額、「均等」に戻すと表示が切り替わる', async ({
   page,
 }) => {
