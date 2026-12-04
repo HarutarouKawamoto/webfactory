@@ -20,6 +20,7 @@ export type Outcome =
   | 'spec-merged'
   | 'spec-blocked-by-ai'
   | 'auto-merge-enabled'
+  | 'awaiting-human-merge'
   | 'escalated'
   | 'chaos-repaired'
   | 'chaos-escalated'
@@ -30,7 +31,7 @@ export interface RunRecord {
   version: 1;
   site: string;
   archetype: string;
-  kind: 'spec' | 'implement' | 'chaos';
+  kind: 'spec' | 'implement' | 'chaos' | 'fix';
   scenario?: string;
   startedAt: string;
   finishedAt?: string;
@@ -51,6 +52,8 @@ export interface LineState {
   phase: 'spec' | 'implement' | 'done';
   lastReport?: unknown;
   implementSession?: string;
+  /** Fix runs only: the red regen PR this fix continues, and the report it failed with. */
+  fix?: { regenPr: number; regenReport: unknown };
 }
 
 export const auditFile = (record: RunRecord) =>

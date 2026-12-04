@@ -33,6 +33,7 @@ export const LABELS = {
   'factory:impl': '0e8a16',
   'factory:chaos': 'b60205',
   'factory:regen': '5319e7',
+  'factory:fix': 'c5def5',
   'needs-human': 'd93f0b',
   'ai-changes-requested': 'fbca04',
 };
@@ -525,6 +526,100 @@ export async function regenSite(site: string) {
   }
 }
 
+/**
+ * After a red regen: the implementation AI makes a small src fix ON TOP of the regen branch. The fix
+ * PR carries both, so `generated` still proves the factory-owned files and `region` allows only them
+ * and src/. The diff-budget gate caps the src change (a prompt only asks), and the PR never
+ * auto-merges: a live site changes only after a human has looked at the diff and the screenshots.
+ * The regen PR is closed as superseded once the fix PR is green.
+ */
+export async function fixSite(site: string) {
+  const prior = await loadState(site);
+  const resuming = prior?.phase === 'implement' && prior.record.kind === 'fix' && !!prior.fix;
+  const branch = `factory/${site}/fix`;
+  const regenBranch = `factory/${site}/regen`;
+  const budget = JSON.parse(await readFile(p.thresholds, 'utf8')).fix as {
+    maxFiles: number;
+    maxChangedLines: number;
+  };
+  let state: LineState;
+  if (resuming) {
+    state = prior!;
+    await git(`checkout ${branch}`);
+  } else {
+    await ensureCleanTree();
+    const regenPr = await gh.openPrFor(regenBranch);
+    if (!regenPr) throw new Error(`no open regen PR for ${site} — run \`npm run factory -- regen ${site}\` first`);
+    const openFix = await gh.openPrFor(branch);
+    if (openFix) throw new Error(`fix PR #${openFix} for ${site} is already open — merge or close it first`);
+    await git('fetch origin');
+    const { report } = await gh.waitForGateReport(regenBranch, await git(`rev-parse origin/${regenBranch}`));
+    const failed = report.gates.find((g) => g.status === 'fail');
+    if (!failed) throw new Error(`regen PR #${regenPr}'s last CI run passed — there is nothing to fix`);
+    if (failed.repairable === false)
+      throw new Error(
+        `regen PR #${regenPr} failed at ${failed.name}, which a src/ change cannot fix — a human decides`,
+      );
+    await startBranch(branch, `origin/${regenBranch}`);
+    const spec = await loadSpec(site);
+    state = {
+      record: newRecord(site, spec.archetype, 'fix', branch),
+      phase: 'implement',
+      fix: { regenPr, regenReport: report },
+    };
+    await saveState(state);
+  }
+  const { regenPr } = state.fix!;
+  const regenReport = state.fix!.regenReport as GateReport;
+
+  try {
+    const result = await repairLoop(state, {
+      base: 'main',
+      firstPrompt: prompts.fixPrompt(site, regenPr, regenReport, budget),
+      repairNote: prompts.fixBudgetNote(site, budget),
+      draftTitle: `fix(${site}): pass the stricter \`${regenReport.firstFailure}\` gate (continues regen #${regenPr})`,
+      labels: ['factory:fix'],
+      draftBody: [
+        `Regen PR #${regenPr} failed at \`${regenReport.firstFailure}\` on the live code of \`${site}\`.`,
+        "This PR carries that regen's factory-generated files plus a small `src/` fix by the implementation AI.",
+        '',
+        `The **diff-budget** gate caps the src change (existing files only, at most ${budget.maxFiles} file(s) and ${budget.maxChangedLines} changed lines).`,
+        '**It never auto-merges:** a human merges it after reading the diff and the screenshots.',
+      ].join('\n'),
+    });
+    const pr = state.record.pr!;
+    if (result.passed) {
+      await gh.markReady(pr);
+      await gh.addLabels(pr, ['needs-human']);
+      await gh.comment(
+        pr,
+        [
+          '## 👀 Ready for a human — every gate is green, the src change is within budget',
+          '',
+          `This changes a **live** site, so it does not auto-merge. Check the \`src/\` diff (Files changed) and the screenshots, then merge.`,
+          `It supersedes regen PR #${regenPr}, which is now closed.`,
+        ].join('\n'),
+      );
+      await gh.closePr(
+        regenPr,
+        `Superseded by #${pr}: the same regenerated files plus the src fix the stricter gates asked for.`,
+      );
+      await finish(state.record, 'awaiting-human-merge');
+      log(`PR #${pr}: every gate is green and the src change is within budget — waiting for a human to merge.`);
+    } else {
+      await escalate(state, result.lastReport, result.reason, result.aiSaid);
+    }
+    await gh.comment(pr, runComment(state.record));
+    state.phase = 'done';
+    await saveState(state);
+  } catch (err) {
+    if (err instanceof PausedError) return pause(state, err);
+    throw err;
+  } finally {
+    await git('checkout main').catch(() => undefined);
+  }
+}
+
 /* ─────────────────────────── implementation line ─────────────────────────── */
 
 export async function buildSite(site: string) {
@@ -600,7 +695,15 @@ type LoopResult = { passed: boolean; lastReport: GateReport | null; reason: stri
  */
 export async function repairLoop(
   state: LineState,
-  opts: { base: string; firstPrompt: string; draftTitle: string; labels: string[]; draftBody?: string },
+  opts: {
+    base: string;
+    firstPrompt: string;
+    draftTitle: string;
+    labels: string[];
+    draftBody?: string;
+    /** Appended to every repair prompt (e.g. a fix PR's hard diff budget). */
+    repairNote?: string;
+  },
 ): Promise<LoopResult> {
   const { site } = state.record;
   const max = await MAX_REPAIRS();
@@ -617,7 +720,10 @@ export async function repairLoop(
       };
     }
 
-    const prompt = n === 0 && !lastReport ? opts.firstPrompt : prompts.repairPrompt(site, n, max, lastReport!);
+    const prompt =
+      n === 0 && !lastReport
+        ? opts.firstPrompt
+        : [prompts.repairPrompt(site, n, max, lastReport!), opts.repairNote].filter(Boolean).join('\n\n');
     const r = await stage(state, 'implement', prompt, state.implementSession ? { resume: state.implementSession } : {});
     state.implementSession = r.sessionId ?? undefined;
 
@@ -732,6 +838,7 @@ export async function resumeSite(site: string) {
     await git(`branch -D ${state.record.branch}`).catch(() => undefined);
     return newSite(site);
   }
+  if (state.record.kind === 'fix') return fixSite(site);
   return buildSite(site);
 }
 

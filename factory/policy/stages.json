@@ -42,6 +42,19 @@
       "description": "Implementation PR (auto-merge): src only. Any other diff disqualifies the PR.",
       "allow": ["sites/{site}/src/**"]
     },
+    "fix": {
+      "description": "Fix PR (a human merges): a failed regen's generated files plus a small src change by the implementation AI. The diff-budget gate caps the src change; it supersedes the regen PR.",
+      "allow": [
+        "sites/{site}/src/**",
+        "sites/{site}/astro.config.mjs",
+        "sites/{site}/tsconfig.json",
+        "sites/{site}/public/_headers",
+        "sites/{site}/public/favicon.svg",
+        "sites/{site}/public/robots.txt",
+        "sites/{site}/tests/acceptance/**",
+        "sites/{site}/tests/unit/**"
+      ]
+    },
     "regen": {
       "description": "Regeneration PR (auto-merge): only factory-generated files, rewritten after a generator change. The implementation gates prove the site still passes the new tests.",
       "allow": [

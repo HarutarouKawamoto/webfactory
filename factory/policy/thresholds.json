@@ -33,6 +33,11 @@
   "repair": {
     "maxRepairs": 3
   },
+  "fix": {
+    "$comment": "Fix PRs change a LIVE site after a regen failed. The diff-budget gate enforces these limits on src/ (a prompt only asks): existing files only, no adds/deletes/renames. Changed lines = added + deleted, so editing one line counts 2.",
+    "maxFiles": 3,
+    "maxChangedLines": 20
+  },
   "specReview": {
     "$comment": "After an AI-review veto the spec AI may revise the spec this many times before the PR goes to a human still vetoed.",
     "maxRevisions": 1

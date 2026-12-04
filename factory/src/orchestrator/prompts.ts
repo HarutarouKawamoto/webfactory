@@ -264,6 +264,43 @@ Finish with a short summary of what you built and the design direction you chose
 ${await inline([`briefs/${site}.yaml`])}
 `.trim();
 
+/** The hard limits of a fix, said the same way in the first prompt and every repair round. */
+export const fixBudgetNote = (site: string, budget: { maxFiles: number; maxChangedLines: number }) =>
+  `
+This site is LIVE. The diff-budget gate enforces, and no repair can undo: edit existing files in sites/${site}/src/ only
+(no new, deleted or renamed files), at most ${budget.maxFiles} file(s) and ${budget.maxChangedLines} changed lines in total
+(added + deleted, so editing one line counts 2). Over budget, the PR goes straight to a human.
+Do not refactor, restyle, reformat or "improve" anything the failure does not require.
+`.trim();
+
+/**
+ * A merged site failed its regen: a stricter factory caught a real gap. Smallest possible src fix,
+ * on top of the regen branch (the regenerated files are already there).
+ */
+export const fixPrompt = (
+  site: string,
+  regenPr: number,
+  report: GateReport,
+  budget: { maxFiles: number; maxChangedLines: number },
+) => {
+  const failed = report.gates.find((g) => g.status === 'fail');
+  return `
+Site "${site}" is live and approved. The factory has since become stricter, and the live code fails the
+regenerated checks of regen PR #${regenPr}. Make the smallest change in sites/${site}/src/ that fixes exactly this:
+
+Failed gate: ${failed?.name} — ${failed?.summary}
+\`\`\`
+${(failed?.details ?? '').slice(0, 7000)}
+\`\`\`
+
+${fixBudgetNote(site, budget)}
+
+Read only the files you need to change. Use the repair-playbook skill for this gate.
+If the failure cannot be fixed within the budget, change nothing and explain why in your final message.
+Run "npx astro check --root sites/${site}" before you finish. Finish with one line per file you changed and why.
+`.trim();
+};
+
 export const repairPrompt = (site: string, attempt: number, max: number, report: GateReport) => {
   const failed = report.gates.find((g) => g.status === 'fail');
   return `

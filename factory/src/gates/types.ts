@@ -10,6 +10,7 @@ export type GateName =
   | 'a11y'
   | 'security'
   | 'basics'
+  | 'diff-budget'
   | 'lighthouse';
 
 export type GateStatus = 'pass' | 'fail' | 'skip';
@@ -26,7 +27,8 @@ export interface GateResult {
   metrics?: Record<string, unknown>;
 }
 
-export type PrKind = 'spec' | 'implement' | 'regen';
+/** fix: a live site's regen failed; the implementation AI makes a small, budgeted src change on top. */
+export type PrKind = 'spec' | 'implement' | 'regen' | 'fix';
 
 export interface GateReport {
   site: string;
