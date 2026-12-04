@@ -1,0 +1,116 @@
+[
+  {
+    "id": "nb-01",
+    "name": "ノートPC NB-01",
+    "category": "ノートPC",
+    "available": true,
+    "location": "本社3F 総務部キャビネットA",
+    "spec": "14インチ・メモリ16GB・充電器付き",
+    "note": "社外への持ち出しは申請が必要です。"
+  },
+  {
+    "id": "nb-02",
+    "name": "ノートPC NB-02",
+    "category": "ノートPC",
+    "available": false,
+    "location": "本社3F 総務部キャビネットA",
+    "spec": "14インチ・メモリ16GB・充電器付き",
+    "note": "社外への持ち出しは申請が必要です。",
+    "borrower": "営業部 森下 遥",
+    "returnDue": "2027-01-22"
+  },
+  {
+    "id": "nb-03",
+    "name": "ノートPC NB-03",
+    "category": "ノートPC",
+    "available": true,
+    "location": "本社3F 総務部キャビネットA",
+    "spec": "13インチ・軽量モデル・USB-C充電器付き",
+    "note": "出張向けの軽量機です。"
+  },
+  {
+    "id": "nb-04",
+    "name": "ノートPC NB-04",
+    "category": "ノートPC",
+    "available": true,
+    "location": "本社3F 総務部キャビネットB",
+    "spec": "16インチ・メモリ32GB・動画編集ソフト入り",
+    "note": "動画編集向け。返却時にデータを消去してください。"
+  },
+  {
+    "id": "cm-01",
+    "name": "カメラ CM-01",
+    "category": "カメラ",
+    "available": false,
+    "location": "本社2F 広報室ロッカー",
+    "spec": "ミラーレス一眼・標準ズームレンズ・予備バッテリー2個",
+    "note": "SDカードは各自で用意してください。",
+    "borrower": "広報室 野々村 佑",
+    "returnDue": "2027-01-20"
+  },
+  {
+    "id": "cm-02",
+    "name": "カメラ CM-02",
+    "category": "カメラ",
+    "available": true,
+    "location": "本社2F 広報室ロッカー",
+    "spec": "ミラーレス一眼・単焦点レンズ・三脚付き",
+    "note": "商品撮影向けの構成です。"
+  },
+  {
+    "id": "cm-03",
+    "name": "カメラ CM-03",
+    "category": "カメラ",
+    "available": true,
+    "location": "本社2F 広報室ロッカー",
+    "spec": "アクションカメラ・防水ケース・マウント一式",
+    "note": "屋外イベントの記録向けです。"
+  },
+  {
+    "id": "pj-01",
+    "name": "プロジェクター PJ-01",
+    "category": "プロジェクター",
+    "available": true,
+    "location": "本社4F 会議室前 備品棚",
+    "spec": "3,000ルーメン・HDMIケーブル3m付き",
+    "note": "大会議室での利用を想定しています。"
+  },
+  {
+    "id": "pj-02",
+    "name": "プロジェクター PJ-02",
+    "category": "プロジェクター",
+    "available": false,
+    "location": "本社4F 会議室前 備品棚",
+    "spec": "モバイル型・バッテリー内蔵・USB-C接続",
+    "note": "社外の打ち合わせへの持ち出しが多い機材です。",
+    "borrower": "企画部 東雲 圭介",
+    "returnDue": "2027-01-18"
+  },
+  {
+    "id": "tb-01",
+    "name": "タブレット TB-01",
+    "category": "タブレット",
+    "available": true,
+    "location": "本社3F 総務部キャビネットB",
+    "spec": "11インチ・スタイラスペン付き",
+    "note": "展示会の受付用アプリが入っています。"
+  },
+  {
+    "id": "tb-02",
+    "name": "タブレット TB-02",
+    "category": "タブレット",
+    "available": true,
+    "location": "本社3F 総務部キャビネットB",
+    "spec": "11インチ・キーボードカバー付き",
+    "note": "打ち合わせ時の資料表示向けです。"
+  },
+  {
+    "id": "tb-03",
+    "name": "タブレット TB-03",
+    "category": "タブレット",
+    "available": true,
+    "location": "本社3F 総務部キャビネットB",
+    "spec": "8インチ・ストラップ付きケース",
+    "note": "倉庫での棚卸し用に使われています。"
+  }
+]

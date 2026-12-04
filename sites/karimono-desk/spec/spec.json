@@ -1,0 +1,378 @@
+{
+  "id": "karimono-desk",
+  "archetype": "prototype",
+  "title": "かりものデスク（備品貸し出し 試作）",
+  "description": "架空の会社「そらまめ製作所」の備品貸し出しを、備品一覧・予約・自分の予約の3画面で操作できる試作。紙の台帳をやめられるかを確かめるためのダミーデータ版です。",
+  "lang": "ja",
+  "audience": "総務の担当者と、備品を借りる社員",
+  "tone": "業務アプリらしく簡潔で、迷わない",
+  "pages": [
+    {
+      "path": "/",
+      "title": "備品一覧",
+      "purpose": "全12件の備品を、名前・種類・いま借りられるか付きで一覧し、種類で絞り込む",
+      "sections": [
+        {
+          "id": "prototype-notice",
+          "purpose": "すべての画面の上部に「これはダミーデータによる試作です」と表示する細い帯"
+        },
+        {
+          "id": "app-nav",
+          "purpose": "navigation「メインメニュー」にリンク「備品一覧」「自分の予約」。現在の画面に aria-current=\"page\""
+        },
+        {
+          "id": "filter",
+          "purpose": "combobox「種類」（選択肢: すべて・ノートPC・カメラ・プロジェクター・タブレット）と、表示中の件数を出す status「表示件数」（中身は「12件」のように値だけ）"
+        },
+        {
+          "id": "equipment-list",
+          "purpose": "備品ごとに article（名前は見出し＝備品名。例「ノートPC NB-01」）。中に備品名のリンク（予約画面 /equipment/<id>/ へ）、「種類：ノートPC」、置き場所、状態バッジ。バッジの文言は「貸し出し可」「貸し出し中」「予約済み」（自分が予約した備品）のいずれかを単独の要素に入れる。バッジ以外（凡例・説明文など）に、これらの語だけを入れた要素は置かない（件数がずれるため）"
+        }
+      ]
+    },
+    {
+      "path": "/equipment/[id]/",
+      "title": "備品の予約",
+      "purpose": "1件の備品の詳細を見て、貸出日と返却日を指定して予約する（備品1件につき1ページ）",
+      "sections": [
+        { "id": "prototype-notice", "purpose": "「これはダミーデータによる試作です」の帯" },
+        { "id": "app-nav", "purpose": "navigation「メインメニュー」" },
+        { "id": "equipment-detail", "purpose": "見出し（h1）に備品名、種類・置き場所・仕様・注意事項・状態" },
+        {
+          "id": "reserve-form",
+          "purpose": "借りられる備品のみ: textbox「貸出日」「返却日」（YYYY-MM-DD 形式の文字入力）とボタン「予約する」。誤りは alert「入力エラー」に文言だけを表示。予約すると /my/ へ移動する"
+        },
+        {
+          "id": "unavailable-reason",
+          "purpose": "貸し出し中・予約済みの備品: フォームとボタンを出さず、status「予約できない理由」に理由だけを表示（例「貸し出し中のため予約できません（返却予定 2027-01-20）」）"
+        }
+      ]
+    },
+    {
+      "path": "/my/",
+      "title": "自分の予約",
+      "purpose": "自分が予約した備品と期間を一覧し、取り消す",
+      "sections": [
+        { "id": "prototype-notice", "purpose": "「これはダミーデータによる試作です」の帯" },
+        { "id": "app-nav", "purpose": "navigation「メインメニュー」" },
+        {
+          "id": "reservation-list",
+          "purpose": "status「予約件数」（値だけ。例「1件」）。予約ごとに article（名前＝備品名）、中に「2027-01-15 〜 2027-01-16」の形の期間と、ボタン「<備品名> の予約を取り消す」。0件のときは「予約はまだありません」と表示"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "collection": "equipment",
+    "key": "id",
+    "fields": [
+      { "name": "id", "type": "string", "required": true },
+      { "name": "name", "type": "string", "required": true },
+      { "name": "category", "type": "string", "required": true },
+      { "name": "available", "type": "boolean", "required": true },
+      { "name": "location", "type": "string", "required": true },
+      { "name": "spec", "type": "string", "required": true },
+      { "name": "note", "type": "string", "required": true },
+      { "name": "borrower", "type": "string", "required": false },
+      { "name": "returnDue", "type": "string", "required": false }
+    ],
+    "minEntries": 12
+  },
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "備品一覧に12件が並び、9件が「貸し出し可」、3件が「貸し出し中」と表示される",
+      "kind": "normal",
+      "covers": [
+        "備品一覧で、各備品の名前・種類・いま借りられるかを表示する",
+        "すべての画面に「ダミーデータによる試作」であることを表示する"
+      ],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        { "target": { "text": "これはダミーデータによる試作です" }, "visible": true },
+        { "target": { "role": "status", "name": "表示件数" }, "text": "12件" },
+        { "target": { "text": "貸し出し可" }, "count": 9 },
+        { "target": { "text": "貸し出し中" }, "count": 3 },
+        { "target": { "role": "article", "name": "ノートPC NB-01" }, "text": "種類：ノートPC", "contains": true },
+        { "target": { "role": "article", "name": "ノートPC NB-01" }, "text": "貸し出し可", "contains": true },
+        { "target": { "role": "article", "name": "カメラ CM-01" }, "text": "種類：カメラ", "contains": true },
+        { "target": { "role": "article", "name": "カメラ CM-01" }, "text": "貸し出し中", "contains": true },
+        { "target": { "role": "article", "name": "ノートPC NB-01" }, "text": "ノートPC NB-01", "contains": true },
+        { "target": { "role": "article", "name": "カメラ CM-01" }, "text": "カメラ CM-01", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "種類「ノートPC」で絞り込むと「4件」になり、カメラは表示されない",
+      "kind": "normal",
+      "covers": ["種類で絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "種類" }, "value": "ノートPC" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示件数" }, "text": "4件" },
+        { "target": { "text": "貸し出し可" }, "count": 3 },
+        { "target": { "text": "貸し出し中" }, "count": 1 },
+        { "target": { "role": "article", "name": "ノートPC NB-04" }, "visible": true },
+        { "target": { "role": "article", "name": "カメラ CM-02" }, "hidden": true },
+        { "target": { "role": "article", "name": "ノートPC NB-04" }, "text": "ノートPC NB-04", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "title": "種類「カメラ」で絞り込むと「3件」になり、ノートPCは表示されない",
+      "kind": "normal",
+      "covers": ["種類で絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "種類" }, "value": "カメラ" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示件数" }, "text": "3件" },
+        { "target": { "text": "貸し出し可" }, "count": 2 },
+        { "target": { "text": "貸し出し中" }, "count": 1 },
+        { "target": { "role": "article", "name": "カメラ CM-03" }, "visible": true },
+        { "target": { "role": "article", "name": "ノートPC NB-01" }, "hidden": true },
+        { "target": { "role": "article", "name": "カメラ CM-03" }, "text": "カメラ CM-03", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "title": "スマホで種類「プロジェクター」→「2件」、続けて「すべて」に戻すと「12件」",
+      "kind": "boundary",
+      "covers": ["種類で絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "viewport": "mobile",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "種類" }, "value": "プロジェクター" },
+        { "action": "select", "target": { "role": "combobox", "name": "種類" }, "value": "すべて" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "表示件数" }, "text": "12件" },
+        { "target": { "text": "貸し出し可" }, "count": 9 },
+        { "target": { "text": "貸し出し中" }, "count": 3 },
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "visible": true },
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "text": "プロジェクター PJ-02", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-14",
+      "title": "種類「プロジェクター」で絞り込むと「2件」（貸し出し可1件・貸し出し中1件）になり、タブレットは表示されない",
+      "kind": "normal",
+      "covers": ["種類で絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "種類" }, "value": "プロジェクター" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示件数" }, "text": "2件" },
+        { "target": { "text": "貸し出し可" }, "count": 1 },
+        { "target": { "text": "貸し出し中" }, "count": 1 },
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "visible": true },
+        { "target": { "role": "article", "name": "タブレット TB-01" }, "hidden": true },
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "text": "プロジェクター PJ-02", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "title": "種類「タブレット」で絞り込むと「3件」になり、プロジェクターは表示されない",
+      "kind": "normal",
+      "covers": ["種類で絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "種類" }, "value": "タブレット" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示件数" }, "text": "3件" },
+        { "target": { "text": "貸し出し可" }, "count": 3 },
+        { "target": { "text": "貸し出し中" }, "count": 0 },
+        { "target": { "role": "article", "name": "タブレット TB-02" }, "visible": true },
+        { "target": { "role": "article", "name": "プロジェクター PJ-01" }, "hidden": true },
+        { "target": { "role": "article", "name": "タブレット TB-02" }, "text": "タブレット TB-02", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "title": "一覧で「ノートPC NB-01」を選び 2027-01-15〜2027-01-16 で予約すると、自分の予約に1件追加される",
+      "kind": "normal",
+      "covers": [
+        "借りられる備品を選び、日付を指定して予約すると、自分の予約に追加される",
+        "すべての画面に「ダミーデータによる試作」であることを表示する"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "click", "target": { "role": "link", "name": "ノートPC NB-01" } },
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-01-15" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-01-16" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } }
+      ],
+      "expect": [
+        { "url": "/my/" },
+        { "target": { "role": "status", "name": "予約件数" }, "text": "1件" },
+        {
+          "target": { "role": "article", "name": "ノートPC NB-01" },
+          "text": "2027-01-15 〜 2027-01-16",
+          "contains": true
+        },
+        { "target": { "role": "button", "name": "ノートPC NB-01 の予約を取り消す" }, "visible": true },
+        { "target": { "text": "これはダミーデータによる試作です" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "title": "貸出日と返却日が同じ日（2027-01-15）でも予約でき、「2027-01-15 〜 2027-01-15」と表示される",
+      "kind": "boundary",
+      "covers": ["借りられる備品を選び、日付を指定して予約すると、自分の予約に追加される"],
+      "page": "/equipment/cm-02/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-01-15" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-01-15" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } }
+      ],
+      "expect": [
+        { "url": "/my/" },
+        { "target": { "role": "status", "name": "予約件数" }, "text": "1件" },
+        {
+          "target": { "role": "article", "name": "カメラ CM-02" },
+          "text": "2027-01-15 〜 2027-01-15",
+          "contains": true
+        }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "title": "貸出日を空のまま「予約する」を押すと「貸出日を入力してください」と出て、画面は移動しない",
+      "kind": "error",
+      "covers": ["借りられる備品を選び、日付を指定して予約すると、自分の予約に追加される"],
+      "page": "/equipment/nb-03/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-01-16" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } }
+      ],
+      "expect": [
+        { "url": "/equipment/nb-03/" },
+        { "target": { "role": "alert", "name": "入力エラー" }, "text": "貸出日を入力してください" }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "title": "返却日（2027-01-14）が貸出日（2027-01-15）より前だとエラーになり、予約は追加されない",
+      "kind": "error",
+      "covers": ["借りられる備品を選び、日付を指定して予約すると、自分の予約に追加される"],
+      "page": "/equipment/nb-03/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-01-15" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-01-14" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } }
+      ],
+      "expect": [
+        { "url": "/equipment/nb-03/" },
+        {
+          "target": { "role": "alert", "name": "入力エラー" },
+          "text": "返却日は貸出日と同じ日か、それより後の日付にしてください"
+        }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "title": "貸し出し中の「カメラ CM-01」は予約ボタンがなく、「貸し出し中のため予約できません（返却予定 2027-01-20）」と出る",
+      "kind": "error",
+      "covers": [
+        "貸し出し中の備品は予約できず、その理由を表示する",
+        "すべての画面に「ダミーデータによる試作」であることを表示する"
+      ],
+      "page": "/equipment/cm-01/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "カメラ CM-01" }, "visible": true },
+        {
+          "target": { "role": "status", "name": "予約できない理由" },
+          "text": "貸し出し中のため予約できません（返却予定 2027-01-20）"
+        },
+        { "target": { "role": "button", "name": "予約する" }, "hidden": true },
+        { "target": { "role": "textbox", "name": "貸出日" }, "hidden": true },
+        { "target": { "text": "これはダミーデータによる試作です" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "title": "「タブレット TB-01」を予約して一覧に戻ると「予約済み」になり、「貸し出し可」は8件に減る",
+      "kind": "normal",
+      "covers": ["借りられる備品を選び、日付を指定して予約すると、自分の予約に追加される"],
+      "page": "/equipment/tb-01/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-02-01" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-02-03" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } },
+        { "action": "click", "target": { "role": "link", "name": "備品一覧" } }
+      ],
+      "expect": [
+        { "url": "/" },
+        { "target": { "role": "article", "name": "タブレット TB-01" }, "text": "予約済み", "contains": true },
+        { "target": { "text": "貸し出し可" }, "count": 8 },
+        { "target": { "text": "予約済み" }, "count": 1 }
+      ]
+    },
+    {
+      "id": "AC-12",
+      "title": "「タブレット TB-01」の予約を取り消すと、一覧で再び「貸し出し可」（9件）に戻る",
+      "kind": "normal",
+      "covers": ["自分の予約を取り消すと、その備品がまた借りられる状態に戻る"],
+      "page": "/equipment/tb-01/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-02-01" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-02-03" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } },
+        { "action": "click", "target": { "role": "button", "name": "タブレット TB-01 の予約を取り消す" } },
+        { "action": "click", "target": { "role": "link", "name": "備品一覧" } }
+      ],
+      "expect": [
+        { "url": "/" },
+        { "target": { "role": "article", "name": "タブレット TB-01" }, "text": "貸し出し可", "contains": true },
+        { "target": { "text": "貸し出し可" }, "count": 9 },
+        { "target": { "text": "予約済み" }, "count": 0 }
+      ]
+    },
+    {
+      "id": "AC-13",
+      "title": "予約を取り消すと自分の予約は「0件」になり「予約はまだありません」と表示される",
+      "kind": "boundary",
+      "covers": ["自分の予約を取り消すと、その備品がまた借りられる状態に戻る"],
+      "page": "/equipment/tb-01/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-02-01" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-02-03" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } },
+        { "action": "click", "target": { "role": "button", "name": "タブレット TB-01 の予約を取り消す" } }
+      ],
+      "expect": [
+        { "url": "/my/" },
+        { "target": { "role": "status", "name": "予約件数" }, "text": "0件" },
+        { "target": { "text": "予約はまだありません" }, "visible": true },
+        { "target": { "role": "article", "name": "タブレット TB-01" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-15",
+      "title": "「タブレット TB-01」の予約を取り消した後に開き直すと、また「貸出日」の入力欄と「予約する」ボタンが出る",
+      "kind": "normal",
+      "covers": ["自分の予約を取り消すと、その備品がまた借りられる状態に戻る"],
+      "page": "/equipment/tb-01/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-02-01" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-02-03" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } },
+        { "action": "click", "target": { "role": "button", "name": "タブレット TB-01 の予約を取り消す" } },
+        { "action": "click", "target": { "role": "link", "name": "備品一覧" } },
+        { "action": "click", "target": { "role": "link", "name": "タブレット TB-01" } }
+      ],
+      "expect": [
+        { "url": "/equipment/tb-01/" },
+        { "target": { "role": "textbox", "name": "貸出日" }, "visible": true },
+        { "target": { "role": "button", "name": "予約する" }, "visible": true },
+        { "target": { "role": "status", "name": "予約できない理由" }, "hidden": true }
+      ]
+    }
+  ],
+  "nonGoals": [
+    "ログイン・利用者の切り替え（「自分」は1人の架空社員に固定）",
+    "サーバーへの保存（予約はブラウザ内だけに保持し、他の人には共有されない）",
+    "日付の重複チェックや予約カレンダー表示（予約した備品はその時点で「予約済み」になる）",
+    "総務担当者向けの貸し出し・返却の登録画面",
+    "検索エンジンへの掲載（noindex）"
+  ]
+}
