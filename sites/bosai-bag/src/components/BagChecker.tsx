@@ -330,15 +330,13 @@ export default function BagChecker() {
                     id={id}
                     type="checkbox"
                     value={item}
+                    aria-label={`${item}を用意した`}
                     checked={isOn}
                     class="check-box"
                     onChange={(e) => toggle(item, e.currentTarget.checked)}
                   />
                   <span class="min-w-0">
-                    <span class={`block font-semibold ${isOn ? 'text-muted line-through' : 'text-ink'}`}>
-                      {item}
-                      <span class="sr-only">を用意した</span>
-                    </span>
+                    <span class={`block font-semibold ${isOn ? 'text-muted line-through' : 'text-ink'}`}>{item}</span>
                     <span class="block text-xs text-muted" aria-hidden="true">
                       {ITEM_NOTES[item]}
                     </span>
