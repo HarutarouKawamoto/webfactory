@@ -1,1 +1,89 @@
 @import 'tailwindcss';
+
+/* ポケットハコ — やさしい紙の箱。生成りの地に深い若葉色のインク、
+   あんず色をひとつだけアクセントに。お金の不安をあおる赤は使わない。 */
+@theme {
+  --color-paper: #fbf6ec;
+  --color-card: #fffdf8;
+  --color-tint: #f1ead9;
+  --color-ink: #213229;
+  --color-muted: #55615a;
+  --color-leaf: #2c6a4c;
+  --color-leaf-soft: #dcebdf;
+  --color-apricot: #b4461f;
+  --color-apricot-deep: #93391a;
+  --color-apricot-soft: #f8e1cf;
+  --color-line: #ded3bd;
+
+  --font-sans:
+    'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', system-ui,
+    -apple-system, sans-serif;
+  --font-num: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-leaf);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 999px;
+    background: var(--color-apricot);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    box-shadow: 0 4px 0 var(--color-apricot-deep);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+  .cta:hover {
+    transform: translateY(1px);
+    box-shadow: 0 3px 0 var(--color-apricot-deep);
+  }
+  .cta:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--color-apricot-deep);
+  }
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--color-leaf);
+  }
+  .tabnum {
+    font-variant-numeric: tabular-nums;
+  }
+}

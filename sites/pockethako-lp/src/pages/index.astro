@@ -1,8 +1,7 @@
 ---
-import Base from './../layouts/Base.astro';
+// 既定の入口は A案と同じ内容。検索エンジンには /a/ を正として伝える。
+import LandingPage from '../components/LandingPage.astro';
+import { variants } from '../data/content';
 ---
 
-<Base title="未実装" description="架空の家計簿アプリ「ポケットハコ」の無料体験申込LP。レシートを撮るだけの手軽さを推すA案と、月末に使いすぎがひと目でわかる安心感を推すB案を比べる。">
-  <!-- TODO(implement): 既定の入口。A案と同じ内容を表示する（canonicalは/a/）。 -->
-  <!-- section#hero: A案と同じヒーロー。アプリ名の表記「家計簿アプリ ポケットハコ」、h1、A案リード文、申込リンク「30日間無料で試す」。以下の各セクションもA案と同じ -->
-</Base>
+<LandingPage variant={variants.a} canonical="/a/" />

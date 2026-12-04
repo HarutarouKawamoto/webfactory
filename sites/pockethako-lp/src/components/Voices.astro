@@ -1,0 +1,46 @@
+---
+import { voices, features, type Variant } from '../data/content';
+import FeatureIcon from './FeatureIcon.astro';
+
+interface Props {
+  variant: Variant;
+}
+const { variant } = Astro.props;
+const list = variant.voiceOrder.map((id) => voices[id]);
+---
+
+<section id="voices" aria-labelledby="voices-title" class="bg-leaf text-paper">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24">
+    <p class="text-[0.8125rem] font-bold tracking-[0.12em] text-leaf-soft">VOICES</p>
+    <h2 id="voices-title" class="mt-2 text-2xl font-bold sm:text-3xl">
+      続けている人の声
+    </h2>
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      {list.map((v, i) => (
+        <article
+          aria-label={v.name}
+          class={`rounded-3xl bg-card p-6 text-ink sm:p-8 ${i === 0 ? 'md:row-span-2 md:flex md:flex-col md:justify-between' : ''}`}
+        >
+          <div>
+            <svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true" focusable="false">
+              <path
+                d="M0 28V16C0 7 5 1.5 14 0l2 4c-5 1.5-7.5 4.5-8 9h8v15zm22 0V16c0-9 5-14.5 14-16l2 4c-5 1.5-7.5 4.5-8 9h8v15z"
+                fill="var(--color-apricot)"
+              />
+            </svg>
+            <p class={`mt-4 font-bold ${i === 0 ? 'text-xl leading-[1.8] sm:text-2xl' : 'text-lg'}`}>{v.quote}</p>
+          </div>
+          <div class="mt-6 flex items-center gap-3 border-t border-line pt-4">
+            <FeatureIcon id={v.topic} />
+            <div>
+              <h3 class="font-bold">{v.name}</h3>
+              <p class="text-sm text-muted">{v.profile}</p>
+              <p class="text-xs text-muted">よく使う機能：{features[v.topic].name}</p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="mt-6 text-xs text-leaf-soft">※ 掲載している利用者の声とお名前は、すべて架空のものです。</p>
+  </div>
+</section>

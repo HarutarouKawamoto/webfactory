@@ -1,0 +1,33 @@
+---
+import { features, type Variant } from '../data/content';
+import FeatureIcon from './FeatureIcon.astro';
+
+interface Props {
+  variant: Variant;
+}
+const { variant } = Astro.props;
+const list = variant.featureOrder.map((id) => features[id]);
+---
+
+<section id="features" aria-labelledby="features-title" class="bg-tint">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24">
+    <p class="eyebrow">FEATURES</p>
+    <h2 id="features-title" class="mt-2 text-2xl font-bold sm:text-3xl">
+      {variant.featuresHeading}
+    </h2>
+    <div class="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
+      {list.map((f, i) => (
+        <article aria-label={f.name} class="border-t-2 border-ink pt-5">
+          <div class="flex items-start justify-between gap-4">
+            <FeatureIcon id={f.id} />
+            <span class="font-num text-4xl font-bold text-apricot tabnum" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+          </div>
+          <h3 class="mt-4 text-lg font-bold">{f.name}</h3>
+          <p class="mt-2 text-muted">{f.body}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,8 +1,35 @@
 ---
 import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import BoxMark from '../../components/BoxMark.astro';
 ---
 
-<Base title="未実装" description="架空の家計簿アプリ「ポケットハコ」の無料体験申込LP。レシートを撮るだけの手軽さを推すA案と、月末に使いすぎがひと目でわかる安心感を推すB案を比べる。">
-  <!-- TODO(implement): 申込リンクの遷移先。無料体験の内容と受付開始の案内を示す（実際の申込処理はしない）。 -->
-  <!-- section#notice: h1「無料体験のお申し込み」、案内文「プレミアムの全機能を30日間無料でお試しいただけます。」と「お申し込みの受付は近日開始します。」（それぞれ1つの要素）、トップへ戻るリンク「トップへ戻る」 -->
+<Base
+  title="無料体験のお申し込み — ポケットハコ"
+  description="家計簿アプリ「ポケットハコ」の30日間無料体験のご案内。プレミアムの全機能をお試しいただけます。お申し込みの受付は近日開始します（架空のアプリです）。"
+>
+  <SiteHeader slot="header" nav={false} />
+  <section id="notice" aria-labelledby="notice-title" class="px-5 py-16 sm:px-8 md:py-24">
+    <div class="mx-auto max-w-2xl rounded-[2rem] border border-line bg-card px-6 py-10 sm:px-12 sm:py-14">
+      <BoxMark size={56} />
+      <h1 id="notice-title" class="mt-6 text-3xl font-bold sm:text-4xl">
+        無料体験のお申し込み
+      </h1>
+      <p class="mt-5 text-lg">プレミアムの全機能を30日間無料でお試しいただけます。</p>
+      <p class="mt-3 inline-block rounded-full bg-leaf-soft px-4 py-1 font-bold text-leaf">
+        お申し込みの受付は近日開始します。
+      </p>
+      <ul class="mt-8 space-y-2 border-t border-line pt-6 text-sm text-muted">
+        <li>・体験期間が終わると、自動で無料プランに戻ります。</li>
+        <li>・クレジットカードや銀行口座の登録はいりません。</li>
+      </ul>
+      <p class="mt-8">
+        <a href="/" class="font-bold text-leaf underline underline-offset-4">
+          トップへ戻る
+        </a>
+      </p>
+    </div>
+  </section>
+  <SiteFooter slot="footer" />
 </Base>
