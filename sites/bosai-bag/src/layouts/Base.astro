@@ -15,11 +15,52 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#f5f2ea" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main id="main">
+    <header class="border-b border-line">
+      <div class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-5 sm:px-6">
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 48 48"
+          width="44"
+          height="44"
+          class="shrink-0 text-accent"
+        >
+          <path
+            d="M17 12a7 7 0 0 1 14 0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          ></path>
+          <rect x="7" y="12" width="34" height="30" rx="6" fill="currentColor"></rect>
+          <rect x="15" y="24" width="18" height="11" rx="2" fill="var(--color-paper)"></rect>
+          <path
+            d="M19 29.5l3.5 3.5 6.5-7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold tracking-wide text-accent">家庭の防災メモ</p>
+          <slot name="title" />
+        </div>
+      </div>
+    </header>
+    <main id="main" class="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:py-10">
       <slot />
     </main>
+    <footer class="border-t border-line">
+      <p class="mx-auto max-w-5xl px-4 py-5 text-xs text-muted sm:px-6">
+        数値は一般的な目安です。ご家庭の事情に合わせて調整してください。・
+        入力内容はこの画面の中だけで使われ、保存されません。
+      </p>
+    </footer>
   </body>
 </html>
