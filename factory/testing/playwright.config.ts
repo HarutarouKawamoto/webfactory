@@ -1,6 +1,6 @@
 // Playwright config used by the gate runner for one site at a time (SITE env var).
-// Projects map to gates: "acceptance" (approved examples + extra tests + console guard)
-// and "a11y" (axe on every static page). The site is served from dist/ with its _headers.
+// Projects map to gates: "acceptance" (approved examples + extra tests + console guard),
+// "a11y" (axe on every static page) and "basics" (no sideways scrolling at 375px). The site is served from dist/ with its _headers.
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 
@@ -46,5 +46,9 @@ export default defineConfig({
       testMatch: ['acceptance/**/*.spec.ts', 'extra/**/*.spec.ts'],
     },
     { name: 'a11y', testDir: path.join(root, 'factory', 'testing'), testMatch: ['a11y.spec.ts'] },
+    // basics gate, browser half: no horizontal overflow at 375px on any page.
+    { name: 'basics', testDir: path.join(root, 'factory', 'testing'), testMatch: ['basics.spec.ts'] },
+    // Not a gate: screenshots attached to the PR for the human (gates.yml -> screens.yml).
+    { name: 'screens', testDir: path.join(root, 'factory', 'testing'), testMatch: ['screens.spec.ts'] },
   ],
 });

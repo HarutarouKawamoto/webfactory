@@ -4,19 +4,13 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect } from './fixtures';
+import { sitePaths } from './pages';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
-const site = process.env.SITE!;
-const spec = JSON.parse(readFileSync(path.join(root, 'sites', site, 'spec', 'spec.json'), 'utf8'));
 const thresholds = JSON.parse(readFileSync(path.join(root, 'factory', 'policy', 'thresholds.json'), 'utf8'));
 
 /** Static pages from the spec, plus the concrete paths used by acceptance examples (covers dynamic routes). */
-const paths: string[] = [
-  ...new Set<string>([
-    ...spec.pages.map((p: { path: string }) => p.path).filter((p: string) => !p.includes('[')),
-    ...spec.acceptance.map((a: { page: string }) => a.page),
-  ]),
-];
+const paths = sitePaths(process.env.SITE!);
 
 for (const pagePath of paths) {
   test(`axe ${pagePath}`, async ({ page }) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
 
-import { checkCommand, checkPullRequest, checkWrite, globToRegExp } from '../policy/policy.mjs';
+import { checkCommand, checkPullRequest, checkWrite, globToRegExp, loadPolicy } from '../policy/policy.mjs';
 
 const repoRoot = path.resolve('/repo');
 const write = (stage: string, file: string, site = 'meeting-cost') =>
@@ -113,5 +113,27 @@ describe('PR region gate', () => {
       'sites/toriwa-devconf/spec/spec.json',
       'sites/toriwa-devconf/tests/extra/edge-cases.spec.ts',
     ]);
+  });
+
+  it('the generated favicon and robots.txt are regen territory — not the implementation PR, not other public files', () => {
+    const files = ['sites/toriwa-devconf/public/favicon.svg', 'sites/toriwa-devconf/public/robots.txt'];
+    expect(checkPullRequest({ kind: 'regen', site: 'toriwa-devconf', changedFiles: files }).ok).toBe(true);
+    expect(checkPullRequest({ kind: 'implement', site: 'toriwa-devconf', changedFiles: files }).violations).toEqual(
+      files,
+    );
+    expect(
+      checkPullRequest({
+        kind: 'regen',
+        site: 'toriwa-devconf',
+        changedFiles: ['sites/toriwa-devconf/public/og.png'],
+      }).ok,
+    ).toBe(false);
+    expect(write('implement', 'sites/meeting-cost/public/favicon.svg')).toBe(false);
+  });
+
+  it('every generated file can be rewritten by a regen PR', () => {
+    const policy = loadPolicy();
+    const files = policy.generatedFiles.map((g) => g.replaceAll('{site}', 'x1').replace('**', 'generated.spec.ts'));
+    expect(checkPullRequest({ kind: 'regen', site: 'x1', changedFiles: files, policy }).violations).toEqual([]);
   });
 });

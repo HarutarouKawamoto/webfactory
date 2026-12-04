@@ -1,6 +1,6 @@
 ---
 name: repair-playbook
-description: Maps each webfactory CI gate failure (static, unit, build, security, acceptance, a11y, lighthouse) to likely causes and fixes inside src/. Use in implementation repair rounds.
+description: Maps each webfactory CI gate failure (static, unit, build, security, basics, acceptance, a11y, lighthouse) to likely causes and fixes inside src/. Use in implementation repair rounds.
 ---
 
 # Repair playbook
@@ -26,6 +26,20 @@ Fix the **first** failing gate only; later gates did not run. Keep the diff smal
 
 - Third-party `<script src>` / stylesheet → remove; everything must be self-hosted.
 - Inline `on*=` handlers → move to a `<script>` or a Preact island.
+
+## basics (404, titles, OG tags, 375px overflow)
+
+The factory's build step already adds the favicon, robots.txt, sitemap, canonical/OG tags and a plain
+404 — those findings mean the source they are built from is missing.
+
+- `<title> is missing or empty` / `<meta name="description"> is missing` → pass `title` and `description`
+  to the layout on that page (`missing og:description` goes away with it).
+- `N pages share the title/description "…"` → make each page's value unique; on detail pages build it
+  from the entry (`${entry.name}｜サイト名`). A page that only repeats another one (e.g. `/` = `/a/`) may
+  declare `<link rel="canonical" href="…/a/">` instead.
+- `horizontal overflow at 375px … <div.grid-cols-3> reaches 512px` → that element is wider than a phone:
+  stack columns below `sm:`/`md:`, drop fixed widths (`w-[600px]`, `min-w-*`), let tables scroll inside an
+  `overflow-x-auto` wrapper, break long strings (`break-words`, `break-all` for URLs/IDs).
 
 ## acceptance (Playwright + console guard)
 

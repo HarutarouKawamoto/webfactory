@@ -9,6 +9,8 @@ import { loadBrief, loadSpec, readJson, ValidationError } from '../io.js';
 import { p, repoRoot } from '../paths.js';
 import type { Spec } from '../schema/spec.js';
 import { lintSpec } from '../schema/spec-lint.js';
+import { pagePathOf } from '../../astro/site-basics.mjs';
+import { checkBasics } from './basics.js';
 import type { GateContext, GateResult } from './types.js';
 
 type Check = (ctx: GateContext) => Promise<Omit<GateResult, 'name' | 'durationMs'>>;
@@ -153,7 +155,7 @@ const stripAnsi = (s: string) =>
     .map((part, i) => (i === 0 ? part : part.replace(/^\[[0-9;]*m/, '')))
     .join('');
 
-async function playwright(site: string, project: 'acceptance' | 'a11y', { expectRed = false } = {}) {
+async function playwright(site: string, project: 'acceptance' | 'a11y' | 'basics', { expectRed = false } = {}) {
   const r = await run(`npx playwright test --config factory/testing/playwright.config.ts --project ${project}`, {
     // Red check: every test is expected to fail on the empty scaffold, so let it fail fast.
     env: { SITE: site, ...(expectRed ? { FACTORY_EXPECT_RED: '1' } : {}) },
@@ -207,6 +209,35 @@ async function listFiles(dir: string, ext: RegExp): Promise<string[]> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   return entries.filter((e) => e.isFile() && ext.test(e.name)).map((e) => path.join(e.parentPath, e.name));
 }
+
+/**
+ * Basics: what every site needs whatever its archetype — a 404 page, robots.txt, a favicon, a unique
+ * title and description and the OG tags on every page (static, seconds), and no sideways scrolling
+ * on a 375px phone (browser). The factory's build step supplies 404/OG/sitemap; the implementation
+ * supplies titles, descriptions and a layout that fits.
+ */
+export const basics: Check = async ({ site }) => {
+  const dist = p.dist(site);
+  const html = await listFiles(dist, /\.html$/);
+  if (!html.length) return fail('no built HTML to inspect (did the build run?)');
+  const pages = await Promise.all(
+    html.map(async (file) => ({ path: pagePathOf(path.relative(dist, file)), html: await readFile(file, 'utf8') })),
+  );
+  const top = new Set(await readdir(dist));
+  const problems = checkBasics(pages, top);
+  if (problems.length)
+    return fail(`${problems.length} basic page-quality problem(s)`, problems.slice(0, 30).join('\n'));
+  const { exec, results } = await playwright(site, 'basics');
+  const failed = results.filter((r) => r.status !== 'passed');
+  if (exec.code !== 0 || failed.length)
+    return fail(
+      `horizontal overflow at 375px on ${failed.length} page(s)`,
+      describeFailures(results) || tail(exec.output),
+    );
+  return ok(
+    `404, robots.txt, favicon, unique titles/descriptions and OG tags on ${pages.length} page(s); no overflow at 375px on ${results.length}`,
+  );
+};
 
 const SECRET_PATTERNS: [string, RegExp][] = [
   ['AWS access key', /AKIA[0-9A-Z]{16}/],

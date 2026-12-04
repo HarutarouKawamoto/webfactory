@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { locator, renderAcceptanceSpec, renderTestCaseTable, urlPattern } from '../src/generator/tests.js';
-import { stubFiles } from '../src/generator/scaffold.js';
+import { FAVICON_COLORS, factoryOwnedFiles, pagesDomain, stubFiles } from '../src/generator/scaffold.js';
 import { SpecSchema, type Spec } from '../src/schema/spec.js';
 
 // The golden fixture's spec, with the first example's expectations swapped for the case under test.
@@ -128,5 +128,59 @@ describe('prototype: dummy records in spec/data with dynamic detail pages', () =
     const stub = stubFiles(prototype(meetings)).get('sites/golden-counter/src/pages/meetings/[id]/index.astro');
     expect(stub).toContain(`import entries from '../../../../spec/data/meetings.json';`);
     expect(stub).toContain('params: { id: entry.id }');
+  });
+});
+
+describe('generator: per-site favicon and robots.txt are factory-owned', () => {
+  const spec = (patch: Record<string, unknown> = {}) => SpecSchema.parse({ ...structuredClone(golden), ...patch });
+  const owned = (s: Spec) => factoryOwnedFiles(s);
+
+  it('is deterministic: the title’s first character on a colour picked by the site id', () => {
+    const a = owned(spec()).get('sites/golden-counter/public/favicon.svg');
+    expect(a).toBe(owned(spec()).get('sites/golden-counter/public/favicon.svg'));
+    expect(a).toContain('>文</text>');
+    expect(FAVICON_COLORS.some((c) => a?.includes(`fill="${c}"`))).toBe(true);
+    // Another id may land on another colour; latin initials are upper-cased; markup is escaped.
+    expect(owned(spec({ title: 'sorami <notes>' })).get('sites/golden-counter/public/favicon.svg')).toContain(
+      '>S</text>',
+    );
+    expect(owned(spec({ title: '<タグ>' })).get('sites/golden-counter/public/favicon.svg')).toContain('>&lt;</text>');
+  });
+
+  it('every tile colour keeps white text at WCAG AA (≥ 4.5:1)', () => {
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const c of FAVICON_COLORS) expect(1.05 / (lum(c) + 0.05), c).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('robots.txt points search engines at the sitemap — and keeps a prototype out (noindex)', () => {
+    expect(owned(spec()).get('sites/golden-counter/public/robots.txt')).toBe(
+      `User-agent: *\nAllow: /\n\nSitemap: https://${pagesDomain('golden-counter')}/sitemap.xml\n`,
+    );
+    const proto = owned(spec({ archetype: 'prototype', logic: undefined })).get(
+      'sites/golden-counter/public/robots.txt',
+    );
+    expect(proto).toContain('Disallow: /');
+    expect(proto).not.toContain('Sitemap');
+  });
+
+  it('the config wires the factory build step, with no sitemap for a prototype', () => {
+    const config = owned(spec()).get('sites/golden-counter/astro.config.mjs')!;
+    expect(config).toContain(`import siteBasics from '../../factory/astro/site-basics.mjs';`);
+    expect(config).toContain(
+      `integrations: [preact(), siteBasics({"title":"文字数カウンター","lang":"ja","locale":"ja_JP","sitemap":true})],`,
+    );
+    expect(
+      owned(spec({ archetype: 'prototype', logic: undefined })).get('sites/golden-counter/astro.config.mjs'),
+    ).toContain('"sitemap":false');
+  });
+
+  it('src stubs no longer carry the favicon (it is regenerated, never hand-made)', () => {
+    expect([...stubFiles(spec()).keys()].some((f) => f.includes('public/'))).toBe(false);
   });
 });
