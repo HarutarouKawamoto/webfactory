@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import entries from '../../../../spec/data/equipment.json';
+
+export function getStaticPaths() {
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+---
+
+<Base title="未実装" description="架空の会社「そらまめ製作所」の備品貸し出しを、備品一覧・予約・自分の予約の3画面で操作できる試作。紙の台帳をやめられるかを確かめるためのダミーデータ版です。">
+  <!-- TODO(implement): 1件の備品の詳細を見て、貸出日と返却日を指定して予約する（備品1件につき1ページ） -->
+  <!-- section#prototype-notice: 「これはダミーデータによる試作です」の帯 -->
+  <!-- section#app-nav: navigation「メインメニュー」 -->
+  <!-- section#equipment-detail: 見出し（h1）に備品名、種類・置き場所・仕様・注意事項・状態 -->
+  <!-- section#reserve-form: 借りられる備品のみ: textbox「貸出日」「返却日」（YYYY-MM-DD 形式の文字入力）とボタン「予約する」。誤りは alert「入力エラー」に文言だけを表示。予約すると /my/ へ移動する -->
+  <!-- section#unavailable-reason: 貸し出し中・予約済みの備品: フォームとボタンを出さず、status「予約できない理由」に理由だけを表示（例「貸し出し中のため予約できません（返却予定 2027-01-20）」） -->
+</Base>
