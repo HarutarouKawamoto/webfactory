@@ -17,9 +17,12 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class="min-h-dvh overflow-x-hidden">
     <main id="main">
       <slot />
     </main>
+    <footer class="mx-auto mt-12 max-w-5xl border-t border-rule px-4 py-5 text-xs text-muted">
+      計算はブラウザの中だけで完結し、入力した金額はどこにも送信されません。
+    </footer>
   </body>
 </html>

@@ -1,1 +1,68 @@
 @import 'tailwindcss';
+
+@theme {
+  /* 居酒屋の伝票: 生成りの紙・墨・柿色 */
+  --color-paper: #f7f0e3;
+  --color-slip: #fffdf8;
+  --color-ink: #2a2118;
+  --color-muted: #6b5d4f;
+  --color-kaki: #9c3814;
+  --color-kaki-soft: #f6dccd;
+  --color-rule: #d9cbb4;
+
+  --font-sans: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+  --font-num: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-kaki);
+    outline-offset: 2px;
+  }
+
+  /* 選択中のラジオは墨地の上にあるので、文字色（生成り）でリングを描く */
+  input[type='radio']:focus-visible {
+    outline-color: currentColor;
+  }
+
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer components {
+  .field {
+    width: 100%;
+    min-width: 0;
+    border: 2px solid var(--color-ink);
+    border-radius: 0.5rem;
+    background: var(--color-slip);
+    padding: 0.4rem 0.6rem;
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.25rem;
+  }
+
+  .slip {
+    background: var(--color-slip);
+    border: 2px solid var(--color-ink);
+    border-radius: 0.25rem;
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+
+  .num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
