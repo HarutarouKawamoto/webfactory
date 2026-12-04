@@ -7,6 +7,7 @@ import {
   basics,
   acceptance,
   build,
+  diffBudget,
   generated,
   lighthouse,
   redCheck,
@@ -29,6 +30,20 @@ const PIPELINES: Record<PrKind, [GateName, (ctx: GateContext) => ReturnType<type
   ],
   implement: [
     ['region', region],
+    ['generated', generated],
+    ['static', staticCheck],
+    ['unit', unit],
+    ['build', build],
+    ['security', security],
+    ['basics', basics],
+    ['acceptance', acceptance],
+    ['a11y', a11y],
+    ['lighthouse', lighthouse],
+  ],
+  // A failed regen plus a budgeted src change: the regen bar, and the change must stay small.
+  fix: [
+    ['region', region],
+    ['diff-budget', diffBudget],
     ['generated', generated],
     ['static', staticCheck],
     ['unit', unit],

@@ -135,5 +135,31 @@ describe('PR region gate', () => {
     const policy = loadPolicy();
     const files = policy.generatedFiles.map((g) => g.replaceAll('{site}', 'x1').replace('**', 'generated.spec.ts'));
     expect(checkPullRequest({ kind: 'regen', site: 'x1', changedFiles: files, policy }).violations).toEqual([]);
+    // A fix PR continues a regen, so it must carry the same files.
+    expect(checkPullRequest({ kind: 'fix', site: 'x1', changedFiles: files, policy }).violations).toEqual([]);
+  });
+
+  it('a fix PR may carry the regen files and src — never spec or extra tests', () => {
+    const ok = checkPullRequest({
+      kind: 'fix',
+      site: 'sorami-notes',
+      changedFiles: ['sites/sorami-notes/public/robots.txt', 'sites/sorami-notes/src/pages/todos/index.astro'],
+    });
+    expect(ok.ok).toBe(true);
+    const sneaky = checkPullRequest({
+      kind: 'fix',
+      site: 'sorami-notes',
+      changedFiles: [
+        'sites/sorami-notes/src/pages/index.astro',
+        'sites/sorami-notes/spec/spec.json',
+        'sites/sorami-notes/tests/extra/flow.spec.ts',
+        'factory/policy/thresholds.json',
+      ],
+    });
+    expect(sneaky.violations).toEqual([
+      'sites/sorami-notes/spec/spec.json',
+      'sites/sorami-notes/tests/extra/flow.spec.ts',
+      'factory/policy/thresholds.json',
+    ]);
   });
 });

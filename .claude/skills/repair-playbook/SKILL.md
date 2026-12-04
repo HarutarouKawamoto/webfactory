@@ -7,6 +7,10 @@ description: Maps each webfactory CI gate failure (static, unit, build, security
 
 Fix the **first** failing gate only; later gates did not run. Keep the diff small.
 
+**Fix PRs (`factory/<id>/fix`) change a live site:** the `diff-budget` gate allows only edits to existing
+src/ files, within the file and line limits in your prompt. It is not repairable — never add files or
+"tidy up" while you are there; if the fix does not fit, change nothing and say why.
+
 ## static (astro check / ESLint)
 
 - `Type 'string' is not assignable to type 'undefined'` on an attribute → that element does not take

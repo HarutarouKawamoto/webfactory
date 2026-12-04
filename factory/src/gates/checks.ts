@@ -11,6 +11,7 @@ import type { Spec } from '../schema/spec.js';
 import { lintSpec } from '../schema/spec-lint.js';
 import { pagePathOf } from '../../astro/site-basics.mjs';
 import { checkBasics } from './basics.js';
+import { judgeDiffBudget, type DiffBudget } from './diff-budget.js';
 import type { GateContext, GateResult } from './types.js';
 
 type Check = (ctx: GateContext) => Promise<Omit<GateResult, 'name' | 'durationMs'>>;
@@ -40,7 +41,35 @@ export const region: Check = async ({ site, kind, base }) => {
         ? 'Implementation PRs may only change src/. Tests, spec and config belong to the approved spec PR.'
         : kind === 'regen'
           ? 'Regeneration PRs may only change factory-generated files (config, headers, generated tests).'
-          : 'Spec PRs may only change the brief and the site folder.'),
+          : kind === 'fix'
+            ? 'Fix PRs may only change src/ and the factory-generated files of the regen they continue.'
+            : 'Spec PRs may only change the brief and the site folder.'),
+    { repairable: false },
+  );
+};
+
+/**
+ * Diff budget (fix PRs): the src/ change to a live site stays small and edits existing files only.
+ * The prompt asks for a minimal change; this gate is what holds it. Over budget is not repairable —
+ * a repair round would only add to the diff — so the PR goes straight to a human.
+ */
+export const diffBudget: Check = async ({ site, base }) => {
+  if (!base) return skip('no base ref (local run) — the diff budget is judged in CI');
+  const mergeBase = await git(`merge-base ${base} HEAD`);
+  const src = `${siteRel(site)}/src`;
+  const [nameStatus, numstat] = await Promise.all([
+    git(`diff --name-status -M ${mergeBase} HEAD -- ${src}`),
+    git(`diff --numstat -M ${mergeBase} HEAD -- ${src}`),
+  ]);
+  const budget = JSON.parse(await readFile(p.thresholds, 'utf8')).fix as DiffBudget;
+  const v = judgeDiffBudget(nameStatus, numstat, budget);
+  const size = `${v.files}/${budget.maxFiles} file(s), ${v.lines}/${budget.maxChangedLines} changed line(s)`;
+  if (v.ok) return ok(`src change within budget: ${size}`);
+  return fail(
+    `src change over the fix budget (${size})`,
+    `${v.problems.map((x) => `- ${x}`).join('\n')}\n\n` +
+      'A fix PR may only make a small edit to existing files in src/ (limits: factory/policy/thresholds.json "fix"). ' +
+      'A bigger change to a live site is a human decision: take over this branch, or change the spec.',
     { repairable: false },
   );
 };

@@ -63,6 +63,7 @@ flowchart LR
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
 | 仕様PR   | `region` → `spec-schema` → `generated` → `static` → `red-check`                                                     |
 | 実装PR   | `region` → `generated` → `static` → `unit` → `build` → `security` → `basics` → `acceptance` → `a11y` → `lighthouse` |
+| fix PR   | `region` → `diff-budget` → 以降は実装PRと同じ                                                                       |
 
 - **red-check**：何も実装していない雛形の上で、生成したテストが **全部失敗する** ことを確かめます。
   最初から通るテストは何も検査していないからです。
@@ -72,7 +73,8 @@ flowchart LR
 - **acceptance**：Playwright で実際に描画し、`console.error` やページ内の例外が1件でもあれば不合格です。
 - **lighthouse**：モバイル設定で3回測り、中央値を類型ごとの基準と比べます。
 - **security**：秘密情報らしき文字列、CSP、外部スクリプト、インラインのイベントハンドラ、`javascript:` URL を検査します。
-- 実装PRと regen PR は、全ゲートの合格後に主なページの画面（1280×720・375×812）を撮り、PR にコメントで貼ります（`screens.yml`。合否には使いません）。
+- **diff-budget**（fix PR）：公開中のサイトの regen が止まったとき、`factory fix <id>` で実装AIが regen ブランチの上に `src/` の小さな修正を積みます。既存ファイルの編集だけ（追加・削除・名前の変更は不可）、3ファイル・20行（追加＋削除）までをこのゲートが強制し、超えたら修理せずに人へ渡します。fix PR は自動マージせず、人が差分と画面を見てマージします。
+- 実装PR・regen PR・fix PR は、全ゲートの合格後に主なページの画面（1280×720・375×812）を撮り、PR にコメントで貼ります（`screens.yml`。合否には使いません）。
 - PR自身が持ち込んだ問題だけがPRを止めます。`npm audit` や CodeQL の指摘は週1回の監視に回します。
 
 ### 自己修復とエスカレーション

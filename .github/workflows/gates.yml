@@ -43,6 +43,8 @@ jobs:
             site="${BASH_REMATCH[1]}"; kind="implement"
           elif [[ "$HEAD_REF" =~ ^factory/([a-z0-9-]+)/regen$ ]]; then
             site="${BASH_REMATCH[1]}"; kind="regen"
+          elif [[ "$HEAD_REF" =~ ^factory/([a-z0-9-]+)/fix$ ]]; then
+            site="${BASH_REMATCH[1]}"; kind="fix"
           else
             # Not a factory branch: if it touches a site, judge it as an implementation PR.
             touched=$(git diff --name-only "origin/$BASE_REF"...HEAD | sed -n 's#^sites/\([a-z0-9-]*\)/.*#\1#p' | sort -u)
@@ -106,7 +108,7 @@ jobs:
       # screens.yml (workflow_run, the only workflow with contents: write) publishes them on the PR.
       - name: Take screenshots
         id: screens
-        if: (steps.target.outputs.kind == 'implement' || steps.target.outputs.kind == 'regen') && steps.gates.outcome == 'success'
+        if: (steps.target.outputs.kind == 'implement' || steps.target.outputs.kind == 'regen' || steps.target.outputs.kind == 'fix') && steps.gates.outcome == 'success'
         continue-on-error: true
         env:
           SITE: ${{ steps.target.outputs.site }}
