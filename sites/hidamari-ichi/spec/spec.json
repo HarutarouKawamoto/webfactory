@@ -1,0 +1,626 @@
+{
+  "id": "hidamari-ichi",
+  "archetype": "landing",
+  "title": "ひだまり朝市 2027 春",
+  "description": "架空の町の公園で開く「ひだまり朝市 2027 春」の来場予定登録LP。出店する店と名物の多さを推すA案と、家族で過ごせる体験やワークショップを推すB案を比べる。",
+  "lang": "ja",
+  "audience": "近隣に住む子ども連れの家族と、週末の朝に出かけるのが好きな大人",
+  "tone": "あたたかく、にぎやか。押しつけない",
+  "pages": [
+    {
+      "path": "/",
+      "title": "トップ（既定のA案）",
+      "purpose": "既定の入口。A案と同じ内容を表示する（canonicalは/a/）。",
+      "sections": [
+        {
+          "id": "hero",
+          "purpose": "A案と同じヒーロー（イベント名表記・h1・A案リード文・開催概要・登録リンク「来場予定を登録する」）。以下の各セクションもA案と同じ"
+        }
+      ]
+    },
+    {
+      "path": "/a/",
+      "title": "A案：店と名物推し",
+      "purpose": "「出店する店と名物の多さ」を前面に出し、来場予定の登録リンクを押させる。",
+      "sections": [
+        {
+          "id": "hero",
+          "purpose": "要素だけで全文が「ひだまり朝市 2027 春」となるイベント名表記（ページ内で1か所のみ。ヘッダーのロゴは「ひだまり朝市」だけにする）、h1「パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。」、リード文（1つの要素）「町のパン屋や農園、焙煎所が、自慢の名物を持って集まります。」、region「開催概要」（aria-label）の中に、それぞれ1つの要素で全文が「2027年4月18日（日）」「8:00〜12:00」「ひだまり公園 芝生広場」「入場無料」となる4項目（この4つの文字列を全文とする要素はページ内でここだけにする）、link「来場予定を登録する」（/register/ へ）。1280×720 と 375×812 のどちらでも、開いた直後スクロールせずにこれらすべてが画面内に収まること"
+        },
+        {
+          "id": "shops",
+          "purpose": "出店する店8店。1店1つのarticle（aria-labelで店名）に店名と「名物：〜」を1つの要素で：「こむぎ舎」名物：朝焼きクロワッサン／「森のめぐみ農園」名物：朝どれいちご／「ひなた焙煎所」名物：浅煎りのハンドドリップ珈琲／「つくし茶屋」名物：よもぎ団子／「青葉チーズ工房」名物：できたてモッツァレラ／「すずね養蜂園」名物：れんげはちみつの量り売り／「三日月おむすび」名物：塩むすびと豚汁のセット／「ことり果樹園」名物：甘夏のしぼりたてジュース。A案ではヒーローの直後に置く"
+        },
+        {
+          "id": "program",
+          "purpose": "table「当日のプログラム」（aria-labelで命名し、captionは置かない）。見出し行「時間」「プログラム」、続いて時間順に7行：8:00｜開場・朝市スタート／8:30｜みんなでラジオ体操／9:00｜親子でつくる草木染めハンカチ／10:00｜野菜の重さ当てクイズ／10:30｜ひだまり楽団の青空ミニコンサート／11:30｜じゃんけん大会／12:00｜閉場。各行の時間は th scope=\"row\"、内容はtd。【重要】セル同士の間に必ず空白文字を残すこと（AC-15/16 は空白区切りで照合する。th/td 間の空白が消えると正しい表でも落ちる）"
+        },
+        {
+          "id": "access",
+          "purpose": "region「アクセス」（aria-label）。それぞれ1つの要素で「住所：ひだまり町3丁目2-1（架空）」「電車：ひだまり町駅 東口から徒歩8分」「バス：ひだまり循環バス「公園前」下車すぐ」「駐車場：あり（公園北側・40台・無料）」。簡単な地図はインラインSVGで描く（外部地図は使わない）"
+        },
+        {
+          "id": "faq",
+          "purpose": "よくある質問5件。質問はbutton（aria-expanded）で開閉し、初期状態は閉じている。答えは1つの要素に全文を入れる。「雨の日も開催しますか？」→「小雨なら開催します。荒天で中止する場合は、前日18時までにこのページでお知らせします。」／「小さな子ども連れでも楽しめますか？」→「はい。芝生広場にはベビーカーで入れて、授乳とおむつ替えのテントもあります。」／「ワークショップは予約が必要ですか？」→「いいえ。当日、受付テントで先着順に受け付けます。」／「犬を連れて行けますか？」→「はい。リードをつければ芝生広場に一緒に入れます。」／「登録しないと入場できませんか？」→「いいえ。登録しなくても入場できます。登録は来場の目安にするためのものです。」"
+        },
+        {
+          "id": "final-cta",
+          "purpose": "締めの登録リンク「当日行く予定を登録する」（/register/ へ）。ヘッダーには「来場予定を登録する」「当日行く予定を登録する」と同名のリンクを置かない（ページ内アンカーリンクは別名にする）"
+        },
+        {
+          "id": "footer",
+          "purpose": "主催「ひだまり朝市実行委員会（架空）」と注記「このイベント・町・店はすべて架空です」"
+        }
+      ]
+    },
+    {
+      "path": "/b/",
+      "title": "B案：家族の体験推し",
+      "purpose": "「家族で過ごせる体験やワークショップ」を前面に出し、来場予定の登録リンクを押させる。",
+      "sections": [
+        {
+          "id": "hero",
+          "purpose": "イベント名表記「ひだまり朝市 2027 春」（A案と同じ扱い）、h1「草木染めに、青空コンサート。家族で過ごす日曜の朝。」、リード文（1つの要素）「親子のワークショップや芝生のコンサートを、子どもと一緒にのんびり楽しめます。」、A案と同じregion「開催概要」の4項目、link「来場予定を登録する」（/register/ へ）。1280×720 と 375×812 のどちらでも、開いた直後スクロールせずにこれらすべてが画面内に収まること"
+        },
+        {
+          "id": "program",
+          "purpose": "A案と同じtable「当日のプログラム」（同じ7行を同じ順で）。B案ではヒーローの直後に置き、体験・ワークショップを目立たせる"
+        },
+        { "id": "shops", "purpose": "A案と同じ8店のarticle（店名・名物の文言も同じ）" },
+        { "id": "access", "purpose": "A案と同じregion「アクセス」（文言も同じ）" },
+        { "id": "faq", "purpose": "A案と同じよくある質問5件（質問・答えの文言も同じ）" },
+        { "id": "final-cta", "purpose": "締めの登録リンク「当日行く予定を登録する」（/register/ へ）" },
+        { "id": "footer", "purpose": "A案と同じ主催表記と架空の注記" }
+      ]
+    },
+    {
+      "path": "/register/",
+      "title": "来場予定の登録",
+      "purpose": "登録リンクの遷移先。登録の受付開始を案内する（実際の登録処理はしない）。",
+      "sections": [
+        {
+          "id": "notice",
+          "purpose": "h1「来場予定の登録」、案内文「登録の受付は2027年3月1日に始まります。」（1つの要素）、トップへ戻るリンク「トップへ戻る」"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "a",
+      "path": "/a/",
+      "angle": "店と名物推し：つくり手の店と自慢の名物がたくさん集まる朝市"
+    },
+    {
+      "id": "b",
+      "path": "/b/",
+      "angle": "家族の体験推し：ワークショップやコンサートを親子でのんびり楽しめる朝市"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "A案の見出しが「パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。」で、店と名物を推すリード文が出る（B案の見出しは出ない）",
+      "kind": "normal",
+      "covers": ["A案とB案で見出しと最初の画面の訴求が異なる"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "title": "ひだまり朝市 2027 春 — つくり手の店がならぶ朝市" },
+        {
+          "target": { "role": "heading", "name": "パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。" },
+          "text": "パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。"
+        },
+        { "target": { "text": "町のパン屋や農園、焙煎所が、自慢の名物を持って集まります。" }, "visible": true },
+        { "target": { "role": "heading", "name": "草木染めに、青空コンサート。家族で過ごす日曜の朝。" }, "count": 0 }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "B案の見出しが「草木染めに、青空コンサート。家族で過ごす日曜の朝。」で、家族の体験を推すリード文が出る（A案の見出しは出ない）",
+      "kind": "normal",
+      "covers": ["A案とB案で見出しと最初の画面の訴求が異なる"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "title": "ひだまり朝市 2027 春 — 家族で楽しむ朝市" },
+        {
+          "target": { "role": "heading", "name": "草木染めに、青空コンサート。家族で過ごす日曜の朝。" },
+          "text": "草木染めに、青空コンサート。家族で過ごす日曜の朝。"
+        },
+        {
+          "target": { "text": "親子のワークショップや芝生のコンサートを、子どもと一緒にのんびり楽しめます。" },
+          "visible": true
+        },
+        { "target": { "role": "heading", "name": "パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。" }, "count": 0 }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "title": "A案を開いた直後（1280×720・スクロールなし）に、見出し・リード文と「2027年4月18日（日）」「8:00〜12:00」「ひだまり公園 芝生広場」「入場無料」、登録リンクが画面内に収まる",
+      "kind": "boundary",
+      "covers": [
+        "開催日・時間・会場・入場無料であることが最初の画面でわかる",
+        "A案とB案で見出しと最初の画面の訴求が異なる"
+      ],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "text": "ひだまり朝市 2027 春" }, "inViewport": true },
+        {
+          "target": { "role": "heading", "name": "パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。" },
+          "inViewport": true
+        },
+        { "target": { "text": "町のパン屋や農園、焙煎所が、自慢の名物を持って集まります。" }, "inViewport": true },
+        { "target": { "role": "region", "name": "開催概要" }, "inViewport": true },
+        { "target": { "text": "2027年4月18日（日）" }, "inViewport": true },
+        { "target": { "text": "8:00〜12:00" }, "inViewport": true },
+        { "target": { "text": "ひだまり公園 芝生広場" }, "inViewport": true },
+        { "target": { "text": "入場無料" }, "inViewport": true },
+        { "target": { "role": "link", "name": "来場予定を登録する" }, "inViewport": true }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "title": "B案を開いた直後（1280×720・スクロールなし）に、見出し・リード文と開催日・時間・会場・入場無料、登録リンクが画面内に収まる",
+      "kind": "boundary",
+      "covers": [
+        "開催日・時間・会場・入場無料であることが最初の画面でわかる",
+        "A案とB案で見出しと最初の画面の訴求が異なる"
+      ],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "target": { "text": "ひだまり朝市 2027 春" }, "inViewport": true },
+        {
+          "target": { "role": "heading", "name": "草木染めに、青空コンサート。家族で過ごす日曜の朝。" },
+          "inViewport": true
+        },
+        {
+          "target": { "text": "親子のワークショップや芝生のコンサートを、子どもと一緒にのんびり楽しめます。" },
+          "inViewport": true
+        },
+        { "target": { "role": "region", "name": "開催概要" }, "inViewport": true },
+        { "target": { "text": "2027年4月18日（日）" }, "inViewport": true },
+        { "target": { "text": "8:00〜12:00" }, "inViewport": true },
+        { "target": { "text": "ひだまり公園 芝生広場" }, "inViewport": true },
+        { "target": { "text": "入場無料" }, "inViewport": true },
+        { "target": { "role": "link", "name": "来場予定を登録する" }, "inViewport": true }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "title": "スマホ（375×812）でA案を開いた直後にも、見出しと開催日・時間・会場・入場無料、登録リンクが画面内に収まる",
+      "kind": "boundary",
+      "covers": ["開催日・時間・会場・入場無料であることが最初の画面でわかる"],
+      "page": "/a/",
+      "viewport": "mobile",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "heading", "name": "パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。" },
+          "inViewport": true
+        },
+        { "target": { "text": "2027年4月18日（日）" }, "inViewport": true },
+        { "target": { "text": "8:00〜12:00" }, "inViewport": true },
+        { "target": { "text": "ひだまり公園 芝生広場" }, "inViewport": true },
+        { "target": { "text": "入場無料" }, "inViewport": true },
+        { "target": { "role": "link", "name": "来場予定を登録する" }, "inViewport": true }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "title": "スマホ（375×812）でB案を開いた直後にも、見出しと開催日・時間・会場・入場無料、登録リンクが画面内に収まる",
+      "kind": "boundary",
+      "covers": ["開催日・時間・会場・入場無料であることが最初の画面でわかる"],
+      "page": "/b/",
+      "viewport": "mobile",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "heading", "name": "草木染めに、青空コンサート。家族で過ごす日曜の朝。" },
+          "inViewport": true
+        },
+        { "target": { "text": "2027年4月18日（日）" }, "inViewport": true },
+        { "target": { "text": "8:00〜12:00" }, "inViewport": true },
+        { "target": { "text": "ひだまり公園 芝生広場" }, "inViewport": true },
+        { "target": { "text": "入場無料" }, "inViewport": true },
+        { "target": { "role": "link", "name": "来場予定を登録する" }, "inViewport": true }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "title": "A案の上部「来場予定を登録する」を押すと、来場予定の登録ページ（/register/）に移る",
+      "kind": "normal",
+      "covers": ["来場予定の登録ボタンがページ内に2か所以上ある"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "来場予定を登録する" } }],
+      "expect": [
+        { "url": "/register/" },
+        { "target": { "role": "heading", "name": "来場予定の登録" }, "text": "来場予定の登録" },
+        { "target": { "text": "登録の受付は2027年3月1日に始まります。" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "title": "A案の下部「当日行く予定を登録する」を押しても /register/ に移る",
+      "kind": "normal",
+      "covers": ["来場予定の登録ボタンがページ内に2か所以上ある"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "当日行く予定を登録する" } }],
+      "expect": [
+        { "url": "/register/" },
+        { "target": { "role": "heading", "name": "来場予定の登録" }, "text": "来場予定の登録" }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "title": "B案の上部「来場予定を登録する」を押すと /register/ に移る",
+      "kind": "normal",
+      "covers": ["来場予定の登録ボタンがページ内に2か所以上ある"],
+      "page": "/b/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "来場予定を登録する" } }],
+      "expect": [
+        { "url": "/register/" },
+        { "target": { "role": "heading", "name": "来場予定の登録" }, "text": "来場予定の登録" }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "title": "B案の下部「当日行く予定を登録する」を押すと /register/ に移る",
+      "kind": "normal",
+      "covers": ["来場予定の登録ボタンがページ内に2か所以上ある"],
+      "page": "/b/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "当日行く予定を登録する" } }],
+      "expect": [
+        { "url": "/register/" },
+        { "target": { "role": "heading", "name": "来場予定の登録" }, "text": "来場予定の登録" }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "title": "A案のページ全体に「来場予定を登録する」と「当日行く予定を登録する」のリンクがちょうど1つずつある",
+      "kind": "boundary",
+      "covers": ["来場予定の登録ボタンがページ内に2か所以上ある"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "link", "name": "来場予定を登録する" }, "count": 1 },
+        { "target": { "role": "link", "name": "当日行く予定を登録する" }, "count": 1 }
+      ]
+    },
+    {
+      "id": "AC-12",
+      "title": "B案のページ全体に「来場予定を登録する」と「当日行く予定を登録する」のリンクがちょうど1つずつある",
+      "kind": "boundary",
+      "covers": ["来場予定の登録ボタンがページ内に2か所以上ある"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "link", "name": "来場予定を登録する" }, "count": 1 },
+        { "target": { "role": "link", "name": "当日行く予定を登録する" }, "count": 1 }
+      ]
+    },
+    {
+      "id": "AC-13",
+      "title": "A案に出店する8店（こむぎ舎〜ことり果樹園）が、それぞれ名物つきで紹介される",
+      "kind": "normal",
+      "covers": ["出店する店を8店以上、名前と名物つきで紹介する"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "article", "name": "こむぎ舎" }, "text": "名物：朝焼きクロワッサン", "contains": true },
+        { "target": { "role": "article", "name": "森のめぐみ農園" }, "text": "名物：朝どれいちご", "contains": true },
+        {
+          "target": { "role": "article", "name": "ひなた焙煎所" },
+          "text": "名物：浅煎りのハンドドリップ珈琲",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "つくし茶屋" }, "text": "名物：よもぎ団子", "contains": true },
+        {
+          "target": { "role": "article", "name": "青葉チーズ工房" },
+          "text": "名物：できたてモッツァレラ",
+          "contains": true
+        },
+        {
+          "target": { "role": "article", "name": "すずね養蜂園" },
+          "text": "名物：れんげはちみつの量り売り",
+          "contains": true
+        },
+        {
+          "target": { "role": "article", "name": "三日月おむすび" },
+          "text": "名物：塩むすびと豚汁のセット",
+          "contains": true
+        },
+        {
+          "target": { "role": "article", "name": "ことり果樹園" },
+          "text": "名物：甘夏のしぼりたてジュース",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "こむぎ舎" }, "text": "こむぎ舎", "contains": true },
+        { "target": { "role": "article", "name": "ことり果樹園" }, "text": "ことり果樹園", "contains": true }
+      ]
+    },
+    {
+      "id": "AC-14",
+      "title": "B案にも同じ8店が同じ名物つきで紹介される",
+      "kind": "normal",
+      "covers": ["出店する店を8店以上、名前と名物つきで紹介する"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "article", "name": "こむぎ舎" }, "text": "名物：朝焼きクロワッサン", "contains": true },
+        { "target": { "role": "article", "name": "森のめぐみ農園" }, "text": "名物：朝どれいちご", "contains": true },
+        {
+          "target": { "role": "article", "name": "ひなた焙煎所" },
+          "text": "名物：浅煎りのハンドドリップ珈琲",
+          "contains": true
+        },
+        { "target": { "role": "article", "name": "つくし茶屋" }, "text": "名物：よもぎ団子", "contains": true },
+        {
+          "target": { "role": "article", "name": "青葉チーズ工房" },
+          "text": "名物：できたてモッツァレラ",
+          "contains": true
+        },
+        {
+          "target": { "role": "article", "name": "すずね養蜂園" },
+          "text": "名物：れんげはちみつの量り売り",
+          "contains": true
+        },
+        {
+          "target": { "role": "article", "name": "三日月おむすび" },
+          "text": "名物：塩むすびと豚汁のセット",
+          "contains": true
+        },
+        {
+          "target": { "role": "article", "name": "ことり果樹園" },
+          "text": "名物：甘夏のしぼりたてジュース",
+          "contains": true
+        }
+      ]
+    },
+    {
+      "id": "AC-15",
+      "title": "A案の当日のプログラム表が 8:00 開場 → 8:30 → 9:00 → 10:00 → 10:30 → 11:30 → 12:00 閉場 の時間順で並ぶ",
+      "kind": "normal",
+      "covers": ["当日のプログラムを時間順に表示する"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "table", "name": "当日のプログラム" },
+          "text": "時間 プログラム 8:00 開場・朝市スタート 8:30 みんなでラジオ体操 9:00 親子でつくる草木染めハンカチ 10:00 野菜の重さ当てクイズ 10:30 ひだまり楽団の青空ミニコンサート 11:30 じゃんけん大会 12:00 閉場"
+        },
+        { "target": { "role": "cell", "name": "親子でつくる草木染めハンカチ" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-16",
+      "title": "B案の当日のプログラム表もA案と同じ7行を同じ時間順で表示する",
+      "kind": "normal",
+      "covers": ["当日のプログラムを時間順に表示する"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "table", "name": "当日のプログラム" },
+          "text": "時間 プログラム 8:00 開場・朝市スタート 8:30 みんなでラジオ体操 9:00 親子でつくる草木染めハンカチ 10:00 野菜の重さ当てクイズ 10:30 ひだまり楽団の青空ミニコンサート 11:30 じゃんけん大会 12:00 閉場"
+        },
+        { "target": { "role": "cell", "name": "ひだまり楽団の青空ミニコンサート" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-17",
+      "title": "A案のアクセス欄に、駅から徒歩8分・バス・「駐車場：あり（公園北側・40台・無料）」が載る",
+      "kind": "normal",
+      "covers": ["会場までのアクセスと駐車場の有無を載せる"],
+      "page": "/a/",
+      "steps": [],
+      "expect": [
+        { "target": { "text": "住所：ひだまり町3丁目2-1（架空）" }, "visible": true },
+        { "target": { "text": "電車：ひだまり町駅 東口から徒歩8分" }, "visible": true },
+        { "target": { "text": "バス：ひだまり循環バス「公園前」下車すぐ" }, "visible": true },
+        { "target": { "text": "駐車場：あり（公園北側・40台・無料）" }, "visible": true },
+        {
+          "target": { "role": "region", "name": "アクセス" },
+          "text": "駐車場：あり（公園北側・40台・無料）",
+          "contains": true
+        }
+      ]
+    },
+    {
+      "id": "AC-18",
+      "title": "B案のアクセス欄にも、駅からの道順と「駐車場：あり（公園北側・40台・無料）」が載る",
+      "kind": "normal",
+      "covers": ["会場までのアクセスと駐車場の有無を載せる"],
+      "page": "/b/",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "region", "name": "アクセス" },
+          "text": "電車：ひだまり町駅 東口から徒歩8分",
+          "contains": true
+        },
+        {
+          "target": { "role": "region", "name": "アクセス" },
+          "text": "駐車場：あり（公園北側・40台・無料）",
+          "contains": true
+        }
+      ]
+    },
+    {
+      "id": "AC-19",
+      "title": "A案で「雨の日も開催しますか？」を押すとその答えだけが開き、他の4件の答えは閉じたまま（質問は5件）",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "雨の日も開催しますか？" } }],
+      "expect": [
+        {
+          "target": { "text": "小雨なら開催します。荒天で中止する場合は、前日18時までにこのページでお知らせします。" },
+          "visible": true
+        },
+        { "target": { "role": "button", "name": "小さな子ども連れでも楽しめますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "ワークショップは予約が必要ですか？" }, "visible": true },
+        { "target": { "role": "button", "name": "犬を連れて行けますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "登録しないと入場できませんか？" }, "visible": true },
+        {
+          "target": { "text": "はい。芝生広場にはベビーカーで入れて、授乳とおむつ替えのテントもあります。" },
+          "hidden": true
+        },
+        { "target": { "text": "いいえ。当日、受付テントで先着順に受け付けます。" }, "hidden": true },
+        { "target": { "text": "はい。リードをつければ芝生広場に一緒に入れます。" }, "hidden": true },
+        {
+          "target": { "text": "いいえ。登録しなくても入場できます。登録は来場の目安にするためのものです。" },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "AC-20",
+      "title": "A案で「雨の日も開催しますか？」を2回押すと、答えが開いてから閉じる",
+      "kind": "boundary",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [
+        { "action": "click", "target": { "role": "button", "name": "雨の日も開催しますか？" } },
+        { "action": "click", "target": { "role": "button", "name": "雨の日も開催しますか？" } }
+      ],
+      "expect": [
+        {
+          "target": { "text": "小雨なら開催します。荒天で中止する場合は、前日18時までにこのページでお知らせします。" },
+          "hidden": true
+        },
+        { "target": { "role": "button", "name": "雨の日も開催しますか？" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-21",
+      "title": "B案で「小さな子ども連れでも楽しめますか？」を押すと「はい。芝生広場にはベビーカーで…」が開き、他の4件の答えは閉じたまま",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/b/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "小さな子ども連れでも楽しめますか？" } }],
+      "expect": [
+        {
+          "target": { "text": "はい。芝生広場にはベビーカーで入れて、授乳とおむつ替えのテントもあります。" },
+          "visible": true
+        },
+        { "target": { "role": "button", "name": "雨の日も開催しますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "ワークショップは予約が必要ですか？" }, "visible": true },
+        { "target": { "role": "button", "name": "犬を連れて行けますか？" }, "visible": true },
+        { "target": { "role": "button", "name": "登録しないと入場できませんか？" }, "visible": true },
+        {
+          "target": { "text": "小雨なら開催します。荒天で中止する場合は、前日18時までにこのページでお知らせします。" },
+          "hidden": true
+        },
+        { "target": { "text": "いいえ。当日、受付テントで先着順に受け付けます。" }, "hidden": true },
+        { "target": { "text": "はい。リードをつければ芝生広場に一緒に入れます。" }, "hidden": true },
+        {
+          "target": { "text": "いいえ。登録しなくても入場できます。登録は来場の目安にするためのものです。" },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "AC-22",
+      "title": "B案で「小さな子ども連れでも楽しめますか？」を2回押すと、答えが開いてから閉じる",
+      "kind": "boundary",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/b/",
+      "steps": [
+        { "action": "click", "target": { "role": "button", "name": "小さな子ども連れでも楽しめますか？" } },
+        { "action": "click", "target": { "role": "button", "name": "小さな子ども連れでも楽しめますか？" } }
+      ],
+      "expect": [
+        {
+          "target": { "text": "はい。芝生広場にはベビーカーで入れて、授乳とおむつ替えのテントもあります。" },
+          "hidden": true
+        },
+        { "target": { "role": "button", "name": "小さな子ども連れでも楽しめますか？" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-23",
+      "title": "A案で「ワークショップは予約が必要ですか？」を押すと「いいえ。当日、受付テントで先着順に受け付けます。」が開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "ワークショップは予約が必要ですか？" } }],
+      "expect": [
+        { "target": { "text": "いいえ。当日、受付テントで先着順に受け付けます。" }, "visible": true },
+        { "target": { "text": "はい。リードをつければ芝生広場に一緒に入れます。" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-24",
+      "title": "A案で「犬を連れて行けますか？」を押すと「はい。リードをつければ芝生広場に一緒に入れます。」が開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "犬を連れて行けますか？" } }],
+      "expect": [
+        { "target": { "text": "はい。リードをつければ芝生広場に一緒に入れます。" }, "visible": true },
+        {
+          "target": { "text": "いいえ。登録しなくても入場できます。登録は来場の目安にするためのものです。" },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "AC-25",
+      "title": "A案で「登録しないと入場できませんか？」を押すと「いいえ。登録しなくても入場できます。…」が開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/a/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "登録しないと入場できませんか？" } }],
+      "expect": [
+        {
+          "target": { "text": "いいえ。登録しなくても入場できます。登録は来場の目安にするためのものです。" },
+          "visible": true
+        },
+        { "target": { "text": "いいえ。当日、受付テントで先着順に受け付けます。" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-26",
+      "title": "B案で「ワークショップは予約が必要ですか？」を押すと「いいえ。当日、受付テントで先着順に受け付けます。」が開く",
+      "kind": "normal",
+      "covers": ["よくある質問を開閉できる形で5件以上載せる"],
+      "page": "/b/",
+      "steps": [{ "action": "click", "target": { "role": "button", "name": "ワークショップは予約が必要ですか？" } }],
+      "expect": [
+        { "target": { "text": "いいえ。当日、受付テントで先着順に受け付けます。" }, "visible": true },
+        {
+          "target": { "text": "いいえ。登録しなくても入場できます。登録は来場の目安にするためのものです。" },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "AC-27",
+      "title": "トップ（/）を開くとA案の見出しと「入場無料」が出て、登録リンク「来場予定を登録する」「当日行く予定を登録する」が1つずつある",
+      "kind": "normal",
+      "covers": ["A案とB案で見出しと最初の画面の訴求が異なる", "来場予定の登録ボタンがページ内に2か所以上ある"],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        {
+          "target": { "role": "heading", "name": "パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。" },
+          "text": "パンに野菜に珈琲に。つくり手の店が芝生にならぶ朝。"
+        },
+        { "target": { "text": "入場無料" }, "visible": true },
+        { "target": { "role": "link", "name": "来場予定を登録する" }, "count": 1 },
+        { "target": { "role": "link", "name": "当日行く予定を登録する" }, "count": 1 }
+      ]
+    }
+  ],
+  "nonGoals": [
+    "実際の来場登録の受付・保存・メール送信（/register/ は案内のみ）",
+    "A/Bの振り分け（ランダム割当・Cookie）と登録クリックの計測・集計",
+    "外部の地図サービスの埋め込み（地図はインラインSVGの簡易図のみ）",
+    "店ごとの詳細ページや出店申込の受付",
+    "英語版・多言語対応",
+    "実在の企業・店・人物・地名の名称やロゴの使用"
+  ]
+}
