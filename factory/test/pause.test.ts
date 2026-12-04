@@ -39,6 +39,14 @@ describe('pauseFor: limits and logins pause the line, everything else is a real 
     expect(p?.remedy).toContain('wait');
   });
 
+  it('treats the 5-hour window message (no "at") as a pause too', () => {
+    // 2026-12-04 の `factory build warikan-calc` で実際に出た文面。これで一時停止せずに落ちていた。
+    const p = pauseFor(
+      "Claude Code returned an error result: You've hit your 5-hour limit · resets 9:30pm (Asia/Tokyo)",
+    );
+    expect(p?.reason).toBe('limit');
+  });
+
   it('does not swallow ordinary failures', () => {
     expect(pauseFor('stage spec ended without a result')).toBeNull();
     expect(pauseFor('TypeError: cannot read properties of undefined')).toBeNull();

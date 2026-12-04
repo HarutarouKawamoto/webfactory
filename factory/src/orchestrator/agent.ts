@@ -55,7 +55,9 @@ export class PausedError extends Error {
   }
 }
 
-const LIMIT_PATTERN = /usage limit|rate[ _-]?limit|limit reached|429|overloaded|resets? at/i;
+// "You've hit your 5-hour limit · resets 9:30pm" のように "at" が付かない書き方もある（2026-12-04 の build で実際に出た）。
+const LIMIT_PATTERN =
+  /usage limit|rate[ _-]?limit|limit reached|hit your [\w -]*limit|\blimit\b.*\bresets?\b|429|overloaded|resets? at/i;
 const AUTH_PATTERN =
   /failed to authenticate|oauth (session|token)|invalid api key|not logged in|please run \/login|401/i;
 
