@@ -141,6 +141,9 @@ export const DataCollection = z
   })
   .strict();
 
+/** Archetypes whose spec may declare a data collection (spec/data/<collection>.json). Required for catalog. */
+export const DATA_ARCHETYPES: readonly string[] = ['catalog', 'prototype'];
+
 export const Variant = z.object({ id: z.string().regex(/^[a-c]$/), path: PathRef, angle: z.string().min(3) }).strict();
 
 export const SpecSchema = z
@@ -177,8 +180,14 @@ export const SpecSchema = z
     if (spec.archetype === 'catalog' && !spec.data) {
       ctx.addIssue({ code: 'custom', message: 'catalog specs must define a data collection', path: ['data'] });
     }
-    if (spec.archetype !== 'catalog' && spec.data) {
-      ctx.addIssue({ code: 'custom', message: 'only catalog specs carry a data collection', path: ['data'] });
+    // A prototype may carry its dummy data the same way (optional): the human approves it in the
+    // spec PR, and dynamic detail pages (/meetings/[id]/) get getStaticPaths from it.
+    if (!DATA_ARCHETYPES.includes(spec.archetype) && spec.data) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'only catalog and prototype specs carry a data collection',
+        path: ['data'],
+      });
     }
     if (spec.archetype === 'landing' && spec.variants) {
       for (const v of spec.variants) {

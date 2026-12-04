@@ -46,6 +46,18 @@ async function siteContext(site: string, { tests = true } = {}): Promise<string>
   return inline(files);
 }
 
+function dataInstruction(brief: Brief): string {
+  if (brief.archetype === 'catalog')
+    return `Also write the catalog entries to sites/${brief.id}/spec/data/<collection>.json (fictional but plausible content).`;
+  if (brief.archetype === 'prototype')
+    return (
+      `If the prototype shows a list of records with a detail screen each (meetings, orders, tickets…), declare "data" and ` +
+      `write the dummy records to sites/${brief.id}/spec/data/<collection>.json — the human approves their amount and ` +
+      `realism in the spec PR, and a /<collection>/[key]/ page gets one static page per record.`
+    );
+  return '';
+}
+
 export const specPrompt = (brief: Brief, briefYaml: string) =>
   `
 Write the spec for site "${brief.id}" (archetype: ${brief.archetype}).
@@ -60,8 +72,9 @@ factory/src/schema/spec.ts; it is authoritative — there is no need to read fac
 \`\`\`json
 ${specJsonSchema()}
 \`\`\`
-Beyond the schema: ids are unique, ≥1 error or boundary example, micro-tool needs "logic", only catalog has "data".
-${brief.archetype === 'catalog' ? `Also write the catalog entries to sites/${brief.id}/spec/data/<collection>.json (fictional but plausible content).` : ''}
+Beyond the schema: ids are unique, ≥1 error or boundary example, micro-tool needs "logic", catalog needs "data",
+only catalog and prototype may have "data".
+${dataInstruction(brief)}
 Use the spec-by-example skill and the archetype-${brief.archetype} skill.
 Every brief "must" item must appear verbatim in at least one acceptance example's "covers".
 Finish with a 3-line summary of the pages and the examples you chose.

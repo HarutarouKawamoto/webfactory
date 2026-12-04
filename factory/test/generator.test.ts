@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { locator, renderAcceptanceSpec, renderTestCaseTable, urlPattern } from '../src/generator/tests.js';
+import { stubFiles } from '../src/generator/scaffold.js';
 import { SpecSchema, type Spec } from '../src/schema/spec.js';
 
 // The golden fixture's spec, with the first example's expectations swapped for the case under test.
@@ -92,5 +93,40 @@ describe('generator: viewport "mobile" runs an example on a phone screen', () =>
 
   it('accepts only "mobile"', () => {
     expect(() => mobile({ viewport: 'tablet' })).toThrow();
+  });
+});
+
+describe('prototype: dummy records in spec/data with dynamic detail pages', () => {
+  const prototype = (data: unknown, archetype = 'prototype') => {
+    const raw = structuredClone(golden);
+    raw.archetype = archetype;
+    delete raw.logic;
+    raw.pages.push({ path: '/meetings/[id]/', title: '議事録', purpose: '会議ごとの議事録の詳細' });
+    raw.data = data;
+    return SpecSchema.parse(raw);
+  };
+  const meetings = {
+    collection: 'meetings',
+    key: 'id',
+    fields: [
+      { name: 'id', type: 'string' },
+      { name: 'title', type: 'string' },
+    ],
+    minEntries: 5,
+  };
+
+  it('accepts data on a prototype, and keeps it optional', () => {
+    expect(prototype(meetings).data?.collection).toBe('meetings');
+    expect(prototype(undefined).data).toBeUndefined();
+  });
+
+  it('still rejects data on archetypes without a collection', () => {
+    expect(() => prototype(meetings, 'landing')).toThrow(/only catalog and prototype/);
+  });
+
+  it('wires getStaticPaths of the [id] page to spec/data, like a catalog', () => {
+    const stub = stubFiles(prototype(meetings)).get('sites/golden-counter/src/pages/meetings/[id]/index.astro');
+    expect(stub).toContain(`import entries from '../../../../spec/data/meetings.json';`);
+    expect(stub).toContain('params: { id: entry.id }');
   });
 });
