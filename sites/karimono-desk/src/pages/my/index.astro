@@ -1,10 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
+import MyReservations from '../../components/MyReservations';
 ---
 
-<Base title="未実装" description="架空の会社「そらまめ製作所」の備品貸し出しを、備品一覧・予約・自分の予約の3画面で操作できる試作。紙の台帳をやめられるかを確かめるためのダミーデータ版です。">
-  <!-- TODO(implement): 自分が予約した備品と期間を一覧し、取り消す -->
-  <!-- section#prototype-notice: 「これはダミーデータによる試作です」の帯 -->
-  <!-- section#app-nav: navigation「メインメニュー」 -->
-  <!-- section#reservation-list: status「予約件数」（値だけ。例「1件」）。予約ごとに article（名前＝備品名）、中に「2027-01-15 〜 2027-01-16」の形の期間と、ボタン「<備品名> の予約を取り消す」。0件のときは「予約はまだありません」と表示 -->
+<Base
+  title="自分の予約 | かりものデスク（備品貸し出し 試作）"
+  description="かりものデスク試作の「自分の予約」画面。予約した備品と期間を確認し、不要な予約を取り消せます（ダミーデータ）。"
+  current="my"
+>
+  <div class="mb-5">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">自分の予約</h1>
+    <p class="mt-1 text-sm text-muted">利用者：総務部 試作 太郎（架空）</p>
+  </div>
+  <MyReservations client:load />
 </Base>
