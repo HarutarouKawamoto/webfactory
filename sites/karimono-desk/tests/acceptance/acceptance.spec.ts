@@ -51,6 +51,18 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByRole('article', { name: 'プロジェクター PJ-02', exact: true })).toBeVisible();
   });
 
+  test('AC-14 [normal] 種類「プロジェクター」で絞り込むと「2件」（貸し出し可1件・貸し出し中1件）になり、タブレットは表示されない', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('combobox', { name: '種類', exact: true }).selectOption('プロジェクター');
+    await expect(page.getByRole('status', { name: '表示件数', exact: true })).toHaveText('2件');
+    await expect(page.getByText('貸し出し可', { exact: true })).toHaveCount(1);
+    await expect(page.getByText('貸し出し中', { exact: true })).toHaveCount(1);
+    await expect(page.getByRole('article', { name: 'プロジェクター PJ-02', exact: true })).toBeVisible();
+    await expect(page.getByRole('article', { name: 'タブレット TB-01', exact: true })).toBeHidden();
+  });
+
   test('AC-05 [normal] 種類「タブレット」で絞り込むと「3件」になり、プロジェクターは表示されない', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('combobox', { name: '種類', exact: true }).selectOption('タブレット');
@@ -169,5 +181,21 @@ test.describe('karimono-desk acceptance', () => {
     await expect(page.getByRole('status', { name: '予約件数', exact: true })).toHaveText('0件');
     await expect(page.getByText('予約はまだありません', { exact: true })).toBeVisible();
     await expect(page.getByRole('article', { name: 'タブレット TB-01', exact: true })).toBeHidden();
+  });
+
+  test('AC-15 [normal] 「タブレット TB-01」の予約を取り消した後に開き直すと、また「貸出日」の入力欄と「予約する」ボタンが出る', async ({
+    page,
+  }) => {
+    await page.goto('/equipment/tb-01/');
+    await page.getByRole('textbox', { name: '貸出日', exact: true }).fill('2027-02-01');
+    await page.getByRole('textbox', { name: '返却日', exact: true }).fill('2027-02-03');
+    await page.getByRole('button', { name: '予約する', exact: true }).click();
+    await page.getByRole('button', { name: 'タブレット TB-01 の予約を取り消す', exact: true }).click();
+    await page.getByRole('link', { name: '備品一覧', exact: true }).click();
+    await page.getByRole('link', { name: 'タブレット TB-01', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp('^[a-z]+://[^/]+\\/equipment\\/tb-01\\/(?:[?#].*)?$'));
+    await expect(page.getByRole('textbox', { name: '貸出日', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '予約する', exact: true })).toBeVisible();
+    await expect(page.getByRole('status', { name: '予約できない理由', exact: true })).toBeHidden();
   });
 });

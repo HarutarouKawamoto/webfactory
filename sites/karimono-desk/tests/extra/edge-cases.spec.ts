@@ -23,6 +23,21 @@ test.describe('karimono-desk extra', () => {
     );
   });
 
+  test('extra: 種類「プロジェクター」で絞り込むと、PJ-01 が「貸し出し可」、PJ-02 が「貸し出し中」で残る', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('combobox', { name: '種類', exact: true }).selectOption('プロジェクター');
+    await expect(page.getByRole('status', { name: '表示件数', exact: true })).toHaveText('2件');
+    const pj01 = page.getByRole('article', { name: 'プロジェクター PJ-01', exact: true });
+    const pj02 = page.getByRole('article', { name: 'プロジェクター PJ-02', exact: true });
+    await expect(pj01).toContainText('種類：プロジェクター');
+    await expect(pj01.getByText('貸し出し可', { exact: true })).toBeVisible();
+    await expect(pj02).toContainText('種類：プロジェクター');
+    await expect(pj02.getByText('貸し出し中', { exact: true })).toBeVisible();
+    await expect(page.getByRole('article', { name: 'ノートPC NB-01', exact: true })).toBeHidden();
+  });
+
   test('extra: 何も予約していない状態で自分の予約を開くと「0件」「予約はまだありません」', async ({ page }) => {
     await page.goto('/my/');
     await expect(page.getByText('これはダミーデータによる試作です', { exact: true })).toBeVisible();

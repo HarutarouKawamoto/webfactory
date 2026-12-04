@@ -26,7 +26,7 @@
         },
         {
           "id": "equipment-list",
-          "purpose": "備品ごとに article（名前は見出し＝備品名。例「ノートPC NB-01」）。中に備品名のリンク（予約画面 /equipment/<id>/ へ）、「種類：ノートPC」、置き場所、状態バッジ。バッジの文言は「貸し出し可」「貸し出し中」「予約済み」（自分が予約した備品）のいずれかを単独の要素に入れる"
+          "purpose": "備品ごとに article（名前は見出し＝備品名。例「ノートPC NB-01」）。中に備品名のリンク（予約画面 /equipment/<id>/ へ）、「種類：ノートPC」、置き場所、状態バッジ。バッジの文言は「貸し出し可」「貸し出し中」「予約済み」（自分が予約した備品）のいずれかを単独の要素に入れる。バッジ以外（凡例・説明文など）に、これらの語だけを入れた要素は置かない（件数がずれるため）"
         }
       ]
     },
@@ -146,6 +146,21 @@
         { "target": { "text": "貸し出し可" }, "count": 9 },
         { "target": { "text": "貸し出し中" }, "count": 3 },
         { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-14",
+      "title": "種類「プロジェクター」で絞り込むと「2件」（貸し出し可1件・貸し出し中1件）になり、タブレットは表示されない",
+      "kind": "normal",
+      "covers": ["種類で絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "種類" }, "value": "プロジェクター" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示件数" }, "text": "2件" },
+        { "target": { "text": "貸し出し可" }, "count": 1 },
+        { "target": { "text": "貸し出し中" }, "count": 1 },
+        { "target": { "role": "article", "name": "プロジェクター PJ-02" }, "visible": true },
+        { "target": { "role": "article", "name": "タブレット TB-01" }, "hidden": true }
       ]
     },
     {
@@ -322,6 +337,27 @@
         { "target": { "role": "status", "name": "予約件数" }, "text": "0件" },
         { "target": { "text": "予約はまだありません" }, "visible": true },
         { "target": { "role": "article", "name": "タブレット TB-01" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-15",
+      "title": "「タブレット TB-01」の予約を取り消した後に開き直すと、また「貸出日」の入力欄と「予約する」ボタンが出る",
+      "kind": "normal",
+      "covers": ["自分の予約を取り消すと、その備品がまた借りられる状態に戻る"],
+      "page": "/equipment/tb-01/",
+      "steps": [
+        { "action": "fill", "target": { "role": "textbox", "name": "貸出日" }, "value": "2027-02-01" },
+        { "action": "fill", "target": { "role": "textbox", "name": "返却日" }, "value": "2027-02-03" },
+        { "action": "click", "target": { "role": "button", "name": "予約する" } },
+        { "action": "click", "target": { "role": "button", "name": "タブレット TB-01 の予約を取り消す" } },
+        { "action": "click", "target": { "role": "link", "name": "備品一覧" } },
+        { "action": "click", "target": { "role": "link", "name": "タブレット TB-01" } }
+      ],
+      "expect": [
+        { "url": "/equipment/tb-01/" },
+        { "target": { "role": "textbox", "name": "貸出日" }, "visible": true },
+        { "target": { "role": "button", "name": "予約する" }, "visible": true },
+        { "target": { "role": "status", "name": "予約できない理由" }, "hidden": true }
       ]
     }
   ],
