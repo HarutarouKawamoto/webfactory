@@ -1,0 +1,394 @@
+{
+  "id": "yamakoe-trails",
+  "archetype": "catalog",
+  "title": "やまこえ 低山トレイル図鑑",
+  "description": "架空の地方にある日帰りの低山コース15件を、距離・登りの合計・所要時間・難しさで見比べ、自分の体力に合うコースを選べる図鑑サイト。",
+  "lang": "ja",
+  "audience": "登山を始めて1〜2年の人と、子ども連れで歩く家族",
+  "tone": "落ち着いていて、地図や図鑑のような信頼感がある",
+  "pages": [
+    {
+      "path": "/",
+      "title": "コース一覧",
+      "purpose": "15件のコースをカードで一覧し、難しさとエリアで絞り込み、所要時間・登りの合計で並べ替えて見比べる",
+      "sections": [
+        {
+          "id": "intro",
+          "purpose": "h1「やまこえ 低山トレイル図鑑」と、図鑑の使い方を伝える短い紹介文（落ち着いた図鑑のトーン）"
+        },
+        {
+          "id": "filters",
+          "purpose": "combobox「難しさ」（選択肢: すべて／やさしい／ふつう／しっかり）、combobox「エリア」（選択肢: すべて／霧原高原／千鳥浜丘陵／笹目渓谷）、combobox「並び順」（選択肢: おすすめ順／所要時間が短い順／登りが少ない順）。初期値は「すべて」「すべて」「おすすめ順」。難しさとエリアはAND条件で絞り込む。おすすめ順はデータファイルの並びのまま"
+        },
+        {
+          "id": "summary",
+          "purpose": "status「表示中の件数」に絞り込み後の件数を「15件」のように数字＋件だけで表示する（ラベルは要素の外）。status「並べ替えの結果」に「<並び順の選択肢名>で表示中（先頭：<先頭カードのコース名>）」をこの表記どおり全角の括弧とコロンで表示する（例: 「所要時間が短い順で表示中（先頭：汐音山）」）。0件のときは「<並び順の選択肢名>で表示中（該当なし）」。先頭は実際に一覧の最初に並んでいるカードと必ず一致させる"
+        },
+        {
+          "id": "list",
+          "purpose": "条件に合うコースを、選んだ並び順のとおりDOM上の順序で並べた article のカードで表示する。article の名前は見出し（aria-labelledby で h2、テキストはコース名のみ）。各カードに エリア名、難しさ（テキスト「やさしい」「ふつう」「しっかり」と3段階のメーター図）、距離（「2.6km」：小数1桁＋km、例「4.0km」）、登りの合計（「180m」）、所要時間（60分未満は「55分」、60分以上は「1時間15分」、ちょうどの時間は「3時間」）を載せ、各値はその値だけを持つ要素に入れる。詳細ページへのリンク「<コース名>の詳細を見る」（例: 「汐音山の詳細を見る」）を持つ。条件外のカードは DOM から除くか display:none にする。JS なしでも15件すべてが表示される"
+        },
+        {
+          "id": "empty",
+          "purpose": "結果が0件のときだけ、テキスト「条件に合うコースはありません」（この文だけを持つ要素）と button「条件をリセット」を表示する。ボタンを押すと難しさ・エリアが「すべて」に戻り15件が表示される"
+        }
+      ]
+    },
+    {
+      "path": "/courses/[slug]/",
+      "title": "コースの詳細",
+      "purpose": "1つのコースの詳細。slug ごとに静的ページを生成し、ページタイトルは「<コース名> | やまこえ 低山トレイル図鑑」",
+      "sections": [
+        {
+          "id": "header",
+          "purpose": "h1 にコース名のみ（例: 「汐音山」）と紹介文（summary）"
+        },
+        {
+          "id": "facts",
+          "purpose": "region「コースの基本情報」（h2 で名付ける）に定義リスト（dt/dd）で エリア・難しさ・距離・登りの合計・所要時間 を一覧と同じ表記で表示する。難しさには3段階のメーター図を添える"
+        },
+        {
+          "id": "elevation",
+          "purpose": "標高の変化を示す折れ線グラフを inline SVG で描き、role=img と aria-label「標高の変化」を付ける（横軸は距離、縦軸は標高）。グラフの下に、同じデータを table「標高の記録」（caption または aria-label で名付ける）で表示する。列見出しは「地点までの距離」「標高」。データ行は記録点ごとに1行で、セルは「1.6km」（小数1桁＋km）と「200m」。データは elevationProfile の「距離km:標高m」形式の文字列から作る"
+        },
+        {
+          "id": "stops",
+          "purpose": "見出し「立ち寄りポイント」で名付けた順序付きリスト（ol）に、stops を歩く順に表示する。各 li のテキストは「<順番>. <地点名>」（半角数字・半角ピリオド・半角スペース、例: 「1. 千鳥浜駅」）だけにする"
+        },
+        {
+          "id": "back",
+          "purpose": "一覧へ戻るリンク「コース一覧へ戻る」（/ へ遷移）"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "collection": "courses",
+    "key": "slug",
+    "fields": [
+      { "name": "slug", "type": "string", "required": true },
+      { "name": "name", "type": "string", "required": true },
+      { "name": "area", "type": "string", "required": true },
+      { "name": "difficulty", "type": "string", "required": true },
+      { "name": "distanceKm", "type": "number", "required": true },
+      { "name": "ascentM", "type": "number", "required": true },
+      { "name": "durationMin", "type": "number", "required": true },
+      { "name": "summary", "type": "string", "required": true },
+      { "name": "elevationProfile", "type": "string[]", "required": true },
+      { "name": "stops", "type": "string[]", "required": true }
+    ],
+    "minEntries": 15
+  },
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "一覧を開くと15件のカードが並び、「15件」「おすすめ順で表示中（先頭：花見台めぐり）」と表示される",
+      "kind": "normal",
+      "covers": [
+        "コース一覧で、各コースの名前・距離（km）・登りの合計（m）・所要時間・難しさ（3段階）を表示する",
+        "難しさとエリアで絞り込め、表示中の件数がわかる"
+      ],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "やまこえ 低山トレイル図鑑" }, "visible": true },
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "15件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 15 },
+        {
+          "target": { "role": "status", "name": "並べ替えの結果" },
+          "text": "おすすめ順で表示中（先頭：花見台めぐり）"
+        },
+        { "target": { "role": "heading", "name": "花見台めぐり" }, "visible": true },
+        { "target": { "role": "heading", "name": "笹目峠越え" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "汐音山のカードに 千鳥浜丘陵／やさしい／2.6km／180m／55分（1時間未満は「0時間」を付けない）が出る",
+      "kind": "boundary",
+      "covers": ["コース一覧で、各コースの名前・距離（km）・登りの合計（m）・所要時間・難しさ（3段階）を表示する"],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "article", "name": "汐音山" }, "text": "千鳥浜丘陵", "contains": true },
+        { "target": { "role": "article", "name": "汐音山" }, "text": "やさしい", "contains": true },
+        { "target": { "role": "article", "name": "汐音山" }, "text": "2.6km", "contains": true },
+        { "target": { "role": "article", "name": "汐音山" }, "text": "180m", "contains": true },
+        { "target": { "role": "article", "name": "汐音山" }, "text": "55分", "contains": true },
+        { "target": { "text": "55分" }, "visible": true },
+        { "target": { "text": "2.6km" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-03",
+      "title": "天鳴岳のカードは 11.4km／860m／5時間30分／しっかり、ひよどり尾根は ちょうど「3時間」、ゆすげ池の森は「4.0km」と出る",
+      "kind": "boundary",
+      "covers": ["コース一覧で、各コースの名前・距離（km）・登りの合計（m）・所要時間・難しさ（3段階）を表示する"],
+      "page": "/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "article", "name": "天鳴岳" }, "text": "11.4km", "contains": true },
+        { "target": { "role": "article", "name": "天鳴岳" }, "text": "860m", "contains": true },
+        { "target": { "role": "article", "name": "天鳴岳" }, "text": "5時間30分", "contains": true },
+        { "target": { "role": "article", "name": "天鳴岳" }, "text": "しっかり", "contains": true },
+        { "target": { "role": "article", "name": "ひよどり尾根" }, "text": "3時間", "contains": true },
+        { "target": { "text": "3時間" }, "visible": true },
+        { "target": { "role": "article", "name": "ゆすげ池の森" }, "text": "4.0km", "contains": true },
+        { "target": { "text": "4.0km" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-04",
+      "title": "難しさで「やさしい」を選ぶと6件になり、汐音山は残り、ふつうのかもめ台・しっかりの天鳴岳は消える",
+      "kind": "normal",
+      "covers": ["難しさとエリアで絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "難しさ" }, "value": "やさしい" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "6件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 6 },
+        { "target": { "role": "heading", "name": "汐音山" }, "visible": true },
+        { "target": { "role": "heading", "name": "せせらぎ遊歩道" }, "visible": true },
+        { "target": { "role": "heading", "name": "かもめ台" }, "hidden": true },
+        { "target": { "role": "heading", "name": "天鳴岳" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-05",
+      "title": "難しさで「ふつう」を選ぶと5件になり、かもめ台は残り、やさしいの汐音山は消える",
+      "kind": "normal",
+      "covers": ["難しさとエリアで絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "難しさ" }, "value": "ふつう" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "5件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 5 },
+        { "target": { "role": "heading", "name": "かもめ台" }, "visible": true },
+        { "target": { "role": "heading", "name": "風見平" }, "visible": true },
+        { "target": { "role": "heading", "name": "汐音山" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-06",
+      "title": "難しさで「しっかり」を選ぶと4件（天鳴岳・鳴岩岳・角折岳・笹目峠越え）になり、かもめ台は消える",
+      "kind": "normal",
+      "covers": ["難しさとエリアで絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "難しさ" }, "value": "しっかり" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "4件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 4 },
+        { "target": { "role": "heading", "name": "天鳴岳" }, "visible": true },
+        { "target": { "role": "heading", "name": "鳴岩岳" }, "visible": true },
+        { "target": { "role": "heading", "name": "角折岳" }, "visible": true },
+        { "target": { "role": "heading", "name": "笹目峠越え" }, "visible": true },
+        { "target": { "role": "heading", "name": "かもめ台" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-07",
+      "title": "エリアで「霧原高原」を選ぶと5件になり、花見台めぐりは残り、千鳥浜丘陵の汐音山は消える",
+      "kind": "normal",
+      "covers": ["難しさとエリアで絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "エリア" }, "value": "霧原高原" }],
+      "expect": [
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "5件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 5 },
+        { "target": { "role": "heading", "name": "花見台めぐり" }, "visible": true },
+        { "target": { "role": "heading", "name": "天鳴岳" }, "visible": true },
+        { "target": { "role": "heading", "name": "汐音山" }, "hidden": true },
+        { "target": { "role": "heading", "name": "角折岳" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-08",
+      "title": "「千鳥浜丘陵」×「しっかり」で絞ると1件で、鳴岩岳だけが残る",
+      "kind": "boundary",
+      "covers": ["難しさとエリアで絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "エリア" }, "value": "千鳥浜丘陵" },
+        { "action": "select", "target": { "role": "combobox", "name": "難しさ" }, "value": "しっかり" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "1件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 1 },
+        { "target": { "role": "heading", "name": "鳴岩岳" }, "visible": true },
+        { "target": { "role": "heading", "name": "天鳴岳" }, "hidden": true },
+        { "target": { "role": "heading", "name": "汐音山" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-09",
+      "title": "「笹目渓谷」×「ふつう」は0件で、「条件に合うコースはありません」とリセットボタンが出る",
+      "kind": "error",
+      "covers": ["難しさとエリアで絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "エリア" }, "value": "笹目渓谷" },
+        { "action": "select", "target": { "role": "combobox", "name": "難しさ" }, "value": "ふつう" }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "0件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 0 },
+        { "target": { "text": "条件に合うコースはありません" }, "visible": true },
+        { "target": { "role": "button", "name": "条件をリセット" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-10",
+      "title": "0件の状態で「条件をリセット」を押すと15件に戻り、0件メッセージが消える",
+      "kind": "error",
+      "covers": ["難しさとエリアで絞り込め、表示中の件数がわかる"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "エリア" }, "value": "笹目渓谷" },
+        { "action": "select", "target": { "role": "combobox", "name": "難しさ" }, "value": "ふつう" },
+        { "action": "click", "target": { "role": "button", "name": "条件をリセット" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "15件" },
+        { "target": { "role": "link", "name": "の詳細を見る", "exact": false }, "count": 15 },
+        { "target": { "text": "条件に合うコースはありません" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "title": "並び順で「所要時間が短い順」を選ぶと、先頭が55分の汐音山になる",
+      "kind": "normal",
+      "covers": ["一覧を、所要時間が短い順と登りが少ない順に並べ替えられる"],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "並び順" }, "value": "所要時間が短い順" }
+      ],
+      "expect": [
+        {
+          "target": { "role": "status", "name": "並べ替えの結果" },
+          "text": "所要時間が短い順で表示中（先頭：汐音山）"
+        },
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "15件" }
+      ]
+    },
+    {
+      "id": "AC-12",
+      "title": "並び順で「登りが少ない順」を選ぶと、先頭が登り60mのせせらぎ遊歩道になる",
+      "kind": "normal",
+      "covers": ["一覧を、所要時間が短い順と登りが少ない順に並べ替えられる"],
+      "page": "/",
+      "steps": [{ "action": "select", "target": { "role": "combobox", "name": "並び順" }, "value": "登りが少ない順" }],
+      "expect": [
+        {
+          "target": { "role": "status", "name": "並べ替えの結果" },
+          "text": "登りが少ない順で表示中（先頭：せせらぎ遊歩道）"
+        },
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "15件" }
+      ]
+    },
+    {
+      "id": "AC-13",
+      "title": "「しっかり」に絞ってから「所要時間が短い順」にすると、4件のうち5時間の鳴岩岳が先頭になる",
+      "kind": "boundary",
+      "covers": [
+        "一覧を、所要時間が短い順と登りが少ない順に並べ替えられる",
+        "難しさとエリアで絞り込め、表示中の件数がわかる"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "select", "target": { "role": "combobox", "name": "難しさ" }, "value": "しっかり" },
+        { "action": "select", "target": { "role": "combobox", "name": "並び順" }, "value": "所要時間が短い順" }
+      ],
+      "expect": [
+        {
+          "target": { "role": "status", "name": "並べ替えの結果" },
+          "text": "所要時間が短い順で表示中（先頭：鳴岩岳）"
+        },
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "4件" },
+        { "target": { "role": "heading", "name": "汐音山" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-14",
+      "title": "一覧で「汐音山の詳細を見る」を押すと /courses/chidori-shione-yama/ に移り、見出し「汐音山」が出る",
+      "kind": "normal",
+      "covers": ["コースを選ぶと、そのコースの詳細ページへ移動する"],
+      "page": "/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "汐音山の詳細を見る" } }],
+      "expect": [
+        { "url": "/courses/chidori-shione-yama/" },
+        { "target": { "role": "heading", "name": "汐音山", "exact": true }, "visible": true },
+        { "title": "汐音山 | やまこえ 低山トレイル図鑑" }
+      ]
+    },
+    {
+      "id": "AC-15",
+      "title": "汐音山の詳細に 標高グラフ・記録点9行（最高200m）と、立ち寄りポイント「1. 千鳥浜駅」〜「5. 千鳥浜駅」が歩く順に出る",
+      "kind": "normal",
+      "covers": [
+        "詳細ページに、標高の変化を示すグラフと、立ち寄りポイントを歩く順に表示する",
+        "コースを選ぶと、そのコースの詳細ページへ移動する"
+      ],
+      "page": "/courses/chidori-shione-yama/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "汐音山" }, "visible": true },
+        { "target": { "role": "region", "name": "コースの基本情報" }, "text": "2.6km", "contains": true },
+        { "target": { "role": "region", "name": "コースの基本情報" }, "text": "180m", "contains": true },
+        { "target": { "role": "region", "name": "コースの基本情報" }, "text": "55分", "contains": true },
+        { "target": { "role": "region", "name": "コースの基本情報" }, "text": "やさしい", "contains": true },
+        { "target": { "role": "img", "name": "標高の変化" }, "visible": true },
+        { "target": { "role": "row", "name": "km", "exact": false }, "count": 9 },
+        { "target": { "role": "table", "name": "標高の記録" }, "text": "1.6km", "contains": true },
+        { "target": { "role": "table", "name": "標高の記録" }, "text": "200m", "contains": true },
+        { "target": { "role": "list", "name": "立ち寄りポイント" }, "visible": true },
+        { "target": { "text": "1. 千鳥浜駅" }, "visible": true },
+        { "target": { "text": "2. 潮騒神社" }, "visible": true },
+        { "target": { "text": "3. 汐音山山頂" }, "visible": true },
+        { "target": { "text": "4. 灯台見晴らし" }, "visible": true },
+        { "target": { "text": "5. 千鳥浜駅" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-16",
+      "title": "角折岳の詳細に 記録点12行（最高1040m）の標高グラフと、「3. 角折岳山頂」「4. 東峰」の順の立ち寄りポイントが出る",
+      "kind": "boundary",
+      "covers": ["詳細ページに、標高の変化を示すグラフと、立ち寄りポイントを歩く順に表示する"],
+      "page": "/courses/sasame-tsunaori-dake/",
+      "steps": [],
+      "expect": [
+        { "target": { "role": "heading", "name": "角折岳" }, "visible": true },
+        { "target": { "role": "region", "name": "コースの基本情報" }, "text": "910m", "contains": true },
+        { "target": { "role": "region", "name": "コースの基本情報" }, "text": "5時間40分", "contains": true },
+        { "target": { "role": "img", "name": "標高の変化" }, "visible": true },
+        { "target": { "role": "row", "name": "km", "exact": false }, "count": 12 },
+        { "target": { "role": "table", "name": "標高の記録" }, "text": "1040m", "contains": true },
+        { "target": { "text": "1. 角折登山口" }, "visible": true },
+        { "target": { "text": "3. 角折岳山頂" }, "visible": true },
+        { "target": { "text": "4. 東峰" }, "visible": true },
+        { "target": { "text": "5. 角折登山口" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-17",
+      "title": "汐音山の詳細で「コース一覧へ戻る」を押すと一覧に戻り「15件」と表示される",
+      "kind": "normal",
+      "covers": ["詳細ページから一覧へ戻れる"],
+      "page": "/courses/chidori-shione-yama/",
+      "steps": [{ "action": "click", "target": { "role": "link", "name": "コース一覧へ戻る" } }],
+      "expect": [
+        { "url": "/" },
+        { "target": { "role": "heading", "name": "やまこえ 低山トレイル図鑑" }, "visible": true },
+        { "target": { "role": "status", "name": "表示中の件数" }, "text": "15件" }
+      ]
+    }
+  ],
+  "nonGoals": [
+    "地図の表示・現在地（GPS）との連動",
+    "天気・登山届・交通機関の時刻の案内",
+    "キーワードによる検索",
+    "距離順・降順など、所要時間が短い順と登りが少ない順以外の並べ替え",
+    "絞り込み・並び順のURLへの保存・共有",
+    "コース写真（画像なしでも成立するデザインにする）",
+    "ユーザー登録・お気に入り・山行記録の保存"
+  ]
+}

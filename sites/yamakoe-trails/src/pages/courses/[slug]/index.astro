@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import entries from '../../../../spec/data/courses.json';
+
+export function getStaticPaths() {
+  return entries.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+---
+
+<Base title="未実装" description="架空の地方にある日帰りの低山コース15件を、距離・登りの合計・所要時間・難しさで見比べ、自分の体力に合うコースを選べる図鑑サイト。">
+  <!-- TODO(implement): 1つのコースの詳細。slug ごとに静的ページを生成し、ページタイトルは「<コース名> | やまこえ 低山トレイル図鑑」 -->
+  <!-- section#header: h1 にコース名のみ（例: 「汐音山」）と紹介文（summary） -->
+  <!-- section#facts: region「コースの基本情報」（h2 で名付ける）に定義リスト（dt/dd）で エリア・難しさ・距離・登りの合計・所要時間 を一覧と同じ表記で表示する。難しさには3段階のメーター図を添える -->
+  <!-- section#elevation: 標高の変化を示す折れ線グラフを inline SVG で描き、role=img と aria-label「標高の変化」を付ける（横軸は距離、縦軸は標高）。グラフの下に、同じデータを table「標高の記録」（caption または aria-label で名付ける）で表示する。列見出しは「地点までの距離」「標高」。データ行は記録点ごとに1行で、セルは「1.6km」（小数1桁＋km）と「200m」。データは elevationProfile の「距離km:標高m」形式の文字列から作る -->
+  <!-- section#stops: 見出し「立ち寄りポイント」で名付けた順序付きリスト（ol）に、stops を歩く順に表示する。各 li のテキストは「<順番>. <地点名>」（半角数字・半角ピリオド・半角スペース、例: 「1. 千鳥浜駅」）だけにする -->
+  <!-- section#back: 一覧へ戻るリンク「コース一覧へ戻る」（/ へ遷移） -->
+</Base>
