@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { git, run } from '../exec.js';
 import { generate } from '../generator/index.js';
+import { dashboardProject, pagesDomain } from '../generator/scaffold.js';
 import { renderTestCaseTable } from '../generator/tests.js';
 import { runGates } from '../gates/index.js';
 import type { GateReport } from '../gates/types.js';
@@ -26,6 +27,21 @@ import {
 } from './records.js';
 
 const log = (s: string) => console.log(`[factory] ${s}`);
+/** サイトを作り始めるときに、人が進み具合を見る場所（ダッシュボード）と公開先を必ず示す。 */
+export const siteLinks = (site: string) => ({
+  dashboard: `https://${dashboardProject}.pages.dev/#site-${site}`,
+  site: `https://${pagesDomain(site)}/`,
+});
+const announce = (site: string) => {
+  const l = siteLinks(site);
+  log(`dashboard: ${l.dashboard}`);
+  log(`site (after the implementation merges): ${l.site}`);
+};
+const linksLine = (site: string) => {
+  const l = siteLinks(site);
+  return `📊 [Dashboard](${l.dashboard}) · 🌐 [Site](${l.site}) (live after the implementation PR merges)`;
+};
+
 const MAX_REPAIRS = async () => JSON.parse(await readFile(p.thresholds, 'utf8')).repair.maxRepairs as number;
 
 export const LABELS = {
@@ -186,6 +202,7 @@ async function reviewWithRevisions(
 /** brief → spec AI → generator → test AI → local spec gates → AI review (veto) → spec PR for a human. */
 export async function newSite(site: string, { autoApprove = false } = {}) {
   const brief = await loadBrief(site); // gate 0
+  announce(site);
   // 新しいブリーフはまだ main に無いことが多い。spec ブランチへそのまま持ち込み、spec PR で人が承認する。
   await ensureCleanTree([`briefs/${site}.yaml`]);
   const branch = `factory/${site}/spec`;
@@ -214,7 +231,7 @@ export async function newSite(site: string, { autoApprove = false } = {}) {
     await gh.ensureLabels(LABELS);
     await gh.pushBranch(branch);
     const sha = await gh.headSha();
-    const body = specPrBody(brief.title, briefYaml, renderTestCaseTable(spec), review);
+    const body = specPrBody(site, brief.title, briefYaml, renderTestCaseTable(spec), review);
     const pr = await gh.createPr({
       head: branch,
       base: 'main',
@@ -263,9 +280,11 @@ const stillVetoed = (pr: number, site: string, rounds: number) =>
   `Read the findings in the PR body. If a finding asks for a check the spec cannot express, fix the factory; ` +
   `if the brief is ambiguous, fix the brief. Then re-run: npm run factory -- review ${site}`;
 
-function specPrBody(title: string, briefYaml: string, table: string, review: prompts.Review) {
+function specPrBody(site: string, title: string, briefYaml: string, table: string, review: prompts.Review) {
   return [
     `## ${title}`,
+    '',
+    linksLine(site),
     '',
     '**What you are approving:** the examples below become the tests, mechanically. If an example is wrong, the site will be wrong *and* green.',
     '',
@@ -321,7 +340,7 @@ export async function reviewSite(site: string) {
     await gh.pushBranch(branch);
     const sha = await gh.headSha();
     const vetoed = review.verdict === 'request_changes';
-    await gh.editBody(pr, specPrBody(brief.title, briefYaml, renderTestCaseTable(spec), review));
+    await gh.editBody(pr, specPrBody(site, brief.title, briefYaml, renderTestCaseTable(spec), review));
     await gh.setStatus(
       sha,
       vetoed ? 'failure' : 'success',
@@ -634,6 +653,7 @@ export async function fixSite(site: string) {
 /* ─────────────────────────── implementation line ─────────────────────────── */
 
 export async function buildSite(site: string) {
+  announce(site);
   const prior = await loadState(site);
   const resuming = prior?.phase === 'implement' && prior.record.kind === 'implement';
   if (!resuming) await ensureCleanTree();
@@ -758,7 +778,7 @@ export async function repairLoop(
         title: opts.draftTitle,
         body:
           opts.draftBody ??
-          `Implementation of the approved spec for \`${site}\`. Opened by the factory as a draft; it turns ready and auto-merges only when every gate is green.`,
+          `Implementation of the approved spec for \`${site}\`. Opened by the factory as a draft; it turns ready and auto-merges only when every gate is green.\n\n${linksLine(site)}`,
         draft: true,
         labels: opts.labels,
       });
