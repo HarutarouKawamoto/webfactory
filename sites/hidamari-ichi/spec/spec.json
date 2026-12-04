@@ -29,7 +29,7 @@
         },
         {
           "id": "shops",
-          "purpose": "出店する店8店。1店1つのarticle（aria-labelで店名）に店名と「名物：〜」を1つの要素で：「こむぎ舎」名物：朝焼きクロワッサン／「森のめぐみ農園」名物：朝どれいちご／「ひなた焙煎所」名物：浅煎りのハンドドリップ珈琲／「つくし茶屋」名物：よもぎ団子／「青葉チーズ工房」名物：できたてモッツァレラ／「すずね養蜂園」名物：れんげはちみつの量り売り／「三日月おむすび」名物：塩むすびと豚汁のセット／「ことり果樹園」名物：甘夏のしぼりたてジュース。A案ではヒーローの直後に置く"
+          "purpose": "出店する店8店。1店1つのarticle（aria-labelで店名）。articleの中に、店名だけを全文とする見出し（h3など。画面に表示する）と「名物：〜」（1つの要素）を置く：「こむぎ舎」名物：朝焼きクロワッサン／「森のめぐみ農園」名物：朝どれいちご／「ひなた焙煎所」名物：浅煎りのハンドドリップ珈琲／「つくし茶屋」名物：よもぎ団子／「青葉チーズ工房」名物：できたてモッツァレラ／「すずね養蜂園」名物：れんげはちみつの量り売り／「三日月おむすび」名物：塩むすびと豚汁のセット／「ことり果樹園」名物：甘夏のしぼりたてジュース。A案ではヒーローの直後に置く"
         },
         {
           "id": "program",
@@ -303,7 +303,7 @@
     },
     {
       "id": "AC-13",
-      "title": "A案に出店する8店（こむぎ舎〜ことり果樹園）が、それぞれ名物つきで紹介される",
+      "title": "A案に出店する8店（こむぎ舎〜ことり果樹園）が、画面に見える店名の見出しと名物つきで紹介される",
       "kind": "normal",
       "covers": ["出店する店を8店以上、名前と名物つきで紹介する"],
       "page": "/a/",
@@ -338,12 +338,26 @@
           "contains": true
         },
         { "target": { "role": "article", "name": "こむぎ舎" }, "text": "こむぎ舎", "contains": true },
-        { "target": { "role": "article", "name": "ことり果樹園" }, "text": "ことり果樹園", "contains": true }
+        { "target": { "role": "article", "name": "ことり果樹園" }, "text": "ことり果樹園", "contains": true },
+        { "target": { "role": "article", "name": "森のめぐみ農園" }, "text": "森のめぐみ農園", "contains": true },
+        { "target": { "role": "article", "name": "ひなた焙煎所" }, "text": "ひなた焙煎所", "contains": true },
+        { "target": { "role": "article", "name": "つくし茶屋" }, "text": "つくし茶屋", "contains": true },
+        { "target": { "role": "article", "name": "青葉チーズ工房" }, "text": "青葉チーズ工房", "contains": true },
+        { "target": { "role": "article", "name": "すずね養蜂園" }, "text": "すずね養蜂園", "contains": true },
+        { "target": { "role": "article", "name": "三日月おむすび" }, "text": "三日月おむすび", "contains": true },
+        { "target": { "role": "heading", "name": "こむぎ舎" }, "visible": true },
+        { "target": { "role": "heading", "name": "森のめぐみ農園" }, "visible": true },
+        { "target": { "role": "heading", "name": "ひなた焙煎所" }, "visible": true },
+        { "target": { "role": "heading", "name": "つくし茶屋" }, "visible": true },
+        { "target": { "role": "heading", "name": "青葉チーズ工房" }, "visible": true },
+        { "target": { "role": "heading", "name": "すずね養蜂園" }, "visible": true },
+        { "target": { "role": "heading", "name": "三日月おむすび" }, "visible": true },
+        { "target": { "role": "heading", "name": "ことり果樹園" }, "visible": true }
       ]
     },
     {
       "id": "AC-14",
-      "title": "B案にも同じ8店が同じ名物つきで紹介される",
+      "title": "B案にも同じ8店が、画面に見える店名の見出しと同じ名物つきで紹介される",
       "kind": "normal",
       "covers": ["出店する店を8店以上、名前と名物つきで紹介する"],
       "page": "/b/",
@@ -376,7 +390,23 @@
           "target": { "role": "article", "name": "ことり果樹園" },
           "text": "名物：甘夏のしぼりたてジュース",
           "contains": true
-        }
+        },
+        { "target": { "role": "article", "name": "こむぎ舎" }, "text": "こむぎ舎", "contains": true },
+        { "target": { "role": "article", "name": "森のめぐみ農園" }, "text": "森のめぐみ農園", "contains": true },
+        { "target": { "role": "article", "name": "ひなた焙煎所" }, "text": "ひなた焙煎所", "contains": true },
+        { "target": { "role": "article", "name": "つくし茶屋" }, "text": "つくし茶屋", "contains": true },
+        { "target": { "role": "article", "name": "青葉チーズ工房" }, "text": "青葉チーズ工房", "contains": true },
+        { "target": { "role": "article", "name": "すずね養蜂園" }, "text": "すずね養蜂園", "contains": true },
+        { "target": { "role": "article", "name": "三日月おむすび" }, "text": "三日月おむすび", "contains": true },
+        { "target": { "role": "article", "name": "ことり果樹園" }, "text": "ことり果樹園", "contains": true },
+        { "target": { "role": "heading", "name": "こむぎ舎" }, "visible": true },
+        { "target": { "role": "heading", "name": "森のめぐみ農園" }, "visible": true },
+        { "target": { "role": "heading", "name": "ひなた焙煎所" }, "visible": true },
+        { "target": { "role": "heading", "name": "つくし茶屋" }, "visible": true },
+        { "target": { "role": "heading", "name": "青葉チーズ工房" }, "visible": true },
+        { "target": { "role": "heading", "name": "すずね養蜂園" }, "visible": true },
+        { "target": { "role": "heading", "name": "三日月おむすび" }, "visible": true },
+        { "target": { "role": "heading", "name": "ことり果樹園" }, "visible": true }
       ]
     },
     {

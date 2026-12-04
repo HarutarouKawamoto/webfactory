@@ -27,17 +27,42 @@ test('extra: B案のよくある質問5件は初期状態で aria-expanded="fals
   await expect(answer).toBeHidden();
 });
 
-test('extra: A案のイベント名表記と開催概要4項目はページ内に1か所だけで、4項目は region「開催概要」の中にある', async ({
-  page,
-}) => {
-  await page.goto('/a/');
-  await expect(page.getByText('ひだまり朝市 2027 春', { exact: true })).toHaveCount(1);
-  const summary = page.getByRole('region', { name: '開催概要', exact: true });
-  for (const item of ['2027年4月18日（日）', '8:00〜12:00', 'ひだまり公園 芝生広場', '入場無料']) {
-    await expect(page.getByText(item, { exact: true })).toHaveCount(1);
-    await expect(summary.getByText(item, { exact: true })).toHaveText(item);
-  }
-});
+const SHOPS = [
+  ['こむぎ舎', '名物：朝焼きクロワッサン'],
+  ['森のめぐみ農園', '名物：朝どれいちご'],
+  ['ひなた焙煎所', '名物：浅煎りのハンドドリップ珈琲'],
+  ['つくし茶屋', '名物：よもぎ団子'],
+  ['青葉チーズ工房', '名物：できたてモッツァレラ'],
+  ['すずね養蜂園', '名物：れんげはちみつの量り売り'],
+  ['三日月おむすび', '名物：塩むすびと豚汁のセット'],
+  ['ことり果樹園', '名物：甘夏のしぼりたてジュース'],
+] as const;
+
+for (const path of ['/a/', '/b/']) {
+  test(`extra: ${path} のイベント名表記と開催概要4項目はページ内に1か所だけで、4項目は region「開催概要」の中にある`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(page.getByText('ひだまり朝市 2027 春', { exact: true })).toHaveCount(1);
+    const summary = page.getByRole('region', { name: '開催概要', exact: true });
+    for (const item of ['2027年4月18日（日）', '8:00〜12:00', 'ひだまり公園 芝生広場', '入場無料']) {
+      await expect(page.getByText(item, { exact: true })).toHaveCount(1);
+      await expect(summary.getByText(item, { exact: true })).toHaveText(item);
+    }
+  });
+
+  test(`extra: ${path} の8店はそれぞれ自分の article の中に、店名だけの見出しと「名物：〜」の要素を表示する`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    for (const [name, specialty] of SHOPS) {
+      const shop = page.getByRole('article', { name, exact: true });
+      await expect(shop.getByRole('heading', { name, exact: true })).toHaveText(name);
+      await expect(shop.getByRole('heading', { name, exact: true })).toBeVisible();
+      await expect(shop.getByText(specialty, { exact: true })).toBeVisible();
+    }
+  });
+}
 
 test('extra: トップ（/）もA案と同じ開催概要・8店・プログラム表・アクセスを表示する', async ({ page }) => {
   await page.goto('/');

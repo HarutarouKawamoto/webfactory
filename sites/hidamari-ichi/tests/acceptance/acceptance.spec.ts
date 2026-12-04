@@ -151,7 +151,7 @@ test.describe('hidamari-ichi acceptance', () => {
     await expect(page.getByRole('link', { name: '当日行く予定を登録する', exact: true })).toHaveCount(1);
   });
 
-  test('AC-13 [normal] A案に出店する8店（こむぎ舎〜ことり果樹園）が、それぞれ名物つきで紹介される', async ({
+  test('AC-13 [normal] A案に出店する8店（こむぎ舎〜ことり果樹園）が、画面に見える店名の見出しと名物つきで紹介される', async ({
     page,
   }) => {
     await page.goto('/a/');
@@ -179,9 +179,23 @@ test.describe('hidamari-ichi acceptance', () => {
     );
     await expect(page.getByRole('article', { name: 'こむぎ舎', exact: true })).toContainText('こむぎ舎');
     await expect(page.getByRole('article', { name: 'ことり果樹園', exact: true })).toContainText('ことり果樹園');
+    await expect(page.getByRole('article', { name: '森のめぐみ農園', exact: true })).toContainText('森のめぐみ農園');
+    await expect(page.getByRole('article', { name: 'ひなた焙煎所', exact: true })).toContainText('ひなた焙煎所');
+    await expect(page.getByRole('article', { name: 'つくし茶屋', exact: true })).toContainText('つくし茶屋');
+    await expect(page.getByRole('article', { name: '青葉チーズ工房', exact: true })).toContainText('青葉チーズ工房');
+    await expect(page.getByRole('article', { name: 'すずね養蜂園', exact: true })).toContainText('すずね養蜂園');
+    await expect(page.getByRole('article', { name: '三日月おむすび', exact: true })).toContainText('三日月おむすび');
+    await expect(page.getByRole('heading', { name: 'こむぎ舎', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '森のめぐみ農園', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ひなた焙煎所', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'つくし茶屋', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '青葉チーズ工房', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'すずね養蜂園', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '三日月おむすび', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ことり果樹園', exact: true })).toBeVisible();
   });
 
-  test('AC-14 [normal] B案にも同じ8店が同じ名物つきで紹介される', async ({ page }) => {
+  test('AC-14 [normal] B案にも同じ8店が、画面に見える店名の見出しと同じ名物つきで紹介される', async ({ page }) => {
     await page.goto('/b/');
     await expect(page.getByRole('article', { name: 'こむぎ舎', exact: true })).toContainText(
       '名物：朝焼きクロワッサン',
@@ -205,6 +219,22 @@ test.describe('hidamari-ichi acceptance', () => {
     await expect(page.getByRole('article', { name: 'ことり果樹園', exact: true })).toContainText(
       '名物：甘夏のしぼりたてジュース',
     );
+    await expect(page.getByRole('article', { name: 'こむぎ舎', exact: true })).toContainText('こむぎ舎');
+    await expect(page.getByRole('article', { name: '森のめぐみ農園', exact: true })).toContainText('森のめぐみ農園');
+    await expect(page.getByRole('article', { name: 'ひなた焙煎所', exact: true })).toContainText('ひなた焙煎所');
+    await expect(page.getByRole('article', { name: 'つくし茶屋', exact: true })).toContainText('つくし茶屋');
+    await expect(page.getByRole('article', { name: '青葉チーズ工房', exact: true })).toContainText('青葉チーズ工房');
+    await expect(page.getByRole('article', { name: 'すずね養蜂園', exact: true })).toContainText('すずね養蜂園');
+    await expect(page.getByRole('article', { name: '三日月おむすび', exact: true })).toContainText('三日月おむすび');
+    await expect(page.getByRole('article', { name: 'ことり果樹園', exact: true })).toContainText('ことり果樹園');
+    await expect(page.getByRole('heading', { name: 'こむぎ舎', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '森のめぐみ農園', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ひなた焙煎所', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'つくし茶屋', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '青葉チーズ工房', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'すずね養蜂園', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '三日月おむすび', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ことり果樹園', exact: true })).toBeVisible();
   });
 
   test('AC-15 [normal] A案の当日のプログラム表が 8:00 開場 → 8:30 → 9:00 → 10:00 → 10:30 → 11:30 → 12:00 閉場 の時間順で並ぶ', async ({
