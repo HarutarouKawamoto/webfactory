@@ -1,17 +1,85 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import entries from '../../../../spec/data/equipment.json';
+import CategoryIcon from '../../../components/CategoryIcon';
+import StatusBadge from '../../../components/StatusBadge';
+import ReserveForm from '../../../components/ReserveForm';
+import type { Equipment } from '../../../lib/reservations';
 
 export function getStaticPaths() {
   return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
+
+const entry = Astro.props.entry as Equipment;
+const rows = [
+  { k: '種類', v: entry.category },
+  { k: '置き場所', v: entry.location },
+  { k: '仕様', v: entry.spec },
+];
 ---
 
-<Base title="未実装" description="架空の会社「そらまめ製作所」の備品貸し出しを、備品一覧・予約・自分の予約の3画面で操作できる試作。紙の台帳をやめられるかを確かめるためのダミーデータ版です。">
-  <!-- TODO(implement): 1件の備品の詳細を見て、貸出日と返却日を指定して予約する（備品1件につき1ページ） -->
-  <!-- section#prototype-notice: 「これはダミーデータによる試作です」の帯 -->
-  <!-- section#app-nav: navigation「メインメニュー」 -->
-  <!-- section#equipment-detail: 見出し（h1）に備品名、種類・置き場所・仕様・注意事項・状態 -->
-  <!-- section#reserve-form: 借りられる備品のみ: textbox「貸出日」「返却日」（YYYY-MM-DD 形式の文字入力）とボタン「予約する」。誤りは alert「入力エラー」に文言だけを表示。予約すると /my/ へ移動する -->
-  <!-- section#unavailable-reason: 貸し出し中・予約済みの備品: フォームとボタンを出さず、status「予約できない理由」に理由だけを表示（例「貸し出し中のため予約できません（返却予定 2027-01-20）」） -->
+<Base
+  title={`${entry.name} の予約 | かりものデスク（備品貸し出し 試作）`}
+  description={`${entry.name}（${entry.category}）の詳細と予約画面。置き場所：${entry.location}。かりものデスクの試作（ダミーデータ）です。`}
+>
+  <p class="mb-4 text-sm">
+    <a href="/" class="font-semibold text-accent-strong underline underline-offset-4">
+      ← 一覧へ戻る
+    </a>
+  </p>
+
+  <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-8">
+    <section aria-labelledby="eq-title" class="border-t-4 border-accent bg-sheet px-4 pt-4 pb-5 sm:px-5">
+      <div class="flex items-start gap-3">
+        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent-strong">
+          <CategoryIcon category={entry.category} class="h-9 w-9" />
+        </span>
+        <div class="min-w-0">
+          <p class="num text-xs text-muted">ID {entry.id.toUpperCase()}</p>
+          <h1 id="eq-title" class="text-2xl font-bold tracking-tight sm:text-3xl">
+            {entry.name}
+          </h1>
+        </div>
+      </div>
+      {!entry.available && (
+        <div class="mt-3">
+          <StatusBadge status="out" />
+        </div>
+      )}
+      <ul class="mt-4 divide-y divide-rule border-y border-rule text-sm">
+        {rows.map((r) => (
+          <li class="grid grid-cols-[5.5em_1fr] gap-3 py-2">
+            <span class="text-xs font-bold text-muted">{r.k}</span>
+            <span>{r.v}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 rounded-md bg-desk px-3 py-2 text-sm">
+        <span class="font-bold">注意事項：</span>
+        {entry.note}
+      </p>
+    </section>
+
+    <section aria-labelledby="reserve-title">
+      <h2 id="reserve-title" class="mb-3 text-lg font-bold tracking-tight">
+        予約
+      </h2>
+      {entry.available ? (
+        <ReserveForm client:load id={entry.id} name={entry.name} />
+      ) : (
+        <div class="rounded-md border border-out/30 bg-out-soft p-4">
+          <p class="text-xs font-bold text-out">予約できない理由</p>
+          <p role="status" aria-label="予約できない理由" class="mt-1 font-semibold text-ink">
+            {`貸し出し中のため予約できません（返却予定 ${entry.returnDue}）`}
+          </p>
+          {entry.borrower && <p class="mt-3 text-sm text-muted">利用中：{entry.borrower}</p>}
+          <p class="mt-3 text-sm">
+            <a href="/" class="font-semibold text-accent-strong underline underline-offset-4">
+              ほかの備品を探す
+            </a>
+          </p>
+        </div>
+      )}
+    </section>
+  </div>
 </Base>

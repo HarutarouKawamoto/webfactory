@@ -1,11 +1,18 @@
 ---
-import Base from './../layouts/Base.astro';
+import Base from '../layouts/Base.astro';
+import EquipmentList from '../components/EquipmentList';
 ---
 
-<Base title="未実装" description="架空の会社「そらまめ製作所」の備品貸し出しを、備品一覧・予約・自分の予約の3画面で操作できる試作。紙の台帳をやめられるかを確かめるためのダミーデータ版です。">
-  <!-- TODO(implement): 全12件の備品を、名前・種類・いま借りられるか付きで一覧し、種類で絞り込む -->
-  <!-- section#prototype-notice: すべての画面の上部に「これはダミーデータによる試作です」と表示する細い帯 -->
-  <!-- section#app-nav: navigation「メインメニュー」にリンク「備品一覧」「自分の予約」。現在の画面に aria-current="page" -->
-  <!-- section#filter: combobox「種類」（選択肢: すべて・ノートPC・カメラ・プロジェクター・タブレット）と、表示中の件数を出す status「表示件数」（中身は「12件」のように値だけ） -->
-  <!-- section#equipment-list: 備品ごとに article（名前は見出し＝備品名。例「ノートPC NB-01」）。中に備品名のリンク（予約画面 /equipment/<id>/ へ）、「種類：ノートPC」、置き場所、状態バッジ。バッジの文言は「貸し出し可」「貸し出し中」「予約済み」（自分が予約した備品）のいずれかを単独の要素に入れる -->
+<Base
+  title="備品一覧 | かりものデスク（備品貸し出し 試作）"
+  description="架空の会社「そらまめ製作所」の備品12件を、種類と貸し出し状況つきで一覧できる試作画面。種類で絞り込み、借りられる備品を選んで予約できます。"
+  current="list"
+>
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">備品一覧</h1>
+      <p class="mt-1 text-sm text-muted">借りたい備品の名前を選ぶと、予約画面に進みます。</p>
+    </div>
+  </div>
+  <EquipmentList client:load />
 </Base>

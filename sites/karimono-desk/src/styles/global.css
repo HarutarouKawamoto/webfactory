@@ -1,1 +1,65 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* surfaces */
+  --color-desk: #f3f2ec; /* base: ledger paper */
+  --color-sheet: #ffffff; /* elevated */
+  --color-rule: #d9d6cb; /* hairlines */
+  --color-bar: #1f2a27; /* top bar */
+
+  /* ink */
+  --color-ink: #1c2321;
+  --color-muted: #555f5b;
+
+  /* accent: ledger green */
+  --color-accent: #0e6650;
+  --color-accent-strong: #0a4d3c;
+  --color-accent-soft: #e1efe9;
+
+  /* status */
+  --color-ok: #1b6236;
+  --color-ok-soft: #e2f2e6;
+  --color-out: #8c3510;
+  --color-out-soft: #fbe8db;
+  --color-mine: #4b3b8f;
+  --color-mine-soft: #ebe7f8;
+  --color-error: #a3261c;
+  --color-error-soft: #fdecea;
+
+  /* prototype notice */
+  --color-notice: #fff1b8;
+  --color-notice-ink: #4a3b00;
+}
+
+html {
+  background: var(--color-desk);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: #9be3cc;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.notice-stripe {
+  background-image: repeating-linear-gradient(-45deg, var(--color-notice) 0 12px, #fbe89c 12px 24px);
+}
