@@ -150,7 +150,7 @@ test.describe('sorahane-coffee extra', () => {
     for (const [label, value] of facts) {
       const term = page.locator('dt').getByText(label, { exact: true });
       await expect(term).toHaveCount(1);
-      await expect(page.locator('dt', { has: term }).locator('xpath=following-sibling::dd[1]')).toHaveText(value);
+      await expect(term.locator('xpath=ancestor-or-self::dt[1]/following-sibling::dd[1]')).toHaveText(value);
     }
   });
 
