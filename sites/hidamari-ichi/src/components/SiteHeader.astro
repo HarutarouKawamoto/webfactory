@@ -1,0 +1,42 @@
+---
+interface Props {
+  nav: boolean;
+}
+const { nav } = Astro.props;
+const links = [
+  { href: '#shops', label: 'お店' },
+  { href: '#program', label: 'プログラム' },
+  { href: '#access', label: 'アクセス' },
+  { href: '#faq', label: 'よくある質問' },
+];
+---
+
+<header class="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-sm">
+  <div class="wrap flex h-13 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2 font-round text-lg font-bold text-ink">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+        <g stroke="var(--color-sun)" stroke-width="2.4" stroke-linecap="round">
+          <path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l2.8 2.8M23.2 23.2 26 26M6 26l2.8-2.8M23.2 8.8 26 6"></path>
+        </g>
+        <circle cx="16" cy="16" r="7" fill="var(--color-sun)"></circle>
+      </svg>
+      <span>ひだまり朝市</span>
+    </a>
+    {nav && (
+      <nav aria-label="ページ内の案内" class="hidden md:block">
+        <ul class="flex items-center gap-1 text-sm font-bold">
+          {links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class="rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-butter hover:text-ink"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+</header>

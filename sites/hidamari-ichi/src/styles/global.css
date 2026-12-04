@@ -1,1 +1,120 @@
 @import 'tailwindcss';
+
+/* ひだまり朝市 — 朝の陽だまり、芝生、生成りの布。あたたかく、にぎやか。 */
+@theme {
+  --color-paper: #fbf5ea;
+  --color-card: #fffdf7;
+  --color-ink: #33261b;
+  --color-muted: #6a5545;
+  --color-sun: #b03f15;
+  --color-sun-deep: #8f3010;
+  --color-sun-soft: #f6d9a8;
+  --color-butter: #fbe7c2;
+  --color-leaf: #3b6534;
+  --color-leaf-soft: #dde8cf;
+  --color-line: #e5d6be;
+
+  --font-round: 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', 'Yu Gothic', system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-round);
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    background: var(--color-sun);
+    color: var(--color-card);
+    font-family: var(--font-round);
+    font-weight: 700;
+    padding: 0.85rem 1.6rem;
+    box-shadow: 0 4px 0 var(--color-sun-deep);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .cta:hover {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--color-sun-deep);
+  }
+
+  /* プログラム表：左の縦線＋時刻の点でタイムラインに見せる */
+  .timeline tbody th {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline tbody th::before {
+    content: '';
+    position: absolute;
+    left: 0.55rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-line);
+  }
+  .timeline tbody th::after {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    top: 50%;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-top: -0.4rem;
+    border-radius: 999px;
+    background: var(--color-card);
+    border: 3px solid var(--color-leaf);
+  }
+  .timeline tbody tr.is-pick th::after {
+    background: var(--color-sun);
+    border-color: var(--color-sun);
+  }
+  .timeline tbody tr.is-edge th::after {
+    border-color: var(--color-muted);
+  }
+  .timeline tbody tr:first-child th::before {
+    top: 50%;
+  }
+  .timeline tbody tr:last-child th::before {
+    bottom: 50%;
+  }
+}

@@ -1,0 +1,113 @@
+---
+import { ACCESS } from '../data/content';
+
+const marks: Record<string, string> = {
+  address: '住',
+  train: '駅',
+  bus: 'バ',
+  parking: 'P',
+};
+---
+
+<section id="access" aria-labelledby="access-title" class="py-14 md:py-20">
+  <div class="wrap grid items-center gap-10 md:grid-cols-2">
+    <div>
+      <p class="font-round text-sm font-bold text-leaf">ひだまり公園まで</p>
+      <h2 id="access-title" class="mt-1 text-2xl font-bold md:text-3xl">
+        アクセス
+      </h2>
+      <ul class="mt-6 divide-y divide-line border-y border-line">
+        {ACCESS.map((item) => (
+          <li class="flex items-center gap-3 py-3.5">
+            <span
+              aria-hidden="true"
+              class:list={[
+                'grid size-9 shrink-0 place-items-center rounded-full font-round text-sm font-bold',
+                item.key === 'parking' ? 'bg-leaf text-card' : 'bg-butter text-sun-deep',
+              ]}
+            >
+              {marks[item.key]}
+            </span>
+            <p class:list={['min-w-0', item.key === 'parking' ? 'font-bold' : '']}>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 text-sm text-muted">芝生広場は公園の真ん中。のぼり旗と黄色いテントが目じるしです。</p>
+    </div>
+
+    <figure class="m-0">
+      <svg
+        viewBox="0 0 400 300"
+        width="400"
+        height="300"
+        role="img"
+        aria-label="簡単な地図：ひだまり公園の北側に駐車場、西にひだまり町駅の東口、公園の南の入口前に「公園前」バス停。芝生広場は公園の中央です。"
+        class="h-auto w-full rounded-2xl border border-line bg-card"
+      >
+        <rect x="0" y="0" width="400" height="300" fill="var(--color-card)"></rect>
+        <!-- 道路 -->
+        <path d="M0 250H400M90 0V300M0 40H400" stroke="var(--color-line)" stroke-width="16"></path>
+        <!-- 線路 -->
+        <path d="M30 0V300" stroke="var(--color-muted)" stroke-width="4"></path>
+        <path d="M30 0V300" stroke="var(--color-card)" stroke-width="2" stroke-dasharray="8 8"></path>
+        <!-- 公園 -->
+        <rect
+          x="130"
+          y="70"
+          width="240"
+          height="160"
+          rx="24"
+          fill="var(--color-leaf-soft)"
+          stroke="var(--color-leaf)"
+          stroke-width="2"
+        ></rect>
+        <circle cx="160" cy="100" r="12" fill="var(--color-leaf)" opacity=".7"></circle>
+        <circle cx="345" cy="205" r="12" fill="var(--color-leaf)" opacity=".7"></circle>
+        <circle cx="340" cy="98" r="10" fill="var(--color-leaf)" opacity=".7"></circle>
+        <ellipse cx="250" cy="150" rx="70" ry="44" fill="#c9dcb5"></ellipse>
+        <circle cx="250" cy="150" r="12" fill="var(--color-sun)"></circle>
+        <text x="250" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-ink)">
+          芝生広場
+        </text>
+        <!-- 駐車場（北側） -->
+        <rect x="200" y="50" width="100" height="28" rx="6" fill="var(--color-leaf)"></rect>
+        <text x="250" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-card)">
+          P 40台
+        </text>
+        <!-- 駅 -->
+        <rect x="14" y="124" width="56" height="34" rx="6" fill="var(--color-ink)"></rect>
+        <text x="42" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-card)">
+          東口
+        </text>
+        <!-- 徒歩ルート -->
+        <path
+          d="M70 141H130"
+          stroke="var(--color-sun)"
+          stroke-width="3"
+          stroke-dasharray="5 5"
+          fill="none"
+          stroke-linecap="round"
+        ></path>
+        <text x="100" y="132" text-anchor="middle" font-size="11" fill="var(--color-sun-deep)">
+          徒歩8分
+        </text>
+        <!-- バス停 -->
+        <circle cx="250" cy="262" r="11" fill="var(--color-sun)"></circle>
+        <text x="250" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="var(--color-card)">
+          B
+        </text>
+        <text x="280" y="285" font-size="11" fill="var(--color-ink)">
+          公園前
+        </text>
+        <!-- 方位 -->
+        <g transform="translate(372 270)">
+          <path d="M0 -14 L6 4 L0 0 L-6 4Z" fill="var(--color-ink)"></path>
+          <text y="16" text-anchor="middle" font-size="10" fill="var(--color-ink)">
+            N
+          </text>
+        </g>
+      </svg>
+      <figcaption class="mt-2 text-xs text-muted">※ 地図は位置関係を示す簡単なイメージです。</figcaption>
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,60 @@
+---
+import ShopIcon from './ShopIcon.astro';
+import { SHOPS, type VariantCopy } from '../data/content';
+
+interface Props {
+  copy: VariantCopy;
+}
+const { copy } = Astro.props;
+const tones = ['bg-butter', 'bg-leaf-soft', 'bg-card', 'bg-sun-soft/60'];
+const awnings = ['#b03f15', '#3b6534', '#c98a1d', '#8a5a3c'];
+---
+
+<section id="shops" aria-labelledby="shops-title" class="py-14 md:py-20">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
+      <p class="font-round leading-none font-bold text-sun" aria-hidden="true">
+        <span class="text-7xl md:text-8xl">{SHOPS.length}</span>
+        <span class="ml-1 text-2xl">店</span>
+      </p>
+      <div class="min-w-0 flex-1">
+        <h2 id="shops-title" class="text-2xl font-bold md:text-3xl">
+          {copy.shopsHeading}
+        </h2>
+        <p class="mt-1 text-muted">{copy.shopsLead}</p>
+      </div>
+    </div>
+
+    <ul class="mt-10 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      {SHOPS.map((shop, i) => (
+        <li class={i % 2 === 1 ? 'lg:translate-y-6' : ''}>
+          <article aria-label={shop.name} class={`h-full overflow-hidden rounded-2xl ${tones[i % tones.length]}`}>
+            <svg
+              viewBox="0 0 120 16"
+              width="100%"
+              height="16"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+              class="block"
+            >
+              <rect width="120" height="8" fill={awnings[i % awnings.length]} />
+              <path
+                d="M0 8 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0 a5 5 0 0 0 10 0z"
+                fill={awnings[i % awnings.length]}
+              />
+            </svg>
+            <div class="flex items-start gap-3 px-4 pt-3 pb-5">
+              <ShopIcon icon={shop.icon} />
+              <div class="min-w-0">
+                <p class="text-xs font-bold tracking-wider text-muted">{shop.kind}</p>
+                <h3 class="text-lg font-bold break-keep">{shop.name}</h3>
+                <p class="mt-1 text-sm text-ink">名物：{shop.specialty}</p>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
