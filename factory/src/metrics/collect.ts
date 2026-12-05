@@ -4,6 +4,7 @@ import { run } from '../exec.js';
 import { writeFileEnsured } from '../io.js';
 import { repoRoot } from '../paths.js';
 import { pagesDomain } from '../generator/scaffold.js';
+import { IMPLEMENT_GATES } from '../gates/index.js';
 import { RUN_MARKER, type RunRecord } from '../orchestrator/records.js';
 
 /**
@@ -54,6 +55,15 @@ function markers<T>(comments: Comment[], marker: string, botOnly: boolean): T[] 
   return out;
 }
 
+/**
+ * CI also re-runs when a draft PR turns ready, after the gates already passed, and again after a human
+ * fixes an escalated PR. Only reports up to and including the first pass describe the factory's own loop.
+ */
+const untilFirstPass = (gates: GateComment[]) => {
+  const i = gates.findIndex((g) => g.passed);
+  return i === -1 ? gates : gates.slice(0, i + 1);
+};
+
 const siteOf = (branch: string) => /^factory\/([^/]+)\//.exec(branch)?.[1] ?? null;
 const pct = (num: number, den: number) => (den ? Math.round((num / den) * 1000) / 10 : null);
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -84,7 +94,8 @@ export async function collectMetrics() {
     };
   };
 
-  const gateFailures: Record<string, number> = {};
+  // Every implement gate is listed (0 included), in pipeline order, so the portal shows which gates run.
+  const gateFailures: Record<string, number> = Object.fromEntries(IMPLEMENT_GATES.map((g) => [g, 0]));
   const sites = [];
   for (const pr of implPrs) {
     const site = siteOf(pr.headRefName);
@@ -94,10 +105,13 @@ export async function collectMetrics() {
     const specDetail = spec ? await detail(spec) : null;
     const specSum = (k: 'costUsd' | 'durationMs' | 'wallMs') =>
       (specDetail?.allRecords ?? []).reduce((n, r) => n + (r.totals?.[k] ?? 0), 0);
+    const escalated = d.everLabeled('needs-human');
+    // Counted per CI run (not per PR): each failed run adds one to the gate that stopped it.
     for (const g of d.gates)
       if (!g.passed && g.firstFailure) gateFailures[g.firstFailure] = (gateFailures[g.firstFailure] ?? 0) + 1;
-    const firstPass = d.gates.length ? d.gates[0].passed : null;
-    const passedEventually = d.gates.some((g) => g.passed);
+    const loop = untilFirstPass(d.gates);
+    const firstPass = loop.length ? loop[0].passed : null;
+    const passedEventually = loop.some((g) => g.passed);
     const costUsd = (d.record?.totals?.costUsd ?? 0) + specSum('costUsd');
     sites.push({
       id: site,
@@ -107,11 +121,16 @@ export async function collectMetrics() {
       specPr: spec?.url ?? null,
       implPr: pr.url,
       merged: !!pr.mergedAt,
-      ciAttempts: d.gates.length,
+      ciAttempts: loop.length,
+      // The gate that stopped each failed CI run of the factory's own loop, in order (the portal's detail view).
+      failedGates: (escalated ? d.gates : loop).filter((g) => !g.passed).map((g) => g.firstFailure ?? 'unknown'),
       firstPass,
-      repairs: Math.max(0, d.gates.length - 1),
-      autoRepaired: firstPass === false && passedEventually,
-      escalated: d.everLabeled('needs-human'),
+      // Repairs the implementation AI made: CI runs after the first, up to the first pass.
+      // An escalated PR that a human later fixed counts only the AI's runs (its last pass was the human's).
+      repairs: Math.max(0, (escalated ? d.gates.filter((g) => !g.passed).length : loop.length) - 1),
+      // Passed on its own: a PR a human had to fix is not an auto-repair, even if it went green after.
+      autoRepaired: firstPass === false && passedEventually && !escalated,
+      escalated,
       aiVeto: specDetail?.everLabeled('ai-changes-requested') ?? false,
       costUsd: Math.round(costUsd * 100) / 100,
       aiMinutes: Math.round((((d.record?.totals?.durationMs ?? 0) + specSum('durationMs')) / 60000) * 10) / 10,
@@ -133,7 +152,7 @@ export async function collectMetrics() {
     const r = d.record;
     if (!r?.chaos) continue;
     const caughtBy = d.gates[0]?.firstFailure ?? null;
-    const repairs = Math.max(0, d.gates.length - 1);
+    const repairs = Math.max(0, untilFirstPass(d.gates).length - 1);
     const asExpected =
       r.chaos.expectedOutcome === 'repaired'
         ? r.outcome === 'chaos-repaired' && caughtBy === r.chaos.expectedGate
