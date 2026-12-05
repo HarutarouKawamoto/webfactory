@@ -151,3 +151,6 @@ export function reportMarkdown(report: GateReport): string {
     `<!-- webfactory:gate-report ${JSON.stringify({ site: report.site, kind: report.kind, passed: report.passed, firstFailure: report.firstFailure, commit: report.commit })} -->`,
   ].join('\n');
 }
+
+/** Implement-PR gate names in pipeline order (the portal lists every one, failures or not). */
+export const IMPLEMENT_GATES: GateName[] = PIPELINES.implement.map(([name]) => name);

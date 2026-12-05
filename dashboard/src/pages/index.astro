@@ -15,6 +15,7 @@ type Site = {
   escalated: boolean;
   costUsd: number;
   wallMinutes: number;
+  aiMinutes: number;
 };
 type Chaos = {
   site: string;
@@ -31,7 +32,9 @@ type Chaos = {
 const t = metrics.totals as Record<string, number | string | null>;
 const sites = metrics.sites as Site[];
 const chaos = metrics.chaos as Chaos[];
-const failures = Object.entries(metrics.gateFailures as Record<string, number>).sort((a, b) => b[1] - a[1]);
+// Pipeline order, every implement gate listed (0 included) so it is visible which gates run.
+const failures = Object.entries(metrics.gateFailures as Record<string, number>);
+const anyFailure = failures.some(([, n]) => n > 0);
 const maxFail = Math.max(1, ...failures.map(([, n]) => n));
 const pct = (v: unknown) => (typeof v === 'number' ? `${v}%` : '—');
 const num = (v: unknown, digits = 1, unit = '') => (typeof v === 'number' ? `${v.toFixed(digits)}${unit}` : '—');
@@ -46,16 +49,28 @@ const updated = metrics.generatedAt ? new Date(metrics.generatedAt).toISOString(
 
 const tiles = [
   { label: 'CI一発合格率', value: pct(t.ciFirstPassRate), note: '実装PRの最初のCI実行で全ゲート合格' },
-  { label: '自動修復率', value: pct(t.autoRepairRate), note: '初回不合格のうち、3回以内に自力で合格' },
+  { label: '自動修復率', value: pct(t.autoRepairRate), note: '初回不合格のうち、人の手を借りず最大3回の修復で合格' },
   { label: 'エスカレーション率', value: pct(t.escalationRate), note: '一度でも needs-human が付いた割合' },
   {
     label: '1サイトあたりのコスト',
     value: typeof t.avgCostUsd === 'number' ? `$${(t.avgCostUsd as number).toFixed(2)}` : '—',
-    note: 'API換算（Proサブスクで実行）',
+    note: 'API換算の見積もり',
   },
   { label: '1サイトあたりの時間', value: num(t.avgWallMinutes, 1, '分'), note: '人間の承認待ちを除く' },
-  { label: '故障注入', value: String(t.chaosAsExpected), note: '期待どおりに検知・修復・停止した数' },
+  // Hidden until the first experiment: the chaos section below already says there are none yet.
+  ...(chaos.length
+    ? [{ label: '故障注入', value: String(t.chaosAsExpected), note: '期待どおりに検知・修復・停止した数' }]
+    : []),
 ];
+
+// Outliers: more than twice the median of their column get an amber cell.
+const median = (xs: number[]) => {
+  const v = [...xs].sort((a, b) => a - b);
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+};
+const costLimit = sites.length ? median(sites.map((s) => s.costUsd)) * 2 : Infinity;
+const timeLimit = sites.length ? median(sites.map((s) => s.wallMinutes)) * 2 : Infinity;
 ---
 
 <!doctype html>
@@ -78,6 +93,7 @@ const tiles = [
         --bar: #2a6fdb;
         --good: #1d7a46;
         --bad: #b3261e;
+        --warn: #8a5300;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -89,6 +105,7 @@ const tiles = [
           --bar: #6ea2f5;
           --good: #5cc488;
           --bad: #f08b84;
+          --warn: #f0b45c;
         }
       }
       * {
@@ -149,6 +166,16 @@ const tiles = [
       }
       .flow .human {
         border-color: var(--ink);
+        font-weight: 600;
+      }
+      .flow-note {
+        color: var(--ink-2);
+        font-size: 12px;
+        margin: 6px 0 0;
+      }
+      td.warn {
+        background: color-mix(in srgb, var(--warn) 16%, transparent);
+        color: var(--warn);
         font-weight: 600;
       }
       .flow i {
@@ -287,12 +314,13 @@ const tiles = [
         <i>→</i>
         <span>AIレビュー（拒否権のみ）</span>
         <i>→</i>
-        <span class="human">人間が仕様PRを承認</span>
+        <span class="human">★ 人間が仕様PRを承認</span>
         <i>→</i>
         <span>実装AI ⇄ CIゲート（最大3回修復）</span>
         <i>→</i>
         <span>自動マージ・公開</span>
       </div>
+      <p class="flow-note">★ 人間が関わるのはこの承認だけです（工程の図で、いまの進行状況ではありません）。</p>
 
       <section class="tiles" aria-label="主要な指標">
         {tiles.map((tile) => (
@@ -315,7 +343,7 @@ const tiles = [
                 <th>サイト</th>
                 <th>類型</th>
                 <th>CI初回</th>
-                <th class="num">修復回数</th>
+                <th class="num" title="最初のCI実行のあと、実装AIが直して再実行した回数">修復回数</th>
                 <th>結末</th>
                 <th class="num">コスト（API換算）</th>
                 <th class="num">時間</th>
@@ -338,8 +366,22 @@ const tiles = [
                   <td class={s.escalated ? 'ng' : 'ok'}>
                     {s.escalated ? '⚠ 人間へ' : s.merged ? '✓ 自動マージ' : '進行中'}
                   </td>
-                  <td class="num">${s.costUsd.toFixed(2)}</td>
-                  <td class="num">{s.wallMinutes.toFixed(1)}分</td>
+                  <td
+                    class={s.costUsd > costLimit ? 'num warn' : 'num'}
+                    title={s.costUsd > costLimit ? '中央値の2倍を超えています' : undefined}
+                  >
+                    ${s.costUsd.toFixed(2)}
+                  </td>
+                  <td
+                    class={s.wallMinutes > timeLimit ? 'num warn' : 'num'}
+                    title={
+                      s.wallMinutes > timeLimit
+                        ? `中央値の2倍を超えています。AIが実際に動いた時間は${s.aiMinutes.toFixed(1)}分で、差は利用上限での一時停止などの待ち時間です`
+                        : undefined
+                    }
+                  >
+                    {s.wallMinutes.toFixed(1)}分
+                  </td>
                   <td>
                     {s.specPr && <a href={s.specPr}>仕様</a>} · <a href={s.implPr}>実装</a>
                   </td>
@@ -351,19 +393,22 @@ const tiles = [
       )}
 
       <h2>どのゲートが不合格を出したか</h2>
+      <p class="lead">
+        実装PRのCI実行1回ごとに、最初に止めたゲートを1件と数えています（PRの数ではありません）。0件のゲートも稼働しています。
+      </p>
       {failures.length === 0 ? (
-        <p class="empty">まだ不合格の記録はありません。</p>
+        <p class="empty">まだ集計がありません。</p>
       ) : (
         <div
           class="bars"
           role="img"
-          aria-label={`ゲート別の不合格件数: ${failures.map(([g, n]) => `${g} ${n}件`).join('、')}`}
+          aria-label={`ゲート別の不合格件数（CI実行単位）${anyFailure ? '' : '、すべて0件'}: ${failures.map(([g, n]) => `${g} ${n}件`).join('、')}`}
         >
           {failures.map(([gate, n]) => (
             <div class="bar-row" title={`${gate}: ${n}件`}>
               <code>{gate}</code>
               <svg class="bar-track" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
-                <rect class="bar" width={Math.max(1, (n / maxFail) * 100)} height="14" />
+                {n > 0 && <rect class="bar" width={(n / maxFail) * 100} height="14" />}
               </svg>
               <span class="num">{n}</span>
             </div>
@@ -417,8 +462,8 @@ const tiles = [
       )}
 
       <footer>
-        Built by hand (not by the factory) from <code>dashboard/src/data/metrics.json</code>. Costs are API-equivalent
-        estimates reported by the Claude Agent SDK; runs used a Claude Pro subscription.
+        このページは工場ではなく人の手で作り、<code>dashboard/src/data/metrics.json</code>
+        から生成しています。コストは Claude Agent SDK が報告するAPI換算の見積もりです。
       </footer>
     </main>
   </body>

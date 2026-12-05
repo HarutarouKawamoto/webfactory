@@ -103,7 +103,7 @@ export function runComment(record: RunRecord): string {
     `### 🏭 Factory run: \`${record.kind}\`${record.scenario ? ` / chaos \`${record.scenario}\`` : ''} → **${record.outcome}**`,
     '',
     t
-      ? `AI time ${(t.durationMs / 60000).toFixed(1)} min · wall ${(t.wallMs / 60000).toFixed(1)} min · ${(t.input + t.cacheRead + t.cacheWrite).toLocaleString()} in / ${t.output.toLocaleString()} out tokens · **API-equivalent cost $${t.costUsd.toFixed(2)}** (subscription run; estimate)`
+      ? `AI time ${(t.durationMs / 60000).toFixed(1)} min · wall ${(t.wallMs / 60000).toFixed(1)} min · ${(t.input + t.cacheRead + t.cacheWrite).toLocaleString()} in / ${t.output.toLocaleString()} out tokens · **API-equivalent cost $${t.costUsd.toFixed(2)}** (estimate)`
       : '',
     record.attempts.length
       ? `CI attempts: ${record.attempts.map((a) => (a.passed ? '✅' : `❌ ${a.firstFailure}`)).join(' → ')}`
