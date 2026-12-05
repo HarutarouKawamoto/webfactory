@@ -235,4 +235,19 @@ test.describe('winkey-dojo acceptance', () => {
     await expect(page.getByRole('status', { name: '進行状況', exact: true })).toHaveText('1 / 5問目');
     await expect(page.getByRole('button', { name: 'もう一度Try', exact: true })).toBeHidden();
   });
+
+  test('AC-21 [boundary] 仮想デスクトップの1問目（固定順）では、選択肢が4つ（Win + Ctrl + D／Win + D／Win + Alt + D／Win + Shift + D）並ぶ', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.goto('/');
+    await page.getByRole('combobox', { name: 'カテゴリ', exact: true }).selectOption('仮想デスクトップ');
+    await page.getByRole('checkbox', { name: '出題順を固定する（練習用）', exact: true }).check();
+    await page.getByRole('button', { name: 'スタート', exact: true }).click();
+    await expect(page.getByRole('status', { name: '進行状況', exact: true })).toHaveText('1 / 5問目');
+    await expect(page.getByRole('button', { name: 'Win + Ctrl + D', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Win + D', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Win + Alt + D', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Win + Shift + D', exact: true })).toBeVisible();
+  });
 });

@@ -12,7 +12,10 @@
       "title": "WinKey Dojo",
       "purpose": "カテゴリを選んでスコアアタックを始め、4択に答え続け、結果と褒め言葉を見て再挑戦する",
       "sections": [
-        { "id": "start", "purpose": "カテゴリ選択・出題順の固定チェック・出題数・スタートボタン" },
+        {
+          "id": "start",
+          "purpose": "カテゴリ選択・出題順の固定チェック（チェック時の出題順はデータ（問題一覧）の並び順どおり。チェックなしでは出題順・選択肢順ともshuffleで毎回並べ替える）・出題数・スタートボタン"
+        },
         { "id": "question", "purpose": "現在の問題、4つの選択肢、正解数、進行状況" },
         { "id": "feedback", "purpose": "正誤の判定と正しいキー、次の問題へ／結果を見るボタン" },
         {
@@ -380,6 +383,26 @@
         { "target": { "role": "status", "name": "正解数" }, "text": "0" },
         { "target": { "role": "status", "name": "進行状況" }, "text": "1 / 5問目" },
         { "target": { "role": "button", "name": "もう一度Try" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-21",
+      "title": "仮想デスクトップの1問目（固定順）では、選択肢が4つ（Win + Ctrl + D／Win + D／Win + Alt + D／Win + Shift + D）並ぶ",
+      "kind": "boundary",
+      "covers": ["1問ごとに4つの選択肢から答えると、正誤と正しいキーが表示される"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "check", "target": { "role": "checkbox", "name": "出題順を固定する（練習用）" } },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "進行状況" }, "text": "1 / 5問目" },
+        { "target": { "role": "button", "name": "Win + Ctrl + D", "exact": true }, "visible": true },
+        { "target": { "role": "button", "name": "Win + D", "exact": true }, "visible": true },
+        { "target": { "role": "button", "name": "Win + Alt + D", "exact": true }, "visible": true },
+        { "target": { "role": "button", "name": "Win + Shift + D", "exact": true }, "visible": true }
       ]
     }
   ],

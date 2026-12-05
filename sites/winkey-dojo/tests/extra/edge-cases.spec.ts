@@ -20,6 +20,22 @@ test.describe('winkey-dojo extra', () => {
     await expect(page.getByRole('status', { name: '正解数', exact: true })).toHaveText('1');
   });
 
+  test('extra: カテゴリを選ばず始めると、選択肢の欄にボタンがちょうど4つ並ぶ', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'スタート', exact: true }).click();
+    await expect(page.getByRole('region', { name: '選択肢', exact: true }).getByRole('button')).toHaveCount(4);
+  });
+
+  test('extra: 固定順の2問目でも、選択肢の欄にボタンがちょうど4つ並ぶ', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('combobox', { name: 'カテゴリ', exact: true }).selectOption('仮想デスクトップ');
+    await page.getByRole('checkbox', { name: '出題順を固定する（練習用）', exact: true }).check();
+    await page.getByRole('button', { name: 'スタート', exact: true }).click();
+    await page.getByRole('button', { name: 'Win + Ctrl + D', exact: true }).click();
+    await page.getByRole('button', { name: '次の問題へ', exact: true }).click();
+    await expect(page.getByRole('region', { name: '選択肢', exact: true }).getByRole('button')).toHaveCount(4);
+  });
+
   test('extra: 不正解のとき正解数は増えない', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('combobox', { name: 'カテゴリ', exact: true }).selectOption('仮想デスクトップ');
