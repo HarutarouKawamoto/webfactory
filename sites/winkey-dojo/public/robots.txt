@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hk-webfactory-winkey-dojo.pages.dev/sitemap.xml

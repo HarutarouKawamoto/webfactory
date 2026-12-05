@@ -1,0 +1,518 @@
+{
+  "id": "winkey-dojo",
+  "archetype": "micro-tool",
+  "title": "WinKey Dojo",
+  "description": "Windows 11のショートカットを4択で連続して答えるスコアアタック。1問でも間違えたら終了、どこまで正解し続けられるか腕試し。",
+  "lang": "ja",
+  "audience": "ショートカットで時短したい中級者のエンジニアが、腕試しのつもりで開く",
+  "tone": "キーボードの打鍵感。キーキャップ風のボタン、グレーと差し色の青。褒め言葉だけは大げさに",
+  "pages": [
+    {
+      "path": "/",
+      "title": "WinKey Dojo",
+      "purpose": "カテゴリを選んでスコアアタックを始め、4択に答え続け、結果と褒め言葉を見て再挑戦する",
+      "sections": [
+        { "id": "start", "purpose": "カテゴリ選択・出題順の固定チェック・出題数・スタートボタン" },
+        { "id": "question", "purpose": "現在の問題、4つの選択肢、正解数、進行状況" },
+        { "id": "feedback", "purpose": "正誤の判定と正しいキー、次の問題へ／結果を見るボタン" },
+        {
+          "id": "result",
+          "purpose": "最終スコア、褒め言葉（または全問正解コメント）、間違えた問題の正しいキー、もう一度Try"
+        }
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "title": "最初の画面にタイトルとスタートボタンが出て、出題数は285問と表示される",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [{ "action": "goto", "path": "/" }],
+      "expect": [
+        { "target": { "role": "heading", "name": "WinKey Dojo" }, "inViewport": true },
+        { "target": { "role": "button", "name": "スタート" }, "inViewport": true },
+        { "target": { "role": "status", "name": "出題数" }, "text": "285問" }
+      ]
+    },
+    {
+      "id": "AC-02",
+      "title": "カテゴリ「Windowsキー・システム操作」で始めると1 / 68問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        {
+          "action": "select",
+          "target": { "role": "combobox", "name": "カテゴリ" },
+          "value": "Windowsキー・システム操作"
+        },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 68問目" }]
+    },
+    {
+      "id": "AC-03",
+      "title": "カテゴリ「テキスト編集・文字入力」で始めると1 / 46問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "テキスト編集・文字入力" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 46問目" }]
+    },
+    {
+      "id": "AC-04",
+      "title": "カテゴリ「デスクトップ・ウィンドウ全般」で始めると1 / 32問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        {
+          "action": "select",
+          "target": { "role": "combobox", "name": "カテゴリ" },
+          "value": "デスクトップ・ウィンドウ全般"
+        },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 32問目" }]
+    },
+    {
+      "id": "AC-05",
+      "title": "カテゴリ「エクスプローラー」で始めると1 / 40問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "エクスプローラー" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 40問目" }]
+    },
+    {
+      "id": "AC-06",
+      "title": "カテゴリ「タスクバー操作」で始めると1 / 15問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "タスクバー操作" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 15問目" }]
+    },
+    {
+      "id": "AC-07",
+      "title": "カテゴリ「仮想デスクトップ」で始めると1 / 5問目になる",
+      "kind": "boundary",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 5問目" }]
+    },
+    {
+      "id": "AC-08",
+      "title": "カテゴリ「ダイアログボックス操作」で始めると1 / 10問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "ダイアログボックス操作" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 10問目" }]
+    },
+    {
+      "id": "AC-09",
+      "title": "カテゴリ「設定アプリ操作」で始めると1 / 6問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "設定アプリ操作" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 6問目" }]
+    },
+    {
+      "id": "AC-10",
+      "title": "カテゴリ「コマンドプロンプト」で始めると1 / 15問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "コマンドプロンプト" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 15問目" }]
+    },
+    {
+      "id": "AC-11",
+      "title": "カテゴリ「アクセシビリティ・拡大鏡」で始めると1 / 26問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        {
+          "action": "select",
+          "target": { "role": "combobox", "name": "カテゴリ" },
+          "value": "アクセシビリティ・拡大鏡"
+        },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 26問目" }]
+    },
+    {
+      "id": "AC-12",
+      "title": "カテゴリ「Game Bar・画面キャプチャ」で始めると1 / 10問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        {
+          "action": "select",
+          "target": { "role": "combobox", "name": "カテゴリ" },
+          "value": "Game Bar・画面キャプチャ"
+        },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 10問目" }]
+    },
+    {
+      "id": "AC-13",
+      "title": "カテゴリ「リモートデスクトップ」で始めると1 / 12問目になる",
+      "kind": "normal",
+      "covers": ["カテゴリで出題を絞り込める"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "リモートデスクトップ" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [{ "target": { "role": "status", "name": "進行状況" }, "text": "1 / 12問目" }]
+    },
+    {
+      "id": "AC-14",
+      "title": "カテゴリを選ばずスタートすると、正解数0・1 / 285問目で選択肢が出る（並びはランダム）",
+      "kind": "normal",
+      "covers": ["出題順と選択肢の順が、始めるたびに変わる"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "進行状況" }, "text": "1 / 285問目" },
+        { "target": { "role": "status", "name": "正解数" }, "text": "0" },
+        { "target": { "role": "region", "name": "選択肢" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-15",
+      "title": "仮想デスクトップの1問目に正解すると「正解！」と正しいキーが出て、次の問題へ進める",
+      "kind": "normal",
+      "covers": ["1問ごとに4つの選択肢から答えると、正誤と正しいキーが表示される"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "check", "target": { "role": "checkbox", "name": "出題順を固定する（練習用）" } },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + D", "exact": true } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "判定" }, "text": "正解！" },
+        { "target": { "role": "status", "name": "正しいキー" }, "text": "Win + Ctrl + D" },
+        { "target": { "role": "status", "name": "正解数" }, "text": "1" },
+        { "target": { "role": "button", "name": "次の問題へ" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-16",
+      "title": "仮想デスクトップの1問目で間違えると「不正解」と正しいキー「Win + Ctrl + D」が出る",
+      "kind": "error",
+      "covers": ["1問ごとに4つの選択肢から答えると、正誤と正しいキーが表示される"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "check", "target": { "role": "checkbox", "name": "出題順を固定する（練習用）" } },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + D", "exact": true } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "判定" }, "text": "不正解" },
+        { "target": { "role": "status", "name": "正しいキー" }, "text": "Win + Ctrl + D" },
+        { "target": { "role": "button", "name": "結果を見る" }, "visible": true },
+        { "target": { "role": "button", "name": "次の問題へ" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-17",
+      "title": "1問目で間違えて結果を見ると、スコア0問正解・最初の段階の褒め言葉・間違えた問題の正しいキーが出る",
+      "kind": "error",
+      "covers": [
+        "1問でも間違えた時点でスコアアタックが終了し、正解数がスコアとして表示される",
+        "スコアに応じて5段階の褒め言葉のどれか1つが結果画面に表示される",
+        "結果画面で、間違えた問題の正しいキーが表示される"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "check", "target": { "role": "checkbox", "name": "出題順を固定する（練習用）" } },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + D", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "結果を見る" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "最終スコア" }, "text": "0問正解" },
+        {
+          "target": { "role": "status", "name": "褒め言葉" },
+          "text": "入門おめでとう！キーボードはまだ君の味方になりたがっている"
+        },
+        { "target": { "role": "status", "name": "間違えた問題の正しいキー" }, "text": "Win + Ctrl + D" },
+        { "target": { "role": "button", "name": "もう一度Try" }, "visible": true },
+        { "target": { "role": "status", "name": "全問正解コメント" }, "hidden": true }
+      ]
+    },
+    {
+      "id": "AC-18",
+      "title": "2問正解のあと3問目で間違えると、スコア2問正解で終了し、3問目の正しいキー「Win + Ctrl + ←」が出る",
+      "kind": "boundary",
+      "covers": [
+        "1問でも間違えた時点でスコアアタックが終了し、正解数がスコアとして表示される",
+        "結果画面で、間違えた問題の正しいキーが表示される"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "check", "target": { "role": "checkbox", "name": "出題順を固定する（練習用）" } },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + D", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "次の問題へ" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + →", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "次の問題へ" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Shift + ←", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "結果を見る" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "最終スコア" }, "text": "2問正解" },
+        { "target": { "role": "status", "name": "間違えた問題の正しいキー" }, "text": "Win + Ctrl + ←" },
+        {
+          "target": { "role": "status", "name": "褒め言葉" },
+          "text": "入門おめでとう！キーボードはまだ君の味方になりたがっている"
+        }
+      ]
+    },
+    {
+      "id": "AC-19",
+      "title": "仮想デスクトップの5問すべてに正解すると、全問正解専用のコメントだけが出て、正しいキーの欄は出ない",
+      "kind": "boundary",
+      "covers": [
+        "全285問に正解した時点でも終了し、全問正解専用のコメントが表示される",
+        "全問正解のときは結果画面に正しいキーの欄を出さず、全問正解専用のコメントだけを表示する"
+      ],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "check", "target": { "role": "checkbox", "name": "出題順を固定する（練習用）" } },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + D", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "次の問題へ" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + →", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "次の問題へ" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + ←", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "次の問題へ" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + F4", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "次の問題へ" } },
+        { "action": "click", "target": { "role": "button", "name": "タスクビュー", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "結果を見る" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "最終スコア" }, "text": "5問正解" },
+        {
+          "target": { "role": "status", "name": "全問正解コメント" },
+          "text": "全問正解！君こそWinKeyの神、道場にもう教えることはない"
+        },
+        { "target": { "role": "status", "name": "間違えた問題の正しいキー" }, "hidden": true },
+        { "target": { "role": "status", "name": "褒め言葉" }, "hidden": true },
+        { "target": { "role": "button", "name": "もう一度Try" }, "visible": true }
+      ]
+    },
+    {
+      "id": "AC-20",
+      "title": "結果画面で「もう一度Try」を押すと、正解数0の1問目からやり直しになる",
+      "kind": "normal",
+      "covers": ["結果画面の「もう一度Try」ボタンを押すと、スコア0から新しいスコアアタックが始まる"],
+      "page": "/",
+      "steps": [
+        { "action": "goto", "path": "/" },
+        { "action": "select", "target": { "role": "combobox", "name": "カテゴリ" }, "value": "仮想デスクトップ" },
+        { "action": "check", "target": { "role": "checkbox", "name": "出題順を固定する（練習用）" } },
+        { "action": "click", "target": { "role": "button", "name": "スタート" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Ctrl + D", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "次の問題へ" } },
+        { "action": "click", "target": { "role": "button", "name": "Win + Shift + →", "exact": true } },
+        { "action": "click", "target": { "role": "button", "name": "結果を見る" } },
+        { "action": "click", "target": { "role": "button", "name": "もう一度Try" } }
+      ],
+      "expect": [
+        { "target": { "role": "status", "name": "正解数" }, "text": "0" },
+        { "target": { "role": "status", "name": "進行状況" }, "text": "1 / 5問目" },
+        { "target": { "role": "button", "name": "もう一度Try" }, "hidden": true }
+      ]
+    }
+  ],
+  "logic": {
+    "module": "quiz",
+    "functions": [
+      {
+        "name": "shuffle",
+        "signature": "<T>(items: T[], randoms: number[]) => T[]",
+        "description": "Fisher-Yatesで並べ替えた新しい配列を返す（元の配列は変更しない）。i = n-1 から 1 まで、j = floor(randoms[n-1-i] × (i+1)) を求めて位置iとjを入れ替える。randomsは0以上1未満の値をn-1個以上渡す（本番はMath.randomで作った配列、テストは固定値）。",
+        "examples": [
+          {
+            "args": [
+              [1, 2, 3],
+              [0, 0]
+            ],
+            "returns": [2, 3, 1]
+          },
+          {
+            "args": [
+              [1, 2, 3],
+              [0.99, 0.99]
+            ],
+            "returns": [1, 2, 3]
+          },
+          { "args": [["a", "b"], [0]], "returns": ["b", "a"] },
+          { "args": [["a", "b"], [0.5]], "returns": ["a", "b"] },
+          { "args": [[1, 2, 3], [0]], "throws": "randomsの数が足りません" }
+        ]
+      },
+      {
+        "name": "shuffleChoices",
+        "signature": "(choices: string[], answerIndex: number, randoms: number[]) => { choices: string[]; answerIndex: number }",
+        "description": "4つの選択肢をshuffleと同じ手順で並べ替え、正解が移動した先の番号を一緒に返す。",
+        "examples": [
+          {
+            "args": [["a", "b", "c", "d"], 0, [0, 0, 0]],
+            "returns": { "choices": ["b", "c", "d", "a"], "answerIndex": 3 }
+          },
+          {
+            "args": [["a", "b", "c", "d"], 2, [0.99, 0.99, 0.99]],
+            "returns": { "choices": ["a", "b", "c", "d"], "answerIndex": 2 }
+          },
+          { "args": [["a", "b", "c", "d"], 4, [0, 0, 0]], "throws": "正解の番号は0〜3で指定してください" }
+        ]
+      },
+      {
+        "name": "pickQuestions",
+        "signature": "<Q extends { category: string }>(questions: Q[], category: string) => Q[]",
+        "description": "カテゴリで問題を絞り込む。カテゴリ名「all」のときは全問をそのまま返す。該当する問題が0件ならエラー。",
+        "examples": [
+          {
+            "args": [
+              [
+                { "id": 1, "category": "A" },
+                { "id": 2, "category": "B" },
+                { "id": 3, "category": "A" }
+              ],
+              "A"
+            ],
+            "returns": [
+              { "id": 1, "category": "A" },
+              { "id": 3, "category": "A" }
+            ]
+          },
+          {
+            "args": [
+              [
+                { "id": 1, "category": "A" },
+                { "id": 2, "category": "B" }
+              ],
+              "all"
+            ],
+            "returns": [
+              { "id": 1, "category": "A" },
+              { "id": 2, "category": "B" }
+            ]
+          },
+          { "args": [[{ "id": 1, "category": "A" }], "Z"], "throws": "該当する問題がありません" }
+        ]
+      },
+      {
+        "name": "judgeAnswer",
+        "signature": "(choiceIndex: number, answerIndex: number) => boolean",
+        "description": "選んだ選択肢の番号（0〜3）が正解の番号と同じならtrue。",
+        "examples": [
+          { "args": [2, 2], "returns": true },
+          { "args": [0, 3], "returns": false },
+          { "args": [4, 1], "throws": "選択肢の番号は0〜3で指定してください" }
+        ]
+      },
+      {
+        "name": "isFinished",
+        "signature": "(correct: boolean, answered: number, total: number) => boolean",
+        "description": "スコアアタックが終了するか。間違えたとき、または出題数ぶんすべて答え終えたときにtrue。answeredは今の問題を含めた回答数。",
+        "examples": [
+          { "args": [true, 3, 5], "returns": false },
+          { "args": [false, 3, 5], "returns": true },
+          { "args": [true, 5, 5], "returns": true },
+          { "args": [true, 284, 285], "returns": false },
+          { "args": [true, 285, 285], "returns": true },
+          { "args": [true, 0, 5], "throws": "回答数は1以上で指定してください" }
+        ]
+      },
+      {
+        "name": "praiseLevel",
+        "signature": "(score: number, total: number) => 1 | 2 | 3 | 4 | 5 | \"perfect\"",
+        "description": "正解数に応じた褒め言葉の段階。scoreがtotalと同じなら\"perfect\"（全問正解）。それ以外は 0〜9→1、10〜49→2、50〜99→3、100〜199→4、200以上→5。",
+        "examples": [
+          { "args": [0, 285], "returns": 1 },
+          { "args": [9, 285], "returns": 1 },
+          { "args": [10, 285], "returns": 2 },
+          { "args": [49, 285], "returns": 2 },
+          { "args": [50, 285], "returns": 3 },
+          { "args": [99, 285], "returns": 3 },
+          { "args": [100, 285], "returns": 4 },
+          { "args": [199, 285], "returns": 4 },
+          { "args": [200, 285], "returns": 5 },
+          { "args": [284, 285], "returns": 5 },
+          { "args": [285, 285], "returns": "perfect" },
+          { "args": [5, 5], "returns": "perfect" },
+          { "args": [3, 5], "returns": 1 },
+          { "args": [6, 5], "throws": "正解数は0以上、出題数以下で指定してください" }
+        ]
+      }
+    ]
+  },
+  "nonGoals": [
+    "ランキング・ログイン・スコアの保存や共有（ページを閉じたら消える）",
+    "制限時間・タイマー・ライフ制",
+    "実際にキーを押して答える入力方式（選択肢をクリックして答える）",
+    "結果画面の褒め言葉2〜5段階の文言をUI操作で個別に確かめること（段階の境界は純粋関数praiseLevelの単体テストで確かめる）",
+    "問題文・選択肢・解説の書き換え（問題データはそのまま使う）",
+    "Microsoftのロゴ・マーク・公式ページの文面の転載"
+  ]
+}
