@@ -108,8 +108,9 @@ const Json = z.unknown();
 export const LogicFunction = z
   .object({
     name: z.string().regex(/^[a-z][A-Za-z0-9]*$/),
-    /** TypeScript signature, e.g. "(attendees: number, hourlyRate: number, hours: number) => number" */
-    signature: z.string().regex(/^\(.*\)\s*=>\s*.+$/),
+    /** TypeScript signature, e.g. "(attendees: number, hourlyRate: number, hours: number) => number".
+     *  ジェネリック関数は型引数を先頭に書く: "<T>(items: T[]) => T[]" */
+    signature: z.string().regex(/^(<[^()]+>\s*)?\(.*\)\s*=>\s*.+$/),
     description: z.string(),
     examples: z
       .array(

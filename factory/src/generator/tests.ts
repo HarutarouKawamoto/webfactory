@@ -92,10 +92,14 @@ export function renderAcceptanceSpec(spec: Spec): string {
 }
 
 /** "(a: number, b: number) => number" -> { params: "a: number, b: number", returns: "number" } */
-export function splitSignature(sig: string): { params: string; returns: string } {
-  const arrow = sig.lastIndexOf('=>');
-  const params = sig.slice(0, arrow).trim().replace(/^\(/, '').replace(/\)$/, '');
-  return { params, returns: sig.slice(arrow + 2).trim() };
+export function splitSignature(sig: string): { typeParams: string; params: string; returns: string } {
+  // 先頭の型引数（"<T>" など）は、関数名のすぐ後ろに置くために分けて返す。
+  const generic = /^\s*(<[^()]+>)\s*/.exec(sig);
+  const typeParams = generic?.[1] ?? '';
+  const rest = generic ? sig.slice(generic[0].length) : sig;
+  const arrow = rest.lastIndexOf('=>');
+  const params = rest.slice(0, arrow).trim().replace(/^\(/, '').replace(/\)$/, '');
+  return { typeParams, params, returns: rest.slice(arrow + 2).trim() };
 }
 
 export function renderUnitSpec(spec: Spec): string | null {

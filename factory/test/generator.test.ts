@@ -183,4 +183,13 @@ describe('generator: per-site favicon and robots.txt are factory-owned', () => {
   it('src stubs no longer carry the favicon (it is regenerated, never hand-made)', () => {
     expect([...stubFiles(spec()).keys()].some((f) => f.includes('public/'))).toBe(false);
   });
+
+  it('logic stubs keep the type parameters of a generic signature', () => {
+    const base = spec();
+    if (!base.logic) throw new Error('golden fixture has no logic');
+    const fn = { ...base.logic.functions[0], name: 'shuffle', signature: '<T>(items: T[], randoms: number[]) => T[]' };
+    const generic = spec({ logic: { ...base.logic, functions: [fn] } });
+    const lib = [...stubFiles(generic).entries()].find(([f]) => f.includes('/src/lib/'))?.[1];
+    expect(lib).toContain('export function shuffle<T>(items: T[], randoms: number[]): T[] {');
+  });
 });
