@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T00:19:34.180Z",
+  "generatedAt": "2026-12-05T00:24:51.409Z",
   "repo": "HarutarouKawamoto/webfactory",
   "totals": {
     "sites": 10,
@@ -35,6 +35,9 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/47",
       "merged": true,
       "ciAttempts": 2,
+      "failedGates": [
+        "acceptance"
+      ],
       "firstPass": false,
       "repairs": 1,
       "autoRepaired": true,
@@ -56,6 +59,9 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/46",
       "merged": true,
       "ciAttempts": 2,
+      "failedGates": [
+        "acceptance"
+      ],
       "firstPass": false,
       "repairs": 1,
       "autoRepaired": true,
@@ -77,6 +83,7 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/43",
       "merged": true,
       "ciAttempts": 1,
+      "failedGates": [],
       "firstPass": true,
       "repairs": 0,
       "autoRepaired": false,
@@ -98,6 +105,7 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/41",
       "merged": true,
       "ciAttempts": 1,
+      "failedGates": [],
       "firstPass": true,
       "repairs": 0,
       "autoRepaired": false,
@@ -119,6 +127,7 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/39",
       "merged": true,
       "ciAttempts": 1,
+      "failedGates": [],
       "firstPass": true,
       "repairs": 0,
       "autoRepaired": false,
@@ -140,6 +149,7 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/36",
       "merged": true,
       "ciAttempts": 1,
+      "failedGates": [],
       "firstPass": true,
       "repairs": 0,
       "autoRepaired": false,
@@ -161,6 +171,7 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/23",
       "merged": true,
       "ciAttempts": 1,
+      "failedGates": [],
       "firstPass": true,
       "repairs": 0,
       "autoRepaired": false,
@@ -182,6 +193,12 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/16",
       "merged": true,
       "ciAttempts": 5,
+      "failedGates": [
+        "acceptance",
+        "acceptance",
+        "acceptance",
+        "acceptance"
+      ],
       "firstPass": false,
       "repairs": 3,
       "autoRepaired": false,
@@ -203,6 +220,7 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/14",
       "merged": true,
       "ciAttempts": 1,
+      "failedGates": [],
       "firstPass": true,
       "repairs": 0,
       "autoRepaired": false,
@@ -224,6 +242,7 @@
       "implPr": "https://github.com/HarutarouKawamoto/webfactory/pull/10",
       "merged": true,
       "ciAttempts": 1,
+      "failedGates": [],
       "firstPass": true,
       "repairs": 0,
       "autoRepaired": false,

@@ -16,6 +16,11 @@ type Site = {
   costUsd: number;
   wallMinutes: number;
   aiMinutes: number;
+  failedGates?: string[];
+  aiVeto: boolean;
+  approvalHours: number | null;
+  localTypeChecks: number | null;
+  tokens: number | null;
 };
 type Chaos = {
   site: string;
@@ -70,6 +75,8 @@ const median = (xs: number[]) => {
   return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
 };
 const costLimit = sites.length ? median(sites.map((s) => s.costUsd)) * 2 : Infinity;
+const outcomeOf = (s: Site) => (s.escalated ? 'escalated' : s.merged ? 'merged' : 'running');
+const archetypes = [...new Set(sites.map((s) => s.archetype ?? ''))];
 const timeLimit = sites.length ? median(sites.map((s) => s.wallMinutes)) * 2 : Infinity;
 ---
 
@@ -94,6 +101,7 @@ const timeLimit = sites.length ? median(sites.map((s) => s.wallMinutes)) * 2 : I
         --good: #1d7a46;
         --bad: #b3261e;
         --warn: #8a5300;
+        --link: #1f5fbf;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -106,6 +114,7 @@ const timeLimit = sites.length ? median(sites.map((s) => s.wallMinutes)) * 2 : I
           --good: #5cc488;
           --bad: #f08b84;
           --warn: #f0b45c;
+          --link: #8db8f7;
         }
       }
       * {
@@ -143,7 +152,85 @@ const timeLimit = sites.length ? median(sites.map((s) => s.wallMinutes)) * 2 : I
         max-width: 68ch;
       }
       a {
+        color: var(--link);
+        text-decoration: none;
+        text-underline-offset: 2px;
+      }
+      a:hover,
+      a:focus-visible {
+        text-decoration: underline;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+      .controls select {
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 3px 6px;
+        margin-left: 4px;
+      }
+      th button {
+        font: inherit;
         color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      th button::after {
+        content: ' ↕';
+        opacity: 0.5;
+      }
+      th[aria-sort='ascending'] button::after {
+        content: ' ↑';
+        opacity: 1;
+      }
+      th[aria-sort='descending'] button::after {
+        content: ' ↓';
+        opacity: 1;
+      }
+      tr.row {
+        cursor: pointer;
+      }
+      tr.row:hover td {
+        background: color-mix(in srgb, var(--ink) 4%, transparent);
+      }
+      .more {
+        font: inherit;
+        font-size: 12px;
+        color: var(--ink-2);
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 6px;
+        margin-left: 6px;
+        cursor: pointer;
+      }
+      tr.detail td {
+        white-space: normal;
+        background: var(--bg);
+        font-size: 13px;
+      }
+      tr.detail dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 6px 20px;
+        margin: 0;
+      }
+      tr.detail dt {
+        color: var(--ink-2);
+        font-size: 12px;
+      }
+      tr.detail dd {
+        margin: 0;
       }
       .meta {
         color: var(--ink-2);
@@ -336,60 +423,138 @@ const timeLimit = sites.length ? median(sites.map((s) => s.wallMinutes)) * 2 : I
       {sites.length === 0 ? (
         <p class="empty">まだサイトはありません。最初のサイトが自動マージされると、ここに並びます。</p>
       ) : (
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>サイト</th>
-                <th>類型</th>
-                <th>CI初回</th>
-                <th class="num" title="最初のCI実行のあと、実装AIが直して再実行した回数">修復回数</th>
-                <th>結末</th>
-                <th class="num">コスト（API換算）</th>
-                <th class="num">時間</th>
-                <th>PR</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sites.map((s) => (
-                <tr id={`site-${s.id}`}>
-                  <td>
-                    <a href={s.url}>{s.title}</a>
-                  </td>
-                  <td>
-                    <span class="badge">{ARCHETYPE[s.archetype ?? ''] ?? s.archetype ?? '—'}</span>
-                  </td>
-                  <td class={s.firstPass ? 'ok' : 'ng'}>
-                    {s.firstPass === null ? '—' : s.firstPass ? '✓ 合格' : '✗ 不合格'}
-                  </td>
-                  <td class="num">{s.repairs}</td>
-                  <td class={s.escalated ? 'ng' : 'ok'}>
-                    {s.escalated ? '⚠ 人間へ' : s.merged ? '✓ 自動マージ' : '進行中'}
-                  </td>
-                  <td
-                    class={s.costUsd > costLimit ? 'num warn' : 'num'}
-                    title={s.costUsd > costLimit ? '中央値の2倍を超えています' : undefined}
-                  >
-                    ${s.costUsd.toFixed(2)}
-                  </td>
-                  <td
-                    class={s.wallMinutes > timeLimit ? 'num warn' : 'num'}
-                    title={
-                      s.wallMinutes > timeLimit
-                        ? `中央値の2倍を超えています。AIが実際に動いた時間は${s.aiMinutes.toFixed(1)}分で、差は利用上限での一時停止などの待ち時間です`
-                        : undefined
-                    }
-                  >
-                    {s.wallMinutes.toFixed(1)}分
-                  </td>
-                  <td>
-                    {s.specPr && <a href={s.specPr}>仕様</a>} · <a href={s.implPr}>実装</a>
-                  </td>
+        <>
+          <div class="controls" aria-label="絞り込み">
+            <label>
+              類型
+              <select id="filter-archetype">
+                <option value="">すべて</option>
+                {archetypes.map((a) => (
+                  <option value={a}>{ARCHETYPE[a] ?? (a || '—')}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              結末
+              <select id="filter-outcome">
+                <option value="">すべて</option>
+                <option value="merged">自動マージ</option>
+                <option value="escalated">人間へ</option>
+                <option value="running">進行中</option>
+              </select>
+            </label>
+            <span id="filter-count" aria-live="polite"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="sites">
+              <thead>
+                <tr>
+                  <th>サイト</th>
+                  <th>類型</th>
+                  <th>CI初回</th>
+                  <th class="num" data-sort="repairs" title="最初のCI実行のあと、実装AIが直して再実行した回数">
+                    <button type="button">修復回数</button>
+                  </th>
+                  <th>結末</th>
+                  <th class="num" data-sort="cost">
+                    <button type="button">コスト（API換算）</button>
+                  </th>
+                  <th class="num" data-sort="time">
+                    <button type="button">時間</button>
+                  </th>
+                  <th>PR</th>
                 </tr>
+              </thead>
+              {sites.map((s) => (
+                <tbody
+                  data-archetype={s.archetype ?? ''}
+                  data-outcome={outcomeOf(s)}
+                  data-repairs={s.repairs}
+                  data-cost={s.costUsd}
+                  data-time={s.wallMinutes}
+                >
+                  <tr id={`site-${s.id}`} class="row">
+                    <td>
+                      <a href={s.url}>{s.title}</a>
+                      <button
+                        type="button"
+                        class="more"
+                        aria-expanded="false"
+                        aria-controls={`detail-${s.id}`}
+                        aria-label={`${s.title} の詳細`}
+                      >
+                        詳細
+                      </button>
+                    </td>
+                    <td>
+                      <span class="badge">{ARCHETYPE[s.archetype ?? ''] ?? s.archetype ?? '—'}</span>
+                    </td>
+                    <td class={s.firstPass ? 'ok' : 'ng'}>
+                      {s.firstPass === null ? '—' : s.firstPass ? '✓ 合格' : '✗ 不合格'}
+                    </td>
+                    <td class="num">{s.repairs}</td>
+                    <td class={s.escalated ? 'ng' : 'ok'}>
+                      {s.escalated ? '⚠ 人間へ' : s.merged ? '✓ 自動マージ' : '進行中'}
+                    </td>
+                    <td
+                      class={s.costUsd > costLimit ? 'num warn' : 'num'}
+                      title={s.costUsd > costLimit ? '中央値の2倍を超えています' : undefined}
+                    >
+                      ${s.costUsd.toFixed(2)}
+                    </td>
+                    <td
+                      class={s.wallMinutes > timeLimit ? 'num warn' : 'num'}
+                      title={
+                        s.wallMinutes > timeLimit
+                          ? `中央値の2倍を超えています。AIが実際に動いた時間は${s.aiMinutes.toFixed(1)}分で、差は利用上限での一時停止などの待ち時間です`
+                          : undefined
+                      }
+                    >
+                      {s.wallMinutes.toFixed(1)}分
+                    </td>
+                    <td>
+                      {s.specPr && <a href={s.specPr}>仕様</a>} · <a href={s.implPr}>実装</a>
+                    </td>
+                  </tr>
+                  <tr class="detail" id={`detail-${s.id}`} hidden>
+                    <td colspan="8">
+                      <dl>
+                        <div>
+                          <dt>CIの不合格（実行順に止めたゲート）</dt>
+                          <dd>{s.failedGates?.length ? s.failedGates.join(' → ') : 'なし（一発合格）'}</dd>
+                        </div>
+                        <div>
+                          <dt>CI実行回数（最初の合格まで）</dt>
+                          <dd>{s.ciAttempts}回</dd>
+                        </div>
+                        <div>
+                          <dt>AIが動いた時間 / 全体の時間</dt>
+                          <dd>
+                            {s.aiMinutes.toFixed(1)}分 / {s.wallMinutes.toFixed(1)}分
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>人間の承認待ち</dt>
+                          <dd>{s.approvalHours === null ? '—' : `${s.approvalHours.toFixed(1)}時間`}</dd>
+                        </div>
+                        <div>
+                          <dt>仕様のAIレビュー</dt>
+                          <dd>{s.aiVeto ? '差し戻しあり' : '差し戻しなし'}</dd>
+                        </div>
+                        <div>
+                          <dt>トークン / ローカル型チェック</dt>
+                          <dd>
+                            {s.tokens === null ? '—' : s.tokens.toLocaleString('ja-JP')} / {s.localTypeChecks ?? '—'}回
+                          </dd>
+                        </div>
+                      </dl>
+                    </td>
+                  </tr>
+                </tbody>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </>
       )}
 
       <h2>どのゲートが不合格を出したか</h2>
@@ -466,5 +631,56 @@ const timeLimit = sites.length ? median(sites.map((s) => s.wallMinutes)) * 2 : I
         から生成しています。コストは Claude Agent SDK が報告するAPI換算の見積もりです。
       </footer>
     </main>
+    <script>
+      // 並べ替え・絞り込み・詳細の開閉。1サイト = 1つの <tbody> なので、詳細の行ごと動かせる。
+      const table = document.querySelector<HTMLTableElement>('#sites');
+      if (table) {
+        const groups = () => [...table.tBodies];
+        const toggle = (body: HTMLTableSectionElement) => {
+          const button = body.querySelector<HTMLButtonElement>('.more')!;
+          const detail = body.querySelector<HTMLTableRowElement>('.detail')!;
+          const open = button.getAttribute('aria-expanded') !== 'true';
+          button.setAttribute('aria-expanded', String(open));
+          detail.hidden = !open;
+        };
+        for (const body of groups()) {
+          body.querySelector('.row')!.addEventListener('click', (e) => {
+            // リンクはそのまま開く。行のほかの場所と「詳細」ボタンで開閉する。
+            if ((e.target as Element).closest('a')) return;
+            toggle(body);
+          });
+        }
+
+        for (const th of table.querySelectorAll<HTMLTableCellElement>('th[data-sort]')) {
+          th.querySelector('button')!.addEventListener('click', () => {
+            const key = th.dataset.sort!;
+            const dir = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : 'descending';
+            for (const other of table.querySelectorAll('th[data-sort]')) other.removeAttribute('aria-sort');
+            th.setAttribute('aria-sort', dir);
+            const sign = dir === 'ascending' ? 1 : -1;
+            groups()
+              .sort((a, b) => sign * (Number(a.dataset[key]) - Number(b.dataset[key])))
+              .forEach((body) => table.append(body));
+          });
+        }
+
+        const archetype = document.querySelector<HTMLSelectElement>('#filter-archetype')!;
+        const outcome = document.querySelector<HTMLSelectElement>('#filter-outcome')!;
+        const count = document.querySelector('#filter-count')!;
+        const filter = () => {
+          let shown = 0;
+          for (const body of groups()) {
+            const hit =
+              (!archetype.value || body.dataset.archetype === archetype.value) &&
+              (!outcome.value || body.dataset.outcome === outcome.value);
+            body.hidden = !hit;
+            if (hit) shown++;
+          }
+          count.textContent = archetype.value || outcome.value ? `${shown}件を表示` : '';
+        };
+        archetype.addEventListener('change', filter);
+        outcome.addEventListener('change', filter);
+      }
+    </script>
   </body>
 </html>

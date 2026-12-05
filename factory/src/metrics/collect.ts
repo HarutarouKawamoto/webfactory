@@ -122,6 +122,8 @@ export async function collectMetrics() {
       implPr: pr.url,
       merged: !!pr.mergedAt,
       ciAttempts: loop.length,
+      // The gate that stopped each failed CI run of the factory's own loop, in order (the portal's detail view).
+      failedGates: (escalated ? d.gates : loop).filter((g) => !g.passed).map((g) => g.firstFailure ?? 'unknown'),
       firstPass,
       // Repairs the implementation AI made: CI runs after the first, up to the first pass.
       // An escalated PR that a human later fixed counts only the AI's runs (its last pass was the human's).
