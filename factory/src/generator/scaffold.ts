@@ -186,14 +186,14 @@ export function robotsTxt(spec: Spec): string {
 function logicStub(spec: Spec): string | null {
   if (!spec.logic) return null;
   const fns = spec.logic.functions.map((fn) => {
-    const { params, returns } = splitSignature(fn.signature);
+    const { typeParams, params, returns } = splitSignature(fn.signature);
     const unused = params
       ? `\n  void [${params
           .split(',')
           .map((x) => x.split(':')[0].trim())
           .join(', ')}];`
       : '';
-    return `/** ${fn.description} */\nexport function ${fn.name}(${params}): ${returns} {${unused}\n  throw new Error('not implemented: ${fn.name}');\n}\n`;
+    return `/** ${fn.description} */\nexport function ${fn.name}${typeParams}(${params}): ${returns} {${unused}\n  throw new Error('not implemented: ${fn.name}');\n}\n`;
   });
   return fns.join('\n');
 }

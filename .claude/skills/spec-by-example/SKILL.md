@@ -54,7 +54,9 @@ is checked by its name alone (an `aria-label` on an empty element passes): check
 5. Numbers in Japanese UI: write the exact string the user sees (`15,000円`). The implementer will
    match it with `toLocaleString('ja-JP')`.
 6. Micro-tools: put the pure calculation in `logic` with ≥2 worked examples per function, including a
-   `throws` example for invalid input. These become unit tests.
+   `throws` example for invalid input. These become unit tests. A generic function declares its type
+   parameters first — `"<T>(items: T[], randoms: number[]) => T[]"`; a bare `T` without `<T>` does
+   not compile.
 7. Catalogs: declare `data` (fields, `key` for the slug, `minEntries`) and write the entries file;
    dynamic pages use `/products/[slug]/` and examples use a concrete slug.
 8. Landing pages with variants: one page per variant (`/a/`, `/b/`) and a `variants` entry each.
